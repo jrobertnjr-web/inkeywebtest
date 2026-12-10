@@ -36,7 +36,7 @@ export function HowItWorks() {
       <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((item) => (
           <div key={item.step}>
-            <div className="font-display text-3xl font-bold text-primary/40">
+            <div className="font-display text-3xl font-bold text-accent/60">
               {item.step}
             </div>
             <h3 className="mt-3 text-[15px] font-semibold">{item.title}</h3>

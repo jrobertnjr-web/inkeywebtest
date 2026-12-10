@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 };
 
 const roleIcons: Record<string, React.ReactNode> = {
-  compass: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3 4-2.5 6.5L7 15l2.5-6.5L15 7Z" />,
+  compass: (
+    <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3 4-2.5 6.5L7 15l2.5-6.5L15 7Z" />
+  ),
   cap: (
     <>
       <path d="m12 3 9 5-9 5-9-5 9-5Z" />
@@ -84,7 +86,9 @@ export default function AboutPage() {
       <Section className="border-b border-border">
         <div className="grid gap-10 md:grid-cols-[1fr_320px]">
           <div>
-            <h1 className="font-display text-4xl font-semibold sm:text-5xl">{aboutContent.heading}</h1>
+            <h1 className="font-display text-4xl font-semibold sm:text-5xl">
+              {aboutContent.heading}
+            </h1>
             <div className="mt-6 max-w-2xl space-y-4 text-muted">
               {aboutContent.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
@@ -108,7 +112,9 @@ export default function AboutPage() {
                 >
                   {stat.icon}
                 </svg>
-                <div className="mt-2 font-display text-xl font-semibold">{stat.value}</div>
+                <div className="mt-2 font-display text-xl font-semibold">
+                  {stat.value}
+                </div>
                 <div className="text-xs text-muted">{stat.label}</div>
               </div>
             ))}
@@ -117,7 +123,12 @@ export default function AboutPage() {
       </Section>
 
       <Section>
-        <h2 id="team" className="scroll-mt-28 font-display text-2xl font-semibold sm:text-3xl">The Team</h2>
+        <h2
+          id="team"
+          className="scroll-mt-28 font-display text-2xl font-semibold sm:text-3xl"
+        >
+          The Team
+        </h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
           {teamMembers.map((member) => (
             <div
@@ -140,11 +151,17 @@ export default function AboutPage() {
               </svg>
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-border">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local placeholder SVG, swapped for real photos later */}
-                <img src={member.photo} alt={member.name} className="h-full w-full object-cover" />
+                <img
+                  src={member.photo}
+                  alt={member.name}
+                  className="h-full w-full object-cover"
+                />
               </div>
               <div className="relative">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-display text-lg font-semibold">{member.name}</h3>
+                  <h3 className="font-display text-lg font-semibold">
+                    {member.name}
+                  </h3>
                   {member.founder && (
                     <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted">
                       Founder
@@ -156,20 +173,37 @@ export default function AboutPage() {
                 </p>
                 {"crateiqCreator" in member && member.crateiqCreator && (
                   <div className="mt-3 inline-flex items-center gap-3 rounded-xl bg-white py-1 pl-3 pr-1.5">
-                    <span className="text-xs font-semibold text-[#232c65]">Creator of</span>
+                    <span className="text-xs font-semibold text-[#232c65]">
+                      Creator of
+                    </span>
                     <CrateIQLogo className="w-36" />
                   </div>
                 )}
                 <p className="mt-3 text-sm text-muted">{member.bio}</p>
                 {"crateiqCreator" in member && member.crateiqCreator && (
                   <p className="mt-2 text-sm text-foreground">
-                    He also built <CrateIQName on="dark" />, the crate-prep app every inKey DJ uses before a gig. So when
-                    your night starts, the crate is already tuned to your crowd.
+                    He also built <CrateIQName on="dark" />, the crate-prep app
+                    every inKey DJ uses before a gig. So when your night starts,
+                    the crate is already tuned to your crowd.
                   </p>
+                )}
+                {"live" in member && member.live && (
+                  <a
+                    href={member.live.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 flex w-fit items-center gap-2 text-sm font-medium text-foreground hover:text-accent"
+                  >
+                    <span
+                      aria-hidden
+                      className="h-2 w-2 rounded-full bg-[#4a9be0]"
+                    />
+                    {member.live.label}
+                  </a>
                 )}
                 <Link
                   href={`/contact?dj=${encodeURIComponent(member.role.split(" — ")[0])}#booking-form`}
-                  className="mt-4 inline-flex text-sm font-semibold text-accent hover:text-primary-hover"
+                  className="mt-4 flex w-fit text-sm font-semibold text-accent hover:text-primary-hover"
                 >
                   Book {member.role.split(" — ")[0]} →
                 </Link>

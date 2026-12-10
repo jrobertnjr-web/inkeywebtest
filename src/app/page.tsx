@@ -8,6 +8,7 @@ import { VideoHighlight } from "@/components/home/VideoHighlight";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { TeamTeaser } from "@/components/home/TeamTeaser";
 import { BookingCTA } from "@/components/home/BookingCTA";
+import { FAQ } from "@/components/home/FAQ";
 
 export default function Home() {
   return (
@@ -21,6 +22,7 @@ export default function Home() {
       <VideoHighlight />
       <HowItWorks />
       <VibeTeaser />
+      <FAQ withSchema />
       <BookingCTA />
     </>
   );

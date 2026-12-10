@@ -37,6 +37,7 @@ export function Reviews() {
             <div>
               <div className="text-xs font-semibold uppercase tracking-widest text-muted">As Featured In</div>
               <div className="mt-1 font-display text-lg font-semibold sm:text-xl">{press.name}</div>
+              <div className="text-sm text-muted">{press.issue}</div>
             </div>
             <span className="shrink-0 text-sm font-semibold text-accent">Read the feature →</span>
           </a>

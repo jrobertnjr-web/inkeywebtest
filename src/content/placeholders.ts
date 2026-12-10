@@ -65,6 +65,7 @@ export const teamMembers = [
     role: "DJ Musiek — Music Experience Architect",
     founder: true,
     icon: "compass",
+    live: { label: "Watch DJ Musiek live on Twitch", href: "https://www.twitch.tv/dj_musiek" },
     bio: "Dayton, Ohio raised, Austin based, and 30+ years behind the decks. DJ Musiek learned the groove from Ohio Players and Bootsy Collins, then spent three decades connecting it to whatever the room needs now. Classic funk next to this year's hits, and somehow it all makes sense. To him, music is “a journey through time and emotion, a fusion of past and present that transcends boundaries.” He started inKey to bring DJs he trusts under one name.",
     photo: "/images/team/founder.jpg",
   },
@@ -128,8 +129,45 @@ export const reviews = [
   },
 ];
 
+// FAQ answers use only facts already on the site and in the Terms of Use.
+export const faqs = [
+  {
+    q: "How much does inKey cost?",
+    a: "Intimate gatherings start at $450. Weddings and large celebrations start at $2,500. Your final quote is built around your date, hours, venue, and add-ons after a free consultation.",
+  },
+  {
+    q: "Can we choose our DJ?",
+    a: "Yes. That's the whole idea. Pick the DJ whose sound fits your crowd and we connect you directly. No salespeople, no hand-offs.",
+  },
+  {
+    q: "How do we lock in our date?",
+    a: "A signed agreement and a 50% non-refundable retainer hold your date. The balance is due 14 days before the event.",
+  },
+  {
+    q: "Can we send must-plays and do-not-plays?",
+    a: "Please do. Drop them in the booking form or share a Spotify playlist. Your DJ builds the set around your list, then reads the room live.",
+  },
+  {
+    q: "What happens if gear fails?",
+    a: "It's covered. Every booking runs on professional-grade sound and lighting with backup equipment on-site.",
+  },
+  {
+    q: "Do you handle lighting too?",
+    a: "Yes. DJ Rosé is a seasoned lighting engineer, and uplighting, a photo booth, and a custom monogram are available à la carte.",
+  },
+  {
+    q: "How does the free consultation work?",
+    a: "Your choice: FaceTime, Zoom, Google Meet, phone, or in person. You talk to your DJ, not a salesperson, and there's zero pressure to book.",
+  },
+  {
+    q: "Where do you play?",
+    a: "We're based in Austin and Tampa. Planning something somewhere else? Ask us and we'll give you a straight answer.",
+  },
+];
+
 export const press = {
   name: "InFluential Magazine",
+  issue: "July/August issue",
   url: "https://issuu.com/influentialmagazine/docs/influential_magazine_-_july_august_296348c0d27580/53",
 };
 

@@ -12,16 +12,16 @@ export function Hero() {
         loop
         playsInline
         preload="metadata"
-        poster="/video/hero-loop-poster.jpg"
+        poster="/video/hero-loop-v2-poster.jpg"
         aria-hidden
         className="absolute inset-0 h-full w-full object-cover object-[70%_center] motion-reduce:hidden"
       >
-        <source src="/video/hero-loop-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
-        <source src="/video/hero-loop.mp4" type="video/mp4" />
+        <source src="/video/hero-loop-v2-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
+        <source src="/video/hero-loop-v2.mp4" type="video/mp4" />
       </video>
       <div
         aria-hidden
-        className="absolute inset-0 hidden bg-[url('/video/hero-loop-poster.jpg')] bg-cover bg-[70%_center] motion-reduce:block"
+        className="absolute inset-0 hidden bg-[url('/video/hero-loop-v2-poster.jpg')] bg-cover bg-[70%_center] motion-reduce:block"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/75 to-background/10" />
       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/40" />

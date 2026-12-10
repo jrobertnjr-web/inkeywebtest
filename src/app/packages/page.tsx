@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Section } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
+import { PoweredByCrateIQ } from "@/components/ui/CrateIQ";
 import { packagesContent, pricing, consultationMethods } from "@/content/placeholders";
 
 export const metadata: Metadata = {
@@ -108,6 +109,8 @@ export default function PackagesPage() {
           Not sure what fits? Try the Vibe Recommender →
         </Link>
       </div>
+
+      <PoweredByCrateIQ />
     </Section>
   );
 }

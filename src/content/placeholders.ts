@@ -5,12 +5,18 @@ export const siteConfig = {
   name: "inKey DJ Collective",
   tagline: "Spinning Memories, Setting Vibes, Creating Moments.", // confirmed
   description:
-    "Boutique DJ services for weddings, corporate events, and celebrations — curated, not templated.", // PLACEHOLDER meta description
+    "Boutique wedding, corporate, and event DJs serving Austin and Tampa. Custom sets, pro sound and lighting, and a free consultation with the DJ you choose.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://inkeydjcollective.com",
   email: "info@inkeydjcollective.com",
   phone: "(512) 522-6023",
   phoneHref: "tel:+15125226023",
+  areaServed: ["Austin, TX", "Tampa, FL"],
 };
+
+// Social profiles. Add Instagram, TikTok, Facebook, etc. here once the handles are confirmed.
+export const socialLinks = [
+  { label: "Twitch", href: "https://www.twitch.tv/dj_musiek" },
+];
 
 export const navLinks = [
   { label: "Home", href: "/" },
@@ -22,6 +28,7 @@ export const navLinks = [
 ];
 
 export const footerLinks = [
+  { label: "Leave a Review", href: "/review" },
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms of Use", href: "/terms-of-use" },
 ];
@@ -30,8 +37,17 @@ export const footerLinks = [
 export const pricing = {
   small: 450,
   large: 2500,
-  note: "Events range from $450 for small gatherings to $2,500 for large celebrations. Every quote is customized after a free consultation based on venue, event type, and your vision.",
+  note: "Intimate gatherings start at $450. Weddings and large celebrations start at $2,500. Every quote is built around your venue, your crowd, and your vision after a free consultation.",
 };
+
+// Budget ranges offered on the booking form. Starts at the large-event minimum on purpose.
+export const budgetRanges = [
+  "Under $1,000",
+  "$1,000 – $2,500",
+  "$2,500 – $5,000",
+  "$5,000+",
+  "Not sure yet",
+];
 
 export const consultationMethods = [
   "FaceTime",
@@ -43,27 +59,29 @@ export const consultationMethods = [
 
 // Bios for DJ Musiek, DJ Rosé, and DJ Kickback are pulled from the live site.
 // Andrew Venson's bio is adapted from an email he sent (Jun 25, 2024) into third person.
+// Dec 2026: all four bios rewritten in the brand voice using only the facts and quotes above.
 export const teamMembers = [
   {
     name: "James Nelson",
     role: "DJ Musiek — Music Experience Architect",
     founder: true,
     icon: "compass",
-    bio: "DJ Musiek hails from Dayton, Ohio with over 30 years of experience. He draws from funk, soul, and disco influences including Ohio Players and Bootsy Collins. Now based in Austin, Texas, he describes music as “a journey through time and emotion, a fusion of past and present that transcends boundaries.” He performs classic funk alongside modern hits.",
+    live: { label: "Watch DJ Musiek live on Twitch", href: "https://www.twitch.tv/dj_musiek" },
+    bio: "Dayton, Ohio raised, Austin based, and 30+ years behind the decks. DJ Musiek learned the groove from Ohio Players and Bootsy Collins, then spent three decades connecting it to whatever the room needs now. Classic funk next to this year's hits, and somehow it all makes sense. To him, music is “a journey through time and emotion, a fusion of past and present that transcends boundaries.” He started inKey to bring DJs he trusts under one name.",
     photo: "/images/team/founder.jpg",
   },
   {
     name: "Andrew Venson",
     role: "DJ Skoolz — Rhythm Professor",
     icon: "cap",
-    bio: "Born in New York, raised in California, and Texas-based on and off since the '80s, DJ Skoolz brings over 20 years of experience blending Jazz, Chillhop, and R&B. He isn't tied to one genre — Latin, country, R&B, jazz, lite rock, happy hip-hop, reggae, and house are all fair game if the crowd's feeling it. He reads the room and builds each set in real time around it, “tuned for the musically mature ear.”",
+    bio: "New York born, California raised, and a Texan on and off since the '80s. DJ Skoolz has 20+ years of blending jazz, chillhop, and R&B, and he doesn't stop there. Latin, country, lite rock, reggae, happy hip-hop, house: if the crowd is feeling it, it's in play. He builds every set live, in the moment, “tuned for the musically mature ear.”",
     photo: "/images/team/andrew-venson.jpg",
   },
   {
     name: "Jay Roseboro",
     role: "DJ Rosé — Music Sommelier",
     icon: "wine",
-    bio: "With over 20 years in the industry, DJ Rosé specializes in DJ, MC, and lighting services. Beyond music mixing, he functions as a “seasoned lighting engineer” creating custom designs and light shows. His expertise spans intimate weddings to corporate events and club nights, combining sound and visual elements.",
+    bio: "20+ years as a DJ, MC, and lighting engineer, so DJ Rosé hears the night and sees it too. He designs custom light shows that turn a dance floor into the photo everyone keeps. Intimate weddings, corporate events, club nights: he pairs the right track with the right light, every time.",
     photo: "/images/team/jay-roseboro.jpg",
     crateiqCreator: true,
   },
@@ -71,9 +89,15 @@ export const teamMembers = [
     name: "Thomas Pinai",
     role: "DJ Kickback — Beatmatch Curator",
     icon: "headphones",
-    bio: "A Bay Area native since the 1980s, DJ Kickback explores genres spanning Latin Freestyle, 90s R&B, rap, Bachata, and indie rock. His stated mission involves crafting “an electrifying atmosphere that lights up the room and brings smiles to faces.” He emphasizes spreading positive energy while maintaining Bay Area musical roots.",
+    bio: "Bay Area roots, all the way back to the '80s. DJ Kickback moves from Latin freestyle to '90s R&B, from rap to bachata to indie rock, without dropping the energy. His goal is simple: “an electrifying atmosphere that lights up the room and brings smiles to faces.” Good vibes are the whole point.",
     photo: "/images/team/thomas-pinai.jpg",
   },
+];
+
+// Options for the "Preferred DJ" field on the booking form, e.g. "DJ Musiek".
+export const djOptions = [
+  "No preference",
+  ...teamMembers.map((member) => member.role.split(" — ")[0]),
 ];
 
 // confirmed note from live site
@@ -89,6 +113,9 @@ export const galleryImages = [
   { src: "/images/gallery/tampa-linedance.jpg", alt: "Guests line dancing in cowboy hats and boots at a Tampa event" },
   { src: "/images/gallery/mcrae-atmosphere.jpg", alt: "Guests dancing under string lights at the McRae wedding" },
   { src: "/images/gallery/tampa-cocktail.jpg", alt: "Guests laughing and mingling with cocktails at a Tampa event" },
+  { src: "/images/gallery/correa-dj-green.jpg", alt: "Guests dancing in front of the inKey DJ booth with purple uplighting at the Correa reception" },
+  { src: "/images/gallery/correa-reception-wide.jpg", alt: "Wide view of the Correa reception with string lights and purple light columns" },
+  { src: "/images/gallery/sehl-graduation.jpg", alt: "Banquet hall washed in blue uplighting for a graduation celebration" },
 ];
 
 // Real client testimonials. Add more here as they come in — do not invent reviews.
@@ -98,8 +125,52 @@ export const reviews = [
       "This is clearly their passion, not just a job to them. […] They knew just what to play next based on the mood of the crowd. The lights and smoke they set up for the dance floor created a magical and amazing ambience and we have the most gorgeous pictures because of it!",
     name: "Denise McRae",
     event: "Wedding · Mother of the Groom",
+    photo: "/images/gallery/mcrae-dancefloor-2.jpg",
+    photoAlt: "Guests dancing under a chandelier at the McRae wedding",
   },
 ];
+
+// FAQ answers use only facts already on the site and in the Terms of Use.
+export const faqs = [
+  {
+    q: "How much does inKey cost?",
+    a: "Intimate gatherings start at $450. Weddings and large celebrations start at $2,500. Your final quote is built around your date, hours, venue, and add-ons after a free consultation.",
+  },
+  {
+    q: "Can we choose our DJ?",
+    a: "Yes. That's the whole idea. Pick the DJ whose sound fits your crowd and we connect you directly. No salespeople, no hand-offs.",
+  },
+  {
+    q: "How do we lock in our date?",
+    a: "A signed agreement and a 50% non-refundable retainer hold your date. The balance is due 14 days before the event.",
+  },
+  {
+    q: "Can we send must-plays and do-not-plays?",
+    a: "Please do. Drop them in the booking form or share a Spotify playlist. Your DJ builds the set around your list, then reads the room live.",
+  },
+  {
+    q: "What happens if gear fails?",
+    a: "It's covered. Every booking runs on professional-grade sound and lighting with backup equipment on-site.",
+  },
+  {
+    q: "Do you handle lighting too?",
+    a: "Yes. DJ Rosé is a seasoned lighting engineer, and uplighting, a photo booth, and a custom monogram are available à la carte.",
+  },
+  {
+    q: "How does the free consultation work?",
+    a: "Your choice: FaceTime, Zoom, Google Meet, phone, or in person. You talk to your DJ, not a salesperson, and there's zero pressure to book.",
+  },
+  {
+    q: "Where do you play?",
+    a: "We're based in Austin and Tampa. Planning something somewhere else? Ask us and we'll give you a straight answer.",
+  },
+];
+
+export const press = {
+  name: "InFluential Magazine",
+  issue: "July/August issue",
+  url: "https://issuu.com/influentialmagazine/docs/influential_magazine_-_july_august_296348c0d27580/53",
+};
 
 export const aboutContent = {
   heading: "About inKey DJ Collective",
@@ -124,7 +195,7 @@ export const legal = {
   privacyPolicy: `Last updated: July 23, 2026
 
 Information We Collect
-When you submit our contact form, we collect the name, email address, event date, event type, and message you provide. When you use the Vibe Recommender tool, we collect the event type, mood, genres, guest count, and notes you enter.
+When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you leave a review, we collect your name, email address, event details, star rating, and the review you write. When you use the Vibe Recommender tool, we collect the event type, mood, genres, guest count, and notes you enter.
 
 How We Use It
 We use this information only to respond to your inquiry, plan your event, and (for the Vibe Recommender) generate a sample genre and mood suggestion. We do not sell or rent your information to third parties, and we do not use it for advertising.
@@ -133,7 +204,7 @@ Third-Party Service Providers
 Contact form messages are delivered using Resend, our email provider. Vibe Recommender submissions are sent to Anthropic's Claude API to generate a suggestion; the details you enter are transmitted to Anthropic for this single purpose. These providers process your information on our behalf and are not permitted to use it for their own purposes.
 
 Data Retention
-We keep contact form submissions only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Vibe Recommender submissions are not stored after a response is generated.
+We keep contact form submissions only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Vibe Recommender submissions are not stored after a response is generated. Reviews submitted through our review form are emailed to us; we only publish a review on this site, with your first name, if you check the box giving us permission.
 
 Cookies & Analytics
 This site does not currently use cookies, analytics, or advertising trackers. If that changes, this policy will be updated first.

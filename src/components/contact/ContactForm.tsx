@@ -2,10 +2,11 @@
 
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { budgetRanges, djOptions } from "@/content/placeholders";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export function ContactForm() {
+export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -21,6 +22,10 @@ export function ContactForm() {
       email: formData.get("email"),
       eventDate: formData.get("eventDate"),
       eventType: formData.get("eventType"),
+      location: formData.get("location"),
+      guestCount: formData.get("guestCount"),
+      preferredDj: formData.get("preferredDj"),
+      budget: formData.get("budget"),
       musicNotes: formData.get("musicNotes"),
       message: formData.get("message"),
     };
@@ -64,6 +69,14 @@ export function ContactForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Event date" name="eventDate" type="date" />
         <Field label="Event type" name="eventType" placeholder="Wedding, corporate, birthday..." />
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Venue or city" name="location" placeholder="e.g. Laguna Gloria, Austin" />
+        <Field label="Guest count" name="guestCount" type="number" placeholder="e.g. 150" />
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Select label="Preferred DJ" name="preferredDj" options={djOptions} defaultValue={defaultDj || djOptions[0]} />
+        <Select label="Budget range" name="budget" options={budgetRanges} placeholder="Choose a range" />
       </div>
       <label className="flex flex-col gap-2 text-sm text-muted">
         Must-plays, do-not-plays, or a Spotify playlist link (optional)
@@ -121,6 +134,42 @@ function Field({
         placeholder={placeholder}
         className="rounded-xl border border-border bg-surface px-4 py-3 text-foreground outline-none focus:border-primary"
       />
+    </label>
+  );
+}
+
+function Select({
+  label,
+  name,
+  options,
+  defaultValue = "",
+  placeholder,
+}: {
+  label: string;
+  name: string;
+  options: readonly string[];
+  defaultValue?: string;
+  placeholder?: string;
+}) {
+  return (
+    <label className="flex flex-col gap-2 text-sm text-muted">
+      {label}
+      <select
+        name={name}
+        defaultValue={defaultValue}
+        className="rounded-xl border border-border bg-background px-4 py-3 text-foreground outline-none focus:border-primary"
+      >
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
     </label>
   );
 }

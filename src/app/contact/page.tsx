@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Section } from "@/components/ui/Section";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { consultationMethods, siteConfig } from "@/content/placeholders";
+import { consultationMethods, djOptions, siteConfig } from "@/content/placeholders";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -13,7 +13,14 @@ const methodsList = new Intl.ListFormat("en", { style: "long", type: "conjunctio
   consultationMethods
 );
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ dj?: string | string[] }>;
+}) {
+  const { dj } = await searchParams;
+  const requestedDj = typeof dj === "string" && djOptions.includes(dj) ? dj : "";
+
   return (
     <Section>
       <div className="grid gap-12 lg:grid-cols-[1fr_380px]">
@@ -34,8 +41,8 @@ export default function ContactPage() {
               {siteConfig.phone}
             </a>
           </p>
-          <div className="mt-10">
-            <ContactForm />
+          <div id="booking-form" className="mt-10 scroll-mt-28">
+            <ContactForm defaultDj={requestedDj} />
           </div>
         </div>
 

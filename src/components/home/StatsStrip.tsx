@@ -2,7 +2,7 @@ import { Section } from "@/components/ui/Section";
 
 const stats = [
   { value: "70+", label: "Years Combined Experience" },
-  { value: "$0", label: "Consultation Fee" },
+  { value: "4", label: "Specialist DJs" },
   { value: "100%", label: "À La Carte" },
 ];
 

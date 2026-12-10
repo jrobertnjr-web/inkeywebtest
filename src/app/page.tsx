@@ -7,22 +7,22 @@ import { MomentsStrip } from "@/components/home/MomentsStrip";
 import { VideoHighlight } from "@/components/home/VideoHighlight";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { TeamTeaser } from "@/components/home/TeamTeaser";
-import { AsSeenIn } from "@/components/home/AsSeenIn";
 import { BookingCTA } from "@/components/home/BookingCTA";
+import { FAQ } from "@/components/home/FAQ";
 
 export default function Home() {
   return (
     <>
       <Hero />
       <StatsStrip />
-      <VibeTeaser />
       <Reviews />
+      <TeamTeaser />
       <WhyInkey />
       <MomentsStrip />
       <VideoHighlight />
       <HowItWorks />
-      <TeamTeaser />
-      <AsSeenIn />
+      <VibeTeaser />
+      <FAQ withSchema />
       <BookingCTA />
     </>
   );

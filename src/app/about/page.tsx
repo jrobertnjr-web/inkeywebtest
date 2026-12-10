@@ -4,7 +4,7 @@ import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { BookingCTA } from "@/components/home/BookingCTA";
 import { aboutContent, teamMembers } from "@/content/placeholders";
-import { CrateIQLogo, CrateIQName } from "@/components/ui/CrateIQ";
+import { CrateIQLink, CrateIQLogo, CrateIQName } from "@/components/ui/CrateIQ";
 
 export const metadata: Metadata = {
   title: "About",
@@ -172,12 +172,15 @@ export default function AboutPage() {
                   {member.role}
                 </p>
                 {"crateiqCreator" in member && member.crateiqCreator && (
-                  <div className="mt-3 inline-flex items-center gap-3 rounded-xl bg-white py-1 pl-3 pr-1.5">
+                  <CrateIQLink
+                    label="Creator of CrateIQ (opens crateiq.net)"
+                    className="mt-3 inline-flex items-center gap-3 rounded-xl bg-white py-1 pl-3 pr-1.5 transition-opacity hover:opacity-90"
+                  >
                     <span className="text-xs font-semibold text-[#232c65]">
                       Creator of
                     </span>
                     <CrateIQLogo className="w-36" />
-                  </div>
+                  </CrateIQLink>
                 )}
                 <p className="mt-3 text-sm text-muted">{member.bio}</p>
                 {"crateiqCreator" in member && member.crateiqCreator && (

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { contactSchema } from "@/lib/validation";
 import { isRateLimited } from "@/lib/ratelimit";
+import { buildConfirmationEmail } from "@/lib/confirmationEmail";
 
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for") ?? "unknown";
@@ -76,23 +77,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const confirmation = buildConfirmationEmail({ name, eventType, eventDate, preferredDj, summary: submissionSummary });
     const { error: autoReplyError } = await resend.emails.send({
       from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
       to: email,
       replyTo: toEmail,
-      subject: "We got your request — inKey DJ Collective",
-      text: [
-        `Hi ${name},`,
-        "",
-        "Thanks for reaching out to inKey DJ Collective! We've received your request and will be in touch shortly to set up your free consultation.",
-        "",
-        "Here's a copy of what you sent us:",
-        "",
-        submissionSummary,
-        "",
-        "Talk soon,",
-        "inKey DJ Collective",
-      ].join("\n"),
+      subject: confirmation.subject,
+      text: confirmation.text,
+      html: confirmation.html,
     });
 
     if (autoReplyError) {

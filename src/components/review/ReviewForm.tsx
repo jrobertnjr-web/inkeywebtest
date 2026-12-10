@@ -56,7 +56,7 @@ export function ReviewForm() {
   if (status === "success") {
     return (
       <p className="rounded-2xl border border-border bg-surface p-6 text-foreground">
-        Thank you. That means a lot to the whole crew. We read every one.
+        Thank you. Your review went straight to the inKey inbox, and we read every one. We&apos;ll only share it on the site if you checked the box. Nothing else to do.
       </p>
     );
   }

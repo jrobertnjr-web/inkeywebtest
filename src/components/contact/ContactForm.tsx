@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { budgetRanges, djOptions } from "@/content/placeholders";
+import { budgetRanges, djOptions, siteConfig } from "@/content/placeholders";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -54,9 +54,26 @@ export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
 
   if (status === "success") {
     return (
-      <p className="rounded-2xl border border-border bg-surface p-6 text-foreground">
-        Thanks for reaching out! We&apos;ll be in touch shortly to schedule your consultation.
-      </p>
+      <div role="status" className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
+        <h2 className="font-display text-2xl font-semibold">Request received. Check your inbox.</h2>
+        <p className="mt-3 text-muted">
+          We just emailed you a confirmation from <span className="text-foreground">noreply@inkeydjcollective.com</span>.
+          Don&apos;t see it in a few minutes? Check your spam or promotions folder.
+        </p>
+        <h3 className="mt-6 text-sm font-semibold uppercase tracking-widest text-accent">What happens next</h3>
+        <ol className="mt-3 space-y-2 text-foreground">
+          <li>1. Within 24 hours, your DJ emails you personally to set up your free consultation.</li>
+          <li>2. You pick the format: Zoom, Google Meet, FaceTime, a phone call, or in person.</li>
+          <li>3. After you talk, you get a custom quote built around your event.</li>
+        </ol>
+        <p className="mt-6 text-sm text-muted">
+          Need us sooner? Call or text{" "}
+          <a href={siteConfig.phoneHref} className="text-foreground underline underline-offset-4">
+            {siteConfig.phone}
+          </a>
+          .
+        </p>
+      </div>
     );
   }
 

@@ -5,7 +5,7 @@ import { siteConfig } from "@/content/placeholders";
 export function Hero() {
   return (
     <div className="relative overflow-hidden border-b border-border">
-      {/* Muted 6s loop cut from the McRae first dance. Reduced-motion users get the still poster. */}
+      {/* Seamless 5s loop from the McRae first dance: native 23.976fps, last second crossfades into the first. Reduced-motion users get the still poster. */}
       <video
         autoPlay
         muted
@@ -16,6 +16,7 @@ export function Hero() {
         aria-hidden
         className="absolute inset-0 h-full w-full object-cover object-[70%_center] motion-reduce:hidden"
       >
+        <source src="/video/hero-loop-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
         <source src="/video/hero-loop.mp4" type="video/mp4" />
       </video>
       <div

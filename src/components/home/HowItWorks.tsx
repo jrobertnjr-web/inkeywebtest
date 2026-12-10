@@ -1,5 +1,5 @@
 import { Section } from "@/components/ui/Section";
-import { CrateIQLogo, CrateIQName } from "@/components/ui/CrateIQ";
+import { CrateIQLink, CrateIQLogo, CrateIQName } from "@/components/ui/CrateIQ";
 
 const steps = [
   {
@@ -57,9 +57,12 @@ export function HowItWorks() {
             set is built for your crowd before we ever load in.
           </p>
         </div>
-        <div className="shrink-0 self-start rounded-xl bg-white px-3 py-2 sm:self-center">
+        <CrateIQLink
+          label="CrateIQ (opens crateiq.net)"
+          className="shrink-0 self-start rounded-xl bg-white px-3 py-2 transition-opacity hover:opacity-90 sm:self-center"
+        >
           <CrateIQLogo className="w-40" />
-        </div>
+        </CrateIQLink>
       </div>
     </Section>
   );

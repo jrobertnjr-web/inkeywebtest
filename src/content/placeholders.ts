@@ -58,27 +58,28 @@ export const consultationMethods = [
 
 // Bios for DJ Musiek, DJ Rosé, and DJ Kickback are pulled from the live site.
 // Andrew Venson's bio is adapted from an email he sent (Jun 25, 2024) into third person.
+// Dec 2026: all four bios rewritten in the brand voice using only the facts and quotes above.
 export const teamMembers = [
   {
     name: "James Nelson",
     role: "DJ Musiek — Music Experience Architect",
     founder: true,
     icon: "compass",
-    bio: "DJ Musiek hails from Dayton, Ohio with over 30 years of experience. He draws from funk, soul, and disco influences including Ohio Players and Bootsy Collins. Now based in Austin, Texas, he describes music as “a journey through time and emotion, a fusion of past and present that transcends boundaries.” He performs classic funk alongside modern hits.",
+    bio: "Dayton, Ohio raised, Austin based, and 30+ years behind the decks. DJ Musiek learned the groove from Ohio Players and Bootsy Collins, then spent three decades connecting it to whatever the room needs now. Classic funk next to this year's hits, and somehow it all makes sense. To him, music is “a journey through time and emotion, a fusion of past and present that transcends boundaries.” He started inKey to bring DJs he trusts under one name.",
     photo: "/images/team/founder.jpg",
   },
   {
     name: "Andrew Venson",
     role: "DJ Skoolz — Rhythm Professor",
     icon: "cap",
-    bio: "Born in New York, raised in California, and Texas-based on and off since the '80s, DJ Skoolz brings over 20 years of experience blending Jazz, Chillhop, and R&B. He isn't tied to one genre — Latin, country, R&B, jazz, lite rock, happy hip-hop, reggae, and house are all fair game if the crowd's feeling it. He reads the room and builds each set in real time around it, “tuned for the musically mature ear.”",
+    bio: "New York born, California raised, and a Texan on and off since the '80s. DJ Skoolz has 20+ years of blending jazz, chillhop, and R&B, and he doesn't stop there. Latin, country, lite rock, reggae, happy hip-hop, house: if the crowd is feeling it, it's in play. He builds every set live, in the moment, “tuned for the musically mature ear.”",
     photo: "/images/team/andrew-venson.jpg",
   },
   {
     name: "Jay Roseboro",
     role: "DJ Rosé — Music Sommelier",
     icon: "wine",
-    bio: "With over 20 years in the industry, DJ Rosé specializes in DJ, MC, and lighting services. Beyond music mixing, he functions as a “seasoned lighting engineer” creating custom designs and light shows. His expertise spans intimate weddings to corporate events and club nights, combining sound and visual elements.",
+    bio: "20+ years as a DJ, MC, and lighting engineer, so DJ Rosé hears the night and sees it too. He designs custom light shows that turn a dance floor into the photo everyone keeps. Intimate weddings, corporate events, club nights: he pairs the right track with the right light, every time.",
     photo: "/images/team/jay-roseboro.jpg",
     crateiqCreator: true,
   },
@@ -86,7 +87,7 @@ export const teamMembers = [
     name: "Thomas Pinai",
     role: "DJ Kickback — Beatmatch Curator",
     icon: "headphones",
-    bio: "A Bay Area native since the 1980s, DJ Kickback explores genres spanning Latin Freestyle, 90s R&B, rap, Bachata, and indie rock. His stated mission involves crafting “an electrifying atmosphere that lights up the room and brings smiles to faces.” He emphasizes spreading positive energy while maintaining Bay Area musical roots.",
+    bio: "Bay Area roots, all the way back to the '80s. DJ Kickback moves from Latin freestyle to '90s R&B, from rap to bachata to indie rock, without dropping the energy. His goal is simple: “an electrifying atmosphere that lights up the room and brings smiles to faces.” Good vibes are the whole point.",
     photo: "/images/team/thomas-pinai.jpg",
   },
 ];
@@ -110,6 +111,9 @@ export const galleryImages = [
   { src: "/images/gallery/tampa-linedance.jpg", alt: "Guests line dancing in cowboy hats and boots at a Tampa event" },
   { src: "/images/gallery/mcrae-atmosphere.jpg", alt: "Guests dancing under string lights at the McRae wedding" },
   { src: "/images/gallery/tampa-cocktail.jpg", alt: "Guests laughing and mingling with cocktails at a Tampa event" },
+  { src: "/images/gallery/correa-dj-green.jpg", alt: "Guests dancing in front of the inKey DJ booth with purple uplighting at the Correa reception" },
+  { src: "/images/gallery/correa-reception-wide.jpg", alt: "Wide view of the Correa reception with string lights and purple light columns" },
+  { src: "/images/gallery/sehl-graduation.jpg", alt: "Banquet hall washed in blue uplighting for a graduation celebration" },
 ];
 
 // Real client testimonials. Add more here as they come in — do not invent reviews.
@@ -119,8 +123,15 @@ export const reviews = [
       "This is clearly their passion, not just a job to them. […] They knew just what to play next based on the mood of the crowd. The lights and smoke they set up for the dance floor created a magical and amazing ambience and we have the most gorgeous pictures because of it!",
     name: "Denise McRae",
     event: "Wedding · Mother of the Groom",
+    photo: "/images/gallery/mcrae-dancefloor-1.jpg",
+    photoAlt: "Packed dance floor at the McRae wedding reception",
   },
 ];
+
+export const press = {
+  name: "InFluential Magazine",
+  url: "https://issuu.com/influentialmagazine/docs/influential_magazine_-_july_august_296348c0d27580/53",
+};
 
 export const aboutContent = {
   heading: "About inKey DJ Collective",

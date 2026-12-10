@@ -117,7 +117,7 @@ export default function AboutPage() {
       </Section>
 
       <Section>
-        <h2 className="font-display text-2xl font-semibold sm:text-3xl">The Team</h2>
+        <h2 id="team" className="scroll-mt-28 font-display text-2xl font-semibold sm:text-3xl">The Team</h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
           {teamMembers.map((member) => (
             <div

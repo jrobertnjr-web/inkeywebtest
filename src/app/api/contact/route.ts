@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { contactSchema } from "@/lib/validation";
 import { isRateLimited } from "@/lib/ratelimit";
+import { saveBookingInquiry } from "@/lib/crm";
 
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for") ?? "unknown";
@@ -16,6 +17,10 @@ export async function POST(request: NextRequest) {
   }
 
   const { name, email, eventDate, eventType, location, guestCount, preferredDj, budget, musicNotes, message } = parsed.data;
+
+  // Save to the customer list (HubSpot) after the response is sent, whether or not the
+  // email below succeeds, so the inquiry is never lost. Skipped if HubSpot isn't configured.
+  after(() => saveBookingInquiry(parsed.data));
   const toEmail = process.env.CONTACT_TO_EMAIL;
 
   if (!process.env.RESEND_API_KEY || !toEmail) {

@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { reviewSchema } from "@/lib/validation";
 import { isRateLimited } from "@/lib/ratelimit";
+import { saveReview } from "@/lib/crm";
 
 // Reviews are emailed to the inKey inbox for approval. Nothing is published automatically.
 export async function POST(request: NextRequest) {
@@ -17,6 +18,10 @@ export async function POST(request: NextRequest) {
   }
 
   const { name, email, eventType, eventDate, dj, rating, review, publishOk } = parsed.data;
+
+  // Save to the customer list (HubSpot) after the response is sent, whether or not the
+  // email below succeeds, so the inquiry is never lost. Skipped if HubSpot isn't configured.
+  after(() => saveReview(parsed.data));
   const toEmail = process.env.CONTACT_TO_EMAIL;
 
   if (!process.env.RESEND_API_KEY || !toEmail) {

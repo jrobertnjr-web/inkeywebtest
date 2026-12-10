@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
@@ -150,7 +151,7 @@ export default function AboutPage() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-sm font-semibold uppercase tracking-wide text-primary">
+                <p className="mt-1.5 text-sm font-semibold uppercase tracking-wide text-accent">
                   {member.role}
                 </p>
                 {"crateiqCreator" in member && member.crateiqCreator && (
@@ -166,6 +167,12 @@ export default function AboutPage() {
                     your night starts, the crate is already tuned to your crowd.
                   </p>
                 )}
+                <Link
+                  href={`/contact?dj=${encodeURIComponent(member.role.split(" — ")[0])}#booking-form`}
+                  className="mt-4 inline-flex text-sm font-semibold text-accent hover:text-primary-hover"
+                >
+                  Book {member.role.split(" — ")[0]} →
+                </Link>
               </div>
             </div>
           ))}

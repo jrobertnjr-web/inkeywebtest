@@ -5,6 +5,10 @@ export const contactSchema = z.object({
   email: z.string().email("Enter a valid email").max(200),
   eventDate: z.string().max(50).optional().or(z.literal("")),
   eventType: z.string().max(100).optional().or(z.literal("")),
+  location: z.string().max(200).optional().or(z.literal("")),
+  guestCount: z.string().max(20).optional().or(z.literal("")),
+  preferredDj: z.string().max(100).optional().or(z.literal("")),
+  budget: z.string().max(50).optional().or(z.literal("")),
   musicNotes: z.string().max(1000).optional().or(z.literal("")),
   message: z.string().min(1, "Message is required").max(2000),
 });

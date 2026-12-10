@@ -9,7 +9,8 @@
   --primary: #0a68b3;
   --primary-hover: #1a7fc4;
   --primary-foreground: #ffffff;
-  --accent: #0a68b3;
+  /* Lighter tint of brand blue #0A68B3 for small text on the dark background (passes WCAG AA, ~6.3:1). */
+  --accent: #4a9be0;
   --indigo: #232c65;
   --border: rgba(245, 245, 242, 0.1);
 }

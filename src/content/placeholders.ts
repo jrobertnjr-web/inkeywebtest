@@ -5,12 +5,18 @@ export const siteConfig = {
   name: "inKey DJ Collective",
   tagline: "Spinning Memories, Setting Vibes, Creating Moments.", // confirmed
   description:
-    "Boutique DJ services for weddings, corporate events, and celebrations — curated, not templated.", // PLACEHOLDER meta description
+    "Boutique wedding, corporate, and event DJs serving Austin and Tampa. Custom sets, pro sound and lighting, and a free consultation with the DJ you choose.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://inkeydjcollective.com",
   email: "info@inkeydjcollective.com",
   phone: "(512) 522-6023",
   phoneHref: "tel:+15125226023",
+  areaServed: ["Austin, TX", "Tampa, FL"],
 };
+
+// Social profiles. Add Instagram, TikTok, Facebook, etc. here once the handles are confirmed.
+export const socialLinks = [
+  { label: "Twitch", href: "https://www.twitch.tv/dj_musiek" },
+];
 
 export const navLinks = [
   { label: "Home", href: "/" },
@@ -30,8 +36,17 @@ export const footerLinks = [
 export const pricing = {
   small: 450,
   large: 2500,
-  note: "Events range from $450 for small gatherings to $2,500 for large celebrations. Every quote is customized after a free consultation based on venue, event type, and your vision.",
+  note: "Intimate gatherings start at $450. Weddings and large celebrations start at $2,500. Every quote is built around your venue, your crowd, and your vision after a free consultation.",
 };
+
+// Budget ranges offered on the booking form. Starts at the large-event minimum on purpose.
+export const budgetRanges = [
+  "Under $1,000",
+  "$1,000 – $2,500",
+  "$2,500 – $5,000",
+  "$5,000+",
+  "Not sure yet",
+];
 
 export const consultationMethods = [
   "FaceTime",
@@ -74,6 +89,12 @@ export const teamMembers = [
     bio: "A Bay Area native since the 1980s, DJ Kickback explores genres spanning Latin Freestyle, 90s R&B, rap, Bachata, and indie rock. His stated mission involves crafting “an electrifying atmosphere that lights up the room and brings smiles to faces.” He emphasizes spreading positive energy while maintaining Bay Area musical roots.",
     photo: "/images/team/thomas-pinai.jpg",
   },
+];
+
+// Options for the "Preferred DJ" field on the booking form, e.g. "DJ Musiek".
+export const djOptions = [
+  "No preference",
+  ...teamMembers.map((member) => member.role.split(" — ")[0]),
 ];
 
 // confirmed note from live site
@@ -124,7 +145,7 @@ export const legal = {
   privacyPolicy: `Last updated: July 23, 2026
 
 Information We Collect
-When you submit our contact form, we collect the name, email address, event date, event type, and message you provide. When you use the Vibe Recommender tool, we collect the event type, mood, genres, guest count, and notes you enter.
+When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you use the Vibe Recommender tool, we collect the event type, mood, genres, guest count, and notes you enter.
 
 How We Use It
 We use this information only to respond to your inquiry, plan your event, and (for the Vibe Recommender) generate a sample genre and mood suggestion. We do not sell or rent your information to third parties, and we do not use it for advertising.

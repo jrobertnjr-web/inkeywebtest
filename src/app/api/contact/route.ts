@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
   }
 
-  const { name, email, eventDate, eventType, musicNotes, message } = parsed.data;
+  const { name, email, eventDate, eventType, location, guestCount, preferredDj, budget, musicNotes, message } = parsed.data;
   const toEmail = process.env.CONTACT_TO_EMAIL;
 
   if (!process.env.RESEND_API_KEY || !toEmail) {
@@ -24,6 +24,10 @@ export async function POST(request: NextRequest) {
       email,
       eventDate,
       eventType,
+      location,
+      guestCount,
+      preferredDj,
+      budget,
       musicNotes,
       message,
     });
@@ -40,6 +44,10 @@ export async function POST(request: NextRequest) {
     `Email: ${email}`,
     eventType ? `Event type: ${eventType}` : null,
     eventDate ? `Event date: ${eventDate}` : null,
+    location ? `Venue / city: ${location}` : null,
+    guestCount ? `Guest count: ${guestCount}` : null,
+    preferredDj ? `Preferred DJ: ${preferredDj}` : null,
+    budget ? `Budget: ${budget}` : null,
     musicNotes ? `Music notes: ${musicNotes}` : null,
     "",
     message,
@@ -52,7 +60,7 @@ export async function POST(request: NextRequest) {
       from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
       to: toEmail,
       replyTo: email,
-      subject: `New consultation request from ${name}`,
+      subject: `New consultation request from ${name}${preferredDj && preferredDj !== "No preference" ? ` for ${preferredDj}` : ""}`,
       text: submissionSummary,
     });
 

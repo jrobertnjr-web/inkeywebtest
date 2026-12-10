@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { footerLinks, navLinks, siteConfig } from "@/content/placeholders";
+import { footerLinks, navLinks, siteConfig, socialLinks } from "@/content/placeholders";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -13,6 +13,25 @@ export function Footer() {
               &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
             </p>
             <p className="mt-1">{siteConfig.tagline}</p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm sm:justify-start">
+            <a href={siteConfig.phoneHref} className="text-foreground hover:text-accent">
+              {siteConfig.phone}
+            </a>
+            <a href={`mailto:${siteConfig.email}`} className="text-foreground hover:text-accent">
+              {siteConfig.email}
+            </a>
+            {socialLinks.map((social) => (
+              <a
+                key={social.href}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:text-accent"
+              >
+                {social.label}
+              </a>
+            ))}
           </div>
         </div>
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted sm:justify-end">

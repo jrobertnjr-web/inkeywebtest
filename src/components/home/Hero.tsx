@@ -5,7 +5,7 @@ import { siteConfig } from "@/content/placeholders";
 export function Hero() {
   return (
     <div className="relative overflow-hidden border-b border-border">
-      {/* Muted 10s loop cut from the McRae first dance. Reduced-motion users get the still poster. */}
+      {/* Muted 6s loop cut from the McRae first dance. Reduced-motion users get the still poster. */}
       <video
         autoPlay
         muted
@@ -24,7 +24,7 @@ export function Hero() {
       />
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/75 to-background/10" />
       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/40" />
-      <Container className="relative flex min-h-[78vh] flex-col items-start justify-center gap-6 py-24 sm:min-h-[86vh] sm:py-32">
+      <Container className="relative flex min-h-[min(78vh,720px)] flex-col items-start justify-center gap-6 py-24 sm:min-h-[min(86vh,820px)] sm:py-32">
         <p className="text-sm font-semibold uppercase tracking-widest text-accent">
           Boutique Event DJs · Austin &amp; Tampa
         </p>

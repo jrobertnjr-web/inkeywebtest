@@ -123,8 +123,8 @@ export const reviews = [
       "This is clearly their passion, not just a job to them. […] They knew just what to play next based on the mood of the crowd. The lights and smoke they set up for the dance floor created a magical and amazing ambience and we have the most gorgeous pictures because of it!",
     name: "Denise McRae",
     event: "Wedding · Mother of the Groom",
-    photo: "/images/gallery/mcrae-dancefloor-1.jpg",
-    photoAlt: "Packed dance floor at the McRae wedding reception",
+    photo: "/images/gallery/mcrae-dancefloor-2.jpg",
+    photoAlt: "Guests dancing under a chandelier at the McRae wedding",
   },
 ];
 

@@ -6,7 +6,7 @@ export function Reviews() {
   const [featured, ...more] = reviews;
 
   return (
-    <Section className="border-t border-border" size="wide">
+    <Section className="border-t border-border">
       <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <figure>
           <p className="text-sm font-semibold uppercase tracking-widest text-accent">What Clients Say</p>

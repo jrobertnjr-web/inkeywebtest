@@ -17,17 +17,20 @@ export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
+    // An untouched select whose placeholder is disabled (Budget range) is left out of
+    // FormData entirely, so send "" for anything missing instead of null.
+    const value = (key: string) => formData.get(key) ?? "";
     const payload = {
-      name: formData.get("name"),
-      email: formData.get("email"),
-      eventDate: formData.get("eventDate"),
-      eventType: formData.get("eventType"),
-      location: formData.get("location"),
-      guestCount: formData.get("guestCount"),
-      preferredDj: formData.get("preferredDj"),
-      budget: formData.get("budget"),
-      musicNotes: formData.get("musicNotes"),
-      message: formData.get("message"),
+      name: value("name"),
+      email: value("email"),
+      eventDate: value("eventDate"),
+      eventType: value("eventType"),
+      location: value("location"),
+      guestCount: value("guestCount"),
+      preferredDj: value("preferredDj"),
+      budget: value("budget"),
+      musicNotes: value("musicNotes"),
+      message: value("message"),
     };
 
     try {

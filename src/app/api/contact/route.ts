@@ -5,6 +5,19 @@ import { isRateLimited } from "@/lib/ratelimit";
 import { saveBookingInquiry } from "@/lib/crm";
 import { buildConfirmationEmail } from "@/lib/confirmationEmail";
 
+const FIELD_LABELS: Record<string, string> = {
+  name: "Name",
+  email: "Email",
+  eventDate: "Event date",
+  eventType: "Event type",
+  location: "Venue or city",
+  guestCount: "Guest count",
+  preferredDj: "Preferred DJ",
+  budget: "Budget range",
+  musicNotes: "Must-plays",
+  message: "Tell us about your event",
+};
+
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for") ?? "unknown";
   if (isRateLimited(`contact:${ip}`)) {
@@ -14,7 +27,13 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const parsed = contactSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
+    const issue = parsed.error.issues[0];
+    const field = typeof issue?.path[0] === "string" ? issue.path[0] : null;
+    // zod's own messages ("Invalid input", "Expected string, received null") mean nothing
+    // to a visitor, so name the field instead unless the schema gave a custom message.
+    const custom = issue && !/^(Invalid|Expected|Required)/.test(issue.message);
+    const message = custom ? issue.message : field ? `Please check the ${FIELD_LABELS[field] ?? field} field.` : "Please check the form and try again.";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   const { name, email, eventDate, eventType, location, guestCount, preferredDj, budget, musicNotes, message } = parsed.data;

@@ -42,3 +42,14 @@ export const vibeRecommenderSchema = z.object({
 });
 
 export type VibeRecommenderInput = z.infer<typeof vibeRecommenderSchema>;
+
+export const reviewSchema = z.object({
+  name: z.string().min(1, "Name is required").max(100),
+  email: z.string().email("Enter a valid email").max(200),
+  eventType: z.string().max(100).optional().or(z.literal("")),
+  eventDate: z.string().max(50).optional().or(z.literal("")),
+  dj: z.string().max(100).optional().or(z.literal("")),
+  rating: z.coerce.number().int().min(1, "Pick a rating").max(5),
+  review: z.string().min(10, "Tell us a little more").max(2000),
+  publishOk: z.boolean().optional(),
+});

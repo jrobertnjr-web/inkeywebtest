@@ -28,6 +28,7 @@ export const navLinks = [
 ];
 
 export const footerLinks = [
+  { label: "Leave a Review", href: "/review" },
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms of Use", href: "/terms-of-use" },
 ];
@@ -194,7 +195,7 @@ export const legal = {
   privacyPolicy: `Last updated: July 23, 2026
 
 Information We Collect
-When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you use the Vibe Recommender tool, we collect the event type, mood, genres, guest count, and notes you enter.
+When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you leave a review, we collect your name, email address, event details, star rating, and the review you write. When you use the Vibe Recommender tool, we collect the event type, mood, genres, guest count, and notes you enter.
 
 How We Use It
 We use this information only to respond to your inquiry, plan your event, and (for the Vibe Recommender) generate a sample genre and mood suggestion. We do not sell or rent your information to third parties, and we do not use it for advertising.
@@ -203,7 +204,7 @@ Third-Party Service Providers
 Contact form messages are delivered using Resend, our email provider. Vibe Recommender submissions are sent to Anthropic's Claude API to generate a suggestion; the details you enter are transmitted to Anthropic for this single purpose. These providers process your information on our behalf and are not permitted to use it for their own purposes.
 
 Data Retention
-We keep contact form submissions only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Vibe Recommender submissions are not stored after a response is generated.
+We keep contact form submissions only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Vibe Recommender submissions are not stored after a response is generated. Reviews submitted through our review form are emailed to us; we only publish a review on this site, with your first name, if you check the box giving us permission.
 
 Cookies & Analytics
 This site does not currently use cookies, analytics, or advertising trackers. If that changes, this policy will be updated first.

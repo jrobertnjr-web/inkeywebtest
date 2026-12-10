@@ -65,6 +65,7 @@ export const teamMembers = [
     icon: "wine",
     bio: "With over 20 years in the industry, DJ Rosé specializes in DJ, MC, and lighting services. Beyond music mixing, he functions as a “seasoned lighting engineer” creating custom designs and light shows. His expertise spans intimate weddings to corporate events and club nights, combining sound and visual elements.",
     photo: "/images/team/jay-roseboro.jpg",
+    crateiqCreator: true,
   },
   {
     name: "Thomas Pinai",

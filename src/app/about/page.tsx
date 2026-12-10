@@ -3,6 +3,7 @@ import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { BookingCTA } from "@/components/home/BookingCTA";
 import { aboutContent, teamMembers } from "@/content/placeholders";
+import { CrateIQLogo, CrateIQName } from "@/components/ui/CrateIQ";
 
 export const metadata: Metadata = {
   title: "About",
@@ -152,7 +153,19 @@ export default function AboutPage() {
                 <p className="mt-1.5 text-sm font-semibold uppercase tracking-wide text-primary">
                   {member.role}
                 </p>
+                {"crateiqCreator" in member && member.crateiqCreator && (
+                  <div className="mt-3 inline-flex items-center gap-3 rounded-xl bg-white py-1 pl-3 pr-1.5">
+                    <span className="text-xs font-semibold text-[#232c65]">Creator of</span>
+                    <CrateIQLogo className="w-36" />
+                  </div>
+                )}
                 <p className="mt-3 text-sm text-muted">{member.bio}</p>
+                {"crateiqCreator" in member && member.crateiqCreator && (
+                  <p className="mt-2 text-sm text-foreground">
+                    He also built <CrateIQName on="dark" />, the crate-prep app every inKey DJ uses before a gig. So when
+                    your night starts, the crate is already tuned to your crowd.
+                  </p>
+                )}
               </div>
             </div>
           ))}

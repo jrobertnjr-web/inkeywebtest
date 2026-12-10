@@ -2,8 +2,8 @@
 // lands in one customer list. Email notifications still go out separately; this is
 // best-effort and never blocks or fails a form submission.
 //
-// Setup: create a HubSpot "private app" (Settings → Integrations → Private Apps) with
-// ONLY these scopes: crm.objects.contacts.write, crm.objects.contacts.read,
+// Setup: create a HubSpot service key (Development → Keys → Service Keys; this replaced
+// "private apps") with ONLY these scopes: crm.objects.contacts.write, crm.objects.contacts.read,
 // crm.objects.deals.write. Put its token in HUBSPOT_ACCESS_TOKEN (server-only env var,
 // never NEXT_PUBLIC_). If the token is missing, saving is skipped.
 
@@ -108,19 +108,49 @@ async function addNote(contactId: string, html: string): Promise<void> {
   });
 }
 
+// HubSpot's "Event type" booking property is a dropdown with these internal values.
+// The form's event type is free text, so match common words and leave it blank otherwise
+// (the exact wording is still in the booking name and the note).
+function eventTypeOption(eventType?: string): string | undefined {
+  const text = (eventType ?? "").toLowerCase();
+  if (!text) return undefined;
+  if (/wedding|bride|groom|reception|rehearsal/.test(text)) return "wedding";
+  if (/corporate|company|office|work|holiday party|conference|gala|fundraiser|business/.test(text)) return "corporate_event";
+  if (/birthday|anniversary|graduation|milestone|retirement|quince|mitzvah|sweet 16|reunion|party/.test(text)) return "milestone_party";
+  return undefined;
+}
+
+// Custom booking properties set up in HubSpot: event_date (date), event_type (dropdown),
+// preferred_dj (text). Assigned DJ is left for the team to fill in.
+function bookingProperties(lead: BookingLead): Record<string, string> {
+  const props: Record<string, string> = {};
+  if (lead.eventDate && /^\d{4}-\d{2}-\d{2}$/.test(lead.eventDate)) props.event_date = lead.eventDate;
+  const type = eventTypeOption(lead.eventType);
+  if (type) props.event_type = type;
+  if (lead.preferredDj && lead.preferredDj !== "No preference") props.preferred_dj = lead.preferredDj.slice(0, 100);
+  return props;
+}
+
 async function addDeal(contactId: string, lead: BookingLead): Promise<void> {
   const dj = lead.preferredDj && lead.preferredDj !== "No preference" ? ` · ${lead.preferredDj}` : "";
   const dealname = [lead.eventType || "Event", lead.name, lead.eventDate].filter(Boolean).join(" · ") + dj;
-  await hubspot("/crm/v3/objects/deals", {
-    properties: {
-      dealname: dealname.slice(0, 250),
-      pipeline: "default",
-      dealstage: "appointmentscheduled", // first stage of HubSpot's default pipeline
-    },
-    associations: [
-      { to: { id: contactId }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: DEAL_TO_CONTACT }] },
-    ],
-  });
+  const base = {
+    dealname: dealname.slice(0, 250),
+    pipeline: "default",
+    dealstage: "appointmentscheduled", // first stage of the pipeline ("New inquiry" in this account)
+  };
+  const associations = [
+    { to: { id: contactId }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: DEAL_TO_CONTACT }] },
+  ];
+  const extra = bookingProperties(lead);
+  try {
+    await hubspot("/crm/v3/objects/deals", { properties: { ...base, ...extra }, associations });
+  } catch (error) {
+    // If a custom property is renamed or removed in HubSpot, still save the booking.
+    if (Object.keys(extra).length === 0) throw error;
+    console.error("Saving booking fields failed, retrying without them", error instanceof Error ? error.message : error);
+    await hubspot("/crm/v3/objects/deals", { properties: base, associations });
+  }
 }
 
 async function safely(label: string, work: () => Promise<void>): Promise<void> {

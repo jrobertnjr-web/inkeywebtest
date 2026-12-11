@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -9,6 +9,8 @@ import "./globals.css";
 // (their logo fonts, Nebulas Bold and Century Gothic Pro, aren't licensed for web use).
 const bodyFont = Poppins({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500"] });
 const headingFont = Poppins({ variable: "--font-heading", subsets: ["latin"], weight: ["600", "700"] });
+
+export const viewport: Viewport = { themeColor: "#232c65" };
 
 export const metadata: Metadata = {
   title: {

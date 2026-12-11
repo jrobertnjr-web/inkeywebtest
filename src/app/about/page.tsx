@@ -107,7 +107,7 @@ export default function AboutPage() {
                   strokeWidth="1.75"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="text-primary"
+                  className="text-accent"
                   aria-hidden
                 >
                   {stat.icon}
@@ -199,7 +199,7 @@ export default function AboutPage() {
                   >
                     <span
                       aria-hidden
-                      className="h-2 w-2 rounded-full bg-[#4a9be0]"
+                      className="h-2 w-2 rounded-full bg-accent"
                     />
                     {member.live.label}
                   </a>

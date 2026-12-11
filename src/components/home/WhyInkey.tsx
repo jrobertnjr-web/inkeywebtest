@@ -47,7 +47,7 @@ export function WhyInkey() {
               strokeWidth="1.75"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="text-primary"
+              className="text-accent"
               aria-hidden
             >
               {item.icon}

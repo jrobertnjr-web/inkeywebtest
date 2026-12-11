@@ -12,7 +12,7 @@ export function StatsStrip() {
       <div className="grid grid-cols-3 gap-6 sm:gap-16">
         {stats.map((stat) => (
           <div key={stat.label} className="text-center">
-            <div className="font-display text-3xl font-bold text-primary sm:text-5xl">
+            <div className="font-display text-3xl font-bold text-accent sm:text-5xl">
               {stat.value}
             </div>
             <div className="mt-2 text-[11px] font-medium uppercase tracking-[0.15em] text-muted">

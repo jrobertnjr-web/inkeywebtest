@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { footerLinks, navLinks, siteConfig, socialLinks } from "@/content/placeholders";
+import { footerLinks, navLinks, siteConfig } from "@/content/placeholders";
+import { SocialIcons } from "@/components/ui/SocialIcons";
 import { Logo } from "./Logo";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-background">
+    <footer className="border-t border-border bg-background-deep">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col items-center gap-3 sm:items-start">
           <Logo className="h-7 w-auto" />
@@ -21,18 +22,8 @@ export function Footer() {
             <a href={`mailto:${siteConfig.email}`} className="text-foreground hover:text-accent">
               {siteConfig.email}
             </a>
-            {socialLinks.map((social) => (
-              <a
-                key={social.href}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground hover:text-accent"
-              >
-                {social.label}
-              </a>
-            ))}
           </div>
+          <SocialIcons className="mt-1 justify-center sm:justify-start" />
         </div>
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted sm:justify-end">
           {navLinks

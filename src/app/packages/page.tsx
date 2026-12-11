@@ -80,7 +80,7 @@ export default function PackagesPage() {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="mt-0.5 shrink-0 text-primary"
+                    className="mt-0.5 shrink-0 text-accent"
                     aria-hidden
                   >
                     <path d="M20 6 9 17l-5-5" />
@@ -109,7 +109,7 @@ export default function PackagesPage() {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="mt-0.5 shrink-0 text-primary"
+                    className="mt-0.5 shrink-0 text-accent"
                     aria-hidden
                   >
                     <path d="M12 5v14M5 12h14" />

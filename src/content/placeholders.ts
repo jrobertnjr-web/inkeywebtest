@@ -16,7 +16,7 @@ export const siteConfig = {
 // Social profiles. Add Instagram, TikTok, Facebook, etc. here once the handles are confirmed.
 // Verified Dec 10, 2026. The Facebook Page has no custom username yet, so it uses its numeric ID.
 export const socialLinks = [
-  { label: "Instagram", handle: "@inkeydjcollectiveusa", href: "https://www.instagram.com/inkeydjcollectiveusa/" },
+  { label: "Instagram", handle: "@inkeydjcollective", href: "https://www.instagram.com/inkeydjcollective/" },
   { label: "TikTok", handle: "@inkeydjcollective", href: "https://www.tiktok.com/@inkeydjcollective" },
   { label: "Facebook", handle: "inKey DJ Collective", href: "https://www.facebook.com/profile.php?id=61559005694887" },
   { label: "X", handle: "@inKeyDJs", href: "https://x.com/inKeyDJs" },

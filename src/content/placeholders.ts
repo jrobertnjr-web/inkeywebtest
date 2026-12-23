@@ -44,7 +44,7 @@ export const footerLinks = [
 export const pricing = {
   small: 450,
   large: 2500,
-  note: "Intimate gatherings start at $450. Weddings and large celebrations start at $2,500. Every quote is built around your venue, your crowd, and your vision after a free consultation.",
+  note: "Weddings and large celebrations start at $2,500. Intimate gatherings start at $450. Every quote is built around your venue, your crowd, and your vision after a free consultation.",
 };
 
 // Budget ranges offered on the booking form. Starts at the large-event minimum on purpose.
@@ -137,7 +137,7 @@ export const reviews = [
 export const faqs = [
   {
     q: "How much does inKey cost?",
-    a: "Intimate gatherings start at $450. Weddings and large celebrations start at $2,500. Your final quote is built around your date, hours, venue, and add-ons after a free consultation.",
+    a: "Weddings and large celebrations start at $2,500. Intimate gatherings start at $450. Your final quote is built around your date, hours, venue, and add-ons after a free consultation.",
   },
   {
     q: "Can we choose our DJ?",

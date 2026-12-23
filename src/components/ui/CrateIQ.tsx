@@ -56,29 +56,25 @@ export function CrateIQLogo({ className = "" }: { className?: string }) {
 
 export function PoweredByCrateIQ() {
   return (
-    <div className="mt-14 flex flex-col gap-6 rounded-2xl bg-[#f5f5f2] p-6 text-[#232c65] sm:flex-row sm:items-center sm:gap-10 sm:p-8">
-      <div className="shrink-0">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#4a5180]">Powered by</p>
+    <div className="mt-20 rounded-2xl bg-gradient-to-br from-[#6ea0ff]/70 via-[#6ea0ff]/10 to-[#6ea0ff]/45 p-px shadow-[0_0_90px_-25px_rgba(42,107,239,0.6)]">
+      <div className="flex flex-col gap-10 rounded-[3px] bg-background bg-[radial-gradient(ellipse_70%_100%_at_85%_50%,rgba(42,107,239,0.22),transparent)] p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.32em] text-[#6ea0ff]">Powered by CrateIQ</p>
+          <h2 className="mt-4 font-display text-3xl leading-tight sm:text-4xl">
+            Our DJs prep with <CrateIQName on="dark" />.
+          </h2>
+          <p className="mt-3 max-w-md text-muted">Every set is built for your crowd before we ever load in.</p>
+          <p className="mt-2 text-sm text-muted">Built in-house by DJ Rosé</p>
+          <CrateIQLink className="mt-8 inline-flex rounded-sm bg-primary px-7 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-primary-hover">
+            Visit crateiq.net
+          </CrateIQLink>
+        </div>
+        {/* Ivory plate: multiply blends the logo file's white backing into it. */}
         <CrateIQLink
           label="CrateIQ (opens crateiq.net)"
-          className="mt-2 block rounded-xl bg-white px-2.5 py-1.5 shadow-[0_2px_10px_rgba(35,44,101,0.08)] transition-shadow hover:shadow-[0_4px_16px_rgba(35,44,101,0.18)]"
+          className="block shrink-0 self-start rounded-2xl bg-foreground px-5 py-4 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.7)] transition-transform duration-500 hover:-translate-y-1 md:self-center"
         >
-          <CrateIQLogo className="w-52" />
-        </CrateIQLink>
-      </div>
-      <div className="hidden w-px self-stretch bg-[#232c65]/20 sm:block" aria-hidden />
-      <div className="flex-1">
-        <p className="font-display text-2xl font-extrabold leading-tight">
-          Our DJs prep with <CrateIQName />.
-        </p>
-        <p className="mt-1 text-[15px] text-[#3b4270]">
-          Every set is built for your crowd before we ever load in.
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-col gap-1.5 sm:items-end">
-        <p className="text-sm text-[#3b4270]">Built in-house by DJ Rosé</p>
-        <CrateIQLink className="text-[15px] font-bold text-[#0a63e8] hover:underline">
-          Visit crateiq.net →
+          <CrateIQLogo className="w-56 brightness-[1.04] mix-blend-multiply sm:w-64" />
         </CrateIQLink>
       </div>
     </div>

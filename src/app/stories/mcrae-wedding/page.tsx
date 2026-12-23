@@ -47,7 +47,7 @@ export default function McRaeStoryPage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="photo object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/20" />
         <Section className="relative">
@@ -97,7 +97,7 @@ export default function McRaeStoryPage() {
                 controls
                 preload="none"
                 poster="/video/mcrae-first-dance-poster.jpg"
-                className="w-full rounded-2xl border border-border"
+                className="film w-full rounded-2xl border border-border"
               >
                 <source src="/video/mcrae-first-dance.mp4" type="video/mp4" />
               </video>
@@ -108,7 +108,7 @@ export default function McRaeStoryPage() {
                   alt={beat.image!.alt}
                   fill
                   sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="object-cover"
+                  className="photo object-cover"
                 />
               </div>
             )}
@@ -124,7 +124,7 @@ export default function McRaeStoryPage() {
               alt="Guests dancing under string lights at the McRae wedding"
               fill
               sizes="(min-width: 640px) 50vw, 100vw"
-              className="object-cover"
+              className="photo object-cover"
             />
           </div>
           <a

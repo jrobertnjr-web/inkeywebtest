@@ -18,19 +18,17 @@ export function VideoHighlight() {
       >
         <source src="/video/mcrae-first-dance.mp4" type="video/mp4" />
       </video>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-6 py-5">
-        <p className="text-foreground">
-          Want to hear the mix, not just see it? DJ Musiek spins live on Twitch.
-        </p>
+      <p className="mt-5 text-sm text-muted">
+        Hear the mix:{" "}
         <a
           href="https://www.twitch.tv/dj_musiek"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm font-semibold text-accent hover:text-primary-hover"
+          className="text-accent underline underline-offset-4 hover:text-primary-hover"
         >
-          Watch live on Twitch →
+          DJ Musiek plays live on Twitch
         </a>
-      </div>
+      </p>
     </Section>
   );
 }

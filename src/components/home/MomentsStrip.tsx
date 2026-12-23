@@ -4,7 +4,7 @@ import { Section } from "@/components/ui/Section";
 
 const photos = [
   { src: "/images/gallery/mcrae-dancefloor-1.jpg", alt: "Packed dance floor at the McRae wedding reception" },
-  { src: "/images/gallery/mcrae-dancefloor-2.jpg", alt: "Guests in evening wear dancing under a chandelier and blue lighting", position: "80% 50%" },
+  { src: "/images/gallery/mcrae-atmosphere.jpg", alt: "A guest in a sequin gown dancing hand in hand at the McRae wedding", position: "100% 50%" },
   { src: "/images/gallery/mcrae-reception-wide.jpg", alt: "Elegant reception hall with chandeliers and string lights at the McRae wedding" },
 ];
 

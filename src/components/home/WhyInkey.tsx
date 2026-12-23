@@ -4,14 +4,14 @@ import { Section } from "@/components/ui/Section";
 const items: { title: string; body: string; icon: ReactNode }[] = [
   {
     title: "Tailored Every Time",
-    body: "Every set is custom-built around your crowd, your event, your vibe. No cookie-cutter playlists.",
+    body: "Every set is built around your crowd, your event, and the mood you want to create.",
     icon: (
       <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
     ),
   },
   {
     title: "You Choose Your DJ",
-    body: "Pick the specialist that fits your event. We connect you directly — no middlemen, no sales pressure.",
+    body: "Pick the specialist who fits your event, and work with them directly from the first call.",
     icon: (
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 4-1-1m1 1a2.5 2.5 0 1 0 3.5 3.5M16 15l4.5 4.5" />
     ),

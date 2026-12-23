@@ -3,7 +3,7 @@ import { Section } from "@/components/ui/Section";
 const stats = [
   { value: "70+", label: "Years Combined Experience" },
   { value: "4", label: "Specialist DJs" },
-  { value: "100%", label: "À La Carte" },
+  { value: "2", label: "Cities: Austin & Tampa" },
 ];
 
 export function StatsStrip() {

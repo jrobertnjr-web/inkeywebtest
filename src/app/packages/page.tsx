@@ -129,7 +129,7 @@ export default function PackagesPage() {
 
         <div className="mt-14">
           <h2 className="font-display text-xl font-semibold">
-            Consultations available via
+            Meet With Us
           </h2>
           <ul className="mt-3 flex flex-wrap gap-3">
             {consultationMethods.map((method) => (

@@ -30,12 +30,6 @@ export default async function ContactPage({
             Tell us about your event and we&apos;ll set up a free consultation via {methodsList}.
           </p>
           <p className="mt-2 max-w-2xl text-muted">
-            Prefer email?{" "}
-            <a href={`mailto:${siteConfig.email}`} className="text-foreground underline underline-offset-4">
-              {siteConfig.email}
-            </a>
-          </p>
-          <p className="mt-2 max-w-2xl text-muted">
             Prefer to call or text?{" "}
             <a href={siteConfig.phoneHref} className="text-foreground underline underline-offset-4">
               {siteConfig.phone}

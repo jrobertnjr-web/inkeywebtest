@@ -118,7 +118,7 @@ export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
           name="musicNotes"
           rows={3}
           maxLength={1000}
-          placeholder="e.g. Must play: our song. Do not play: Cha Cha Slide. https://open.spotify.com/playlist/..."
+          placeholder="e.g. Our first-dance song, or a Spotify playlist link"
           className="rounded-xl border border-border bg-surface px-4 py-3 text-foreground outline-none focus:border-primary"
         />
       </label>
@@ -136,7 +136,7 @@ export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
       {status === "error" && errorMessage && <p className="text-sm text-red-400">{errorMessage}</p>}
 
       <Button type="submit" disabled={status === "submitting"} className="self-start">
-        {status === "submitting" ? "Sending..." : "Send Message"}
+        {status === "submitting" ? "Sending..." : "Request My Consultation"}
       </Button>
     </form>
   );

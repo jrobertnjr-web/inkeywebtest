@@ -22,7 +22,6 @@ export const socialLinks = [
   { label: "X", handle: "@inKeyDJs", href: "https://x.com/inKeyDJs" },
   { label: "Pinterest", handle: "@inkeydjcollective", href: "https://www.pinterest.com/inkeydjcollective/" },
   { label: "Twitch", handle: "inkeydjcollective", href: "https://www.twitch.tv/inkeydjcollective" },
-  { label: "Twitch: DJ Musiek", handle: "dj_musiek", href: "https://www.twitch.tv/dj_musiek" },
 ];
 
 export const navLinks = [
@@ -109,7 +108,7 @@ export const djOptions = [
 
 // confirmed note from live site
 export const noSalespeopleNote =
-  "At inKey we don't have dedicated salespeople — let us know who you'd like to work with and we'll connect you directly.";
+  "Tell us who you'd like to work with, and we'll connect you directly.";
 
 // Real event photos from past inKey gigs.
 export const galleryImages = [
@@ -118,18 +117,15 @@ export const galleryImages = [
   { src: "/images/gallery/mcrae-dancefloor-2.jpg", alt: "Guests dancing under a chandelier at the McRae wedding" },
   { src: "/images/gallery/mcrae-reception-wide.jpg", alt: "Wide shot of the McRae wedding reception dance floor" },
   { src: "/images/gallery/mcrae-atmosphere.jpg", alt: "Guests dancing under string lights at the McRae wedding" },
-  { src: "/images/gallery/correa-dj-green.jpg", alt: "Guests dancing in front of the inKey DJ booth with purple uplighting at the Correa reception" },
 ];
 
 // Real client testimonials. Add more here as they come in — do not invent reviews.
 export const reviews = [
   {
     quote:
-      "This is clearly their passion, not just a job to them. […] They knew just what to play next based on the mood of the crowd. The lights and smoke they set up for the dance floor created a magical and amazing ambience and we have the most gorgeous pictures because of it!",
+      "This is clearly their passion, not just a job to them. … They knew just what to play next based on the mood of the crowd. The lights and smoke they set up for the dance floor created a magical and amazing ambience and we have the most gorgeous pictures because of it!",
     name: "Denise McRae",
     event: "Wedding · Mother of the Groom",
-    photo: "/images/gallery/mcrae-atmosphere.jpg",
-    photoAlt: "Guests dancing under a chandelier at the McRae wedding",
   },
 ];
 

@@ -37,21 +37,27 @@ export default function PackagesPage() {
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           <div className="rounded-2xl border border-border bg-surface p-8">
-            <h2 className="font-display text-xl font-semibold">Small Events</h2>
-            <p className="mt-3 text-4xl font-light text-foreground">
-              ${pricing.small.toLocaleString()}+
-            </p>
-            <p className="mt-2 text-sm text-muted">
-              Intimate parties, small gatherings, private celebrations.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-border bg-surface p-8">
             <h2 className="font-display text-xl font-semibold">Large Events</h2>
-            <p className="mt-3 text-4xl font-light text-foreground">
-              ${pricing.large.toLocaleString()}+
+            <p className="mt-4 text-xs uppercase tracking-widest text-muted">
+              Starting at
+            </p>
+            <p className="mt-1 text-4xl font-light text-foreground">
+              ${pricing.large.toLocaleString()}
             </p>
             <p className="mt-2 text-sm text-muted">
               Weddings, corporate functions, and large-scale celebrations.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-surface p-8">
+            <h2 className="font-display text-xl font-semibold">Small Events</h2>
+            <p className="mt-4 text-xs uppercase tracking-widest text-muted">
+              Starting at
+            </p>
+            <p className="mt-1 text-4xl font-light text-foreground">
+              ${pricing.small.toLocaleString()}
+            </p>
+            <p className="mt-2 text-sm text-muted">
+              Intimate parties, small gatherings, private celebrations.
             </p>
           </div>
         </div>

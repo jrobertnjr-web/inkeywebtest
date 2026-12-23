@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const methodsList = new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(
-  consultationMethods
+  consultationMethods.map((m) => (m === "Phone" ? "phone" : m === "In-person" ? "in person" : m))
 );
 
 export default async function ContactPage({
@@ -25,7 +25,7 @@ export default async function ContactPage({
     <Section>
       <div className="grid gap-12 lg:grid-cols-[1fr_380px]">
         <div>
-          <h1 className="font-display text-4xl font-semibold sm:text-5xl">Contact</h1>
+          <h1 className="font-display text-4xl font-semibold sm:text-5xl">Let&apos;s Plan Your Night</h1>
           <p className="mt-4 max-w-2xl text-muted">
             Tell us about your event and we&apos;ll set up a free consultation via {methodsList}.
           </p>

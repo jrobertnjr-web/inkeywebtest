@@ -5,7 +5,7 @@ import { Portrait } from "@/components/ui/Portrait";
 import { Card } from "@/components/ui/Card";
 import { BookingCTA } from "@/components/home/BookingCTA";
 import { aboutContent, teamMembers } from "@/content/placeholders";
-import { CrateIQLink, CrateIQLogo, CrateIQName } from "@/components/ui/CrateIQ";
+import { CrateIQLink, CrateIQLogo } from "@/components/ui/CrateIQ";
 
 export const metadata: Metadata = {
   title: "About",
@@ -130,11 +130,11 @@ export default function AboutPage() {
         >
           The Team
         </h2>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+        <div className="mt-8 grid gap-6 sm:auto-rows-fr sm:grid-cols-2">
           {teamMembers.map((member) => (
             <div
               key={member.name}
-              className="group relative flex flex-col items-start gap-6 overflow-hidden rounded-2xl border border-border p-7 sm:flex-row"
+              className="group relative flex flex-col items-start gap-6 overflow-hidden rounded-2xl border border-border p-7 lg:flex-row"
             >
               <svg
                 width="200"
@@ -153,7 +153,7 @@ export default function AboutPage() {
               <div className="relative aspect-[4/5] w-32 shrink-0 overflow-hidden rounded-2xl bg-border">
                 <Portrait src={member.photo} alt={member.name} />
               </div>
-              <div className="relative">
+              <div className="relative flex flex-1 flex-col self-stretch">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-display text-2xl font-light">
                     {member.name}
@@ -168,24 +168,19 @@ export default function AboutPage() {
                   {member.role}
                 </p>
                 {"crateiqCreator" in member && member.crateiqCreator && (
-                  <CrateIQLink
-                    label="Creator of CrateIQ (opens crateiq.net)"
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/90 py-0.5 pl-3 pr-1 transition-opacity hover:opacity-90"
-                  >
-                    <span className="text-xs font-semibold text-[#232c65]">
-                      Creator of
-                    </span>
-                    <CrateIQLogo className="w-24" />
-                  </CrateIQLink>
+                  <div className="mt-4 rounded-2xl bg-gradient-to-r from-[#6ea0ff]/70 via-[#6ea0ff]/10 to-[#6ea0ff]/45 p-px shadow-[0_0_28px_-14px_rgba(42,107,239,0.7)]">
+                    <div className="flex items-center justify-between gap-3 rounded-[3px] bg-background bg-[radial-gradient(ellipse_70%_130%_at_85%_50%,rgba(42,107,239,0.22),transparent)] py-1.5 pl-4 pr-1.5">
+                      <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-[#6ea0ff]">Creator of</p>
+                      <CrateIQLink
+                        label="Creator of CrateIQ (opens crateiq.net)"
+                        className="block shrink-0 rounded-2xl bg-foreground px-2 py-0.5 transition-opacity hover:opacity-90"
+                      >
+                        <CrateIQLogo className="w-28 brightness-[1.04] mix-blend-multiply" />
+                      </CrateIQLink>
+                    </div>
+                  </div>
                 )}
                 <p className="mt-3 text-sm text-muted">{member.bio}</p>
-                {"crateiqCreator" in member && member.crateiqCreator && (
-                  <p className="mt-2 text-sm text-foreground">
-                    He also built <CrateIQName on="dark" />, the crate-prep app
-                    every inKey DJ uses before a gig. So when your night starts,
-                    the crate is already tuned to your crowd.
-                  </p>
-                )}
                 {"live" in member && member.live && (
                   <a
                     href={member.live.href}
@@ -200,12 +195,14 @@ export default function AboutPage() {
                     {member.live.label}
                   </a>
                 )}
-                <Link
-                  href={`/contact?dj=${encodeURIComponent(member.role.split(" — ")[0])}#booking-form`}
-                  className="mt-5 flex w-fit border-b border-accent/50 pb-1 text-xs uppercase tracking-[0.18em] text-accent transition-colors hover:border-foreground hover:text-foreground"
-                >
-                  Book {member.role.split(" — ")[0]}
-                </Link>
+                <div className="mt-auto pt-5">
+                  <Link
+                    href={`/contact?dj=${encodeURIComponent(member.role.split(" — ")[0])}#booking-form`}
+                    className="flex w-fit border-b border-accent/50 pb-1 text-xs uppercase tracking-[0.18em] text-accent transition-colors hover:border-foreground hover:text-foreground"
+                  >
+                    Book {member.role.split(" — ")[0]}
+                  </Link>
+                </div>
               </div>
             </div>
           ))}

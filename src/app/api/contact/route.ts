@@ -36,11 +36,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
-  const { name, email, eventDate, eventType, location, guestCount, preferredDj, budget, musicNotes, message } = parsed.data;
+  const { name, email, eventDate, eventType, location, guestCount, preferredDj, budget, musicNotes, message, website, elapsedMs } = parsed.data;
+
+  // Likely a bot (filled the hidden field, skipped the form, or submitted instantly).
+  // Pretend it worked so bots get no signal, but send and save nothing.
+  if (website || elapsedMs === undefined || elapsedMs < 3000) {
+    return NextResponse.json({ ok: true });
+  }
 
   // Save to the customer list (HubSpot) after the response is sent, whether or not the
   // email below succeeds, so the inquiry is never lost. Skipped if HubSpot isn't configured.
   after(() => saveBookingInquiry(parsed.data));
+
   const toEmail = process.env.CONTACT_TO_EMAIL;
 
   if (!process.env.RESEND_API_KEY || !toEmail) {
@@ -57,7 +64,7 @@ export async function POST(request: NextRequest) {
       message,
     });
     return NextResponse.json(
-      { error: "Contact form is not fully configured yet. Please email us directly in the meantime." },
+      { error: "Contact form is not fully configured yet. Please call us in the meantime." },
       { status: 503 }
     );
   }

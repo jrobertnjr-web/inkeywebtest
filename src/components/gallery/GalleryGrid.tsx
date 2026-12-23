@@ -42,7 +42,9 @@ export function GalleryGrid() {
             key={image.src}
             type="button"
             onClick={() => setOpenIndex(index)}
-            className="group relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-surface"
+            className={`group relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-surface ${
+              index === 0 ? "sm:col-span-2 lg:aspect-auto" : ""
+            }`}
           >
             <Image
               src={image.src}

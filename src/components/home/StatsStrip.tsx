@@ -8,7 +8,7 @@ const stats = [
 
 export function StatsStrip() {
   return (
-    <Section className="py-14 sm:py-20">
+    <Section className="bg-indigo py-14 sm:py-20">
       <div className="grid grid-cols-3 gap-6 sm:gap-16">
         {stats.map((stat) => (
           <div key={stat.label} className="text-center">

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { budgetRanges, djOptions, siteConfig } from "@/content/placeholders";
 
@@ -9,6 +9,11 @@ type Status = "idle" | "submitting" | "success" | "error";
 export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const mountedAt = useRef(0);
+
+  useEffect(() => {
+    mountedAt.current = Date.now();
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,6 +36,8 @@ export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
       budget: value("budget"),
       musicNotes: value("musicNotes"),
       message: value("message"),
+      website: value("website"),
+      elapsedMs: Date.now() - mountedAt.current,
     };
 
     try {
@@ -82,6 +89,13 @@ export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 rounded-2xl bg-surface p-6 sm:p-8">
+      {/* Honeypot: hidden from people, filled in by bots. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Website
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Name" name="name" required autoComplete="name" />
         <Field label="Email" name="email" type="email" required autoComplete="email" />

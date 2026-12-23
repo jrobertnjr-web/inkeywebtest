@@ -48,7 +48,6 @@ const businessJsonLd = {
   slogan: siteConfig.tagline,
   description: siteConfig.description,
   url: siteConfig.url,
-  email: siteConfig.email,
   telephone: "+1-512-522-6023",
   image: `${siteConfig.url}/images/gallery/mcrae-dancefloor-1.jpg`,
   logo: `${siteConfig.url}/images/logo/logo-primary-color.png`,

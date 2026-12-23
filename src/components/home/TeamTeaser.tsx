@@ -4,7 +4,7 @@ import { noSalespeopleNote, teamMembers } from "@/content/placeholders";
 
 export function TeamTeaser() {
   return (
-    <Section className="border-t border-border">
+    <Section className="bg-indigo">
       <p className="text-sm font-semibold uppercase tracking-widest text-accent">Meet the DJs</p>
       <h2 className="mt-3 max-w-xl font-display text-2xl font-semibold sm:text-3xl">
         No salespeople. You talk to your DJ.

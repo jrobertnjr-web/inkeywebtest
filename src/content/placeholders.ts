@@ -121,8 +121,6 @@ export const galleryImages = [
   { src: "/images/gallery/mcrae-atmosphere.jpg", alt: "Guests dancing under string lights at the McRae wedding" },
   { src: "/images/gallery/tampa-cocktail.jpg", alt: "Guests laughing and mingling with cocktails at a Tampa event" },
   { src: "/images/gallery/correa-dj-green.jpg", alt: "Guests dancing in front of the inKey DJ booth with purple uplighting at the Correa reception" },
-  { src: "/images/gallery/correa-reception-wide.jpg", alt: "Wide view of the Correa reception with string lights and purple light columns" },
-  { src: "/images/gallery/sehl-graduation.jpg", alt: "Banquet hall washed in blue uplighting for a graduation celebration" },
 ];
 
 // Real client testimonials. Add more here as they come in — do not invent reviews.
@@ -132,7 +130,7 @@ export const reviews = [
       "This is clearly their passion, not just a job to them. […] They knew just what to play next based on the mood of the crowd. The lights and smoke they set up for the dance floor created a magical and amazing ambience and we have the most gorgeous pictures because of it!",
     name: "Denise McRae",
     event: "Wedding · Mother of the Groom",
-    photo: "/images/gallery/mcrae-dancefloor-2.jpg",
+    photo: "/images/gallery/mcrae-atmosphere.jpg",
     photoAlt: "Guests dancing under a chandelier at the McRae wedding",
   },
 ];
@@ -199,7 +197,7 @@ export const packagesContent = {
 // inKey booking agreement (Velasco/Alejandro proposal, Jul 2026). Recommend an attorney
 // review before relying on this in an actual dispute.
 export const legal = {
-  privacyPolicy: `Last updated: July 23, 2026
+  privacyPolicy: `Last updated: December 5, 2026
 
 Information We Collect
 When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you leave a review, we collect your name, email address, event details, star rating, and the review you write. When you use the Vibe Recommender tool, we collect the event type, mood, genres, guest count, and notes you enter.
@@ -208,7 +206,7 @@ How We Use It
 We use this information only to respond to your inquiry, plan your event, and (for the Vibe Recommender) generate a sample genre and mood suggestion. We do not sell or rent your information to third parties, and we do not use it for advertising.
 
 Third-Party Service Providers
-Contact form messages are delivered using Resend, our email provider. Vibe Recommender submissions are sent to Anthropic's Claude API to generate a suggestion; the details you enter are transmitted to Anthropic for this single purpose. These providers process your information on our behalf and are not permitted to use it for their own purposes.
+Contact form messages are delivered using Resend, our email provider. Vibe Recommender submissions are sent to Anthropic's Claude API to generate a suggestion; the details you enter are transmitted to Anthropic for this single purpose. Booking requests and reviews you submit are also saved to our customer list in HubSpot so we can follow up. These providers process your information on our behalf and are not permitted to use it for their own purposes.
 
 Data Retention
 We keep contact form submissions only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Vibe Recommender submissions are not stored after a response is generated. Reviews submitted through our review form are emailed to us; we only publish a review on this site, with your first name, if you check the box giving us permission.
@@ -217,7 +215,7 @@ Cookies & Analytics
 This site does not currently use cookies, analytics, or advertising trackers. If that changes, this policy will be updated first.
 
 Your Rights
-You can request access to, correction of, or deletion of the information we hold about you at any time by emailing info@inkeydjcollective.com.
+You can request access to, correction of, or deletion of the information we hold about you at any time by using the contact form on this site or calling (512) 522-6023.
 
 Children's Privacy
 This site is not directed at children under 13, and we do not knowingly collect information from them.
@@ -226,9 +224,12 @@ Changes to This Policy
 We may update this policy from time to time. The current version will always be posted at this URL.
 
 Contact
-Questions about this policy can be sent to info@inkeydjcollective.com.`,
+Questions about this policy can be sent through the contact form on this site or by calling (512) 522-6023.`,
 
-  termsOfUse: `Last updated: July 23, 2026
+  termsOfUse: `Last updated: December 5, 2026
+
+Eligibility & Events for Minors
+You must be 18 or older to request a quote or book our services. If your event honors a minor (such as a child's birthday, sweet sixteen, graduation, or school event), the booking agreement and retainer must be completed by a parent or legal guardian, who is responsible for the terms of that agreement.
 
 Booking & Quotes
 Pricing shown on this site is a starting range. A final quote is provided after a free consultation and is based on your event's date, duration, location, and requested services. A quote is not a confirmed booking.
@@ -238,6 +239,9 @@ A 50% non-refundable retainer is required to reserve your date. The remaining ba
 
 Cancellations & Rescheduling
 If you cancel more than 30 days before the event, you forfeit the retainer only — the remaining balance will not be charged. If you cancel 30 days or fewer before the event, you remain responsible for the full remaining balance. Date changes are subject to DJ availability and must be agreed upon in writing.
+
+Substitute DJ
+If your assigned DJ becomes unable to perform due to illness, emergency, or other unforeseen circumstances, we will provide a qualified substitute DJ from the collective. If no substitute can be provided, we will refund all amounts you have paid.
 
 Equipment & Performance
 We provide professional-grade audio equipment and, where noted in your package, backup equipment on-site. We are not liable for performance issues caused by venue restrictions (power, noise ordinances, space), circumstances outside our control, or third-party vendor failures.
@@ -255,5 +259,5 @@ Governing Law
 These terms are governed by the laws of the State of Texas.
 
 Contact
-Questions about these terms can be sent to info@inkeydjcollective.com.`,
+Questions about these terms can be sent through the contact form on this site or by calling (512) 522-6023.`,
 };

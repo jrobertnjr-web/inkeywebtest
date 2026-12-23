@@ -11,6 +11,9 @@ export const contactSchema = z.object({
   budget: z.string().max(50).optional().or(z.literal("")),
   musicNotes: z.string().max(1000).optional().or(z.literal("")),
   message: z.string().min(1, "Message is required").max(2000),
+  // Anti-spam signals: `website` is a hidden honeypot; `elapsedMs` is time spent on the form.
+  website: z.string().max(200).optional().or(z.literal("")).nullable(),
+  elapsedMs: z.number().optional(),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;

@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 
 export const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-export const VIBE_RECOMMENDER_MODEL = "claude-sonnet-5";
+export const VIBE_RECOMMENDER_MODEL = "claude-sonnet-5-5";
 
 export const VIBE_SYSTEM_PROMPT = `You are the "Vibe Recommender" for inKey DJ Collective, a boutique event DJ business whose tagline is "Spinning Memories, Setting Vibes, Creating Moments." Your job is to take a few details about someone's upcoming event and generate a fun, tasteful, on-brand sample playlist idea for them.
 

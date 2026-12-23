@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json(
-      { error: "Vibe Recommender isn't configured yet. Book a free consult and we'll curate live." },
+      { error: "The recommender is unavailable right now. Book a free consultation and we'll curate it with you." },
       { status: 503 }
     );
   }
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Vibe Recommender request failed", error);
     return NextResponse.json(
-      { error: "Our vibe engine is taking a breather. Book a free consult and we'll curate live." },
+      { error: "The recommender is unavailable right now. Book a free consultation and we'll curate it with you." },
       { status: 502 }
     );
   }

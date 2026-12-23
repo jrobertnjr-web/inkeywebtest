@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Portrait } from "@/components/ui/Portrait";
 import { Section } from "@/components/ui/Section";
 import { noSalespeopleNote, teamMembers } from "@/content/placeholders";
 
@@ -10,22 +11,23 @@ export function TeamTeaser() {
         No salespeople. You talk to your DJ.
       </h2>
       <p className="mt-3 max-w-2xl text-muted">{noSalespeopleNote}</p>
-      <div className="mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">
+      <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
         {teamMembers.map((member) => {
           const [djName, title] = member.role.split(" — ");
           return (
             <Link
               key={member.name}
               href={`/contact?dj=${encodeURIComponent(djName)}#booking-form`}
-              className="group flex flex-col items-center rounded-2xl bg-surface p-6 text-center transition-colors hover:bg-foreground/[0.07]"
+              className="group flex flex-col"
             >
-              <div className="h-24 w-24 overflow-hidden rounded-full ring-2 ring-border transition group-hover:ring-accent sm:h-28 sm:w-28">
-                {/* eslint-disable-next-line @next/next/no-img-element -- small local headshots */}
-                <img src={member.photo} alt={`${djName}, ${member.name}`} className="h-full w-full object-cover" />
+              <div className="aspect-[4/5] overflow-hidden rounded-2xl">
+                <Portrait src={member.photo} alt={`${djName}, ${member.name}`} />
               </div>
-              <div className="mt-4 font-display text-lg font-semibold">{djName}</div>
-              <div className="mt-1 text-xs uppercase tracking-wide text-muted">{title}</div>
-              <div className="mt-4 text-sm font-semibold text-accent">Book {djName} →</div>
+              <div className="mt-5 font-display text-xl font-light">{djName}</div>
+              <div className="mt-1 text-[10px] uppercase tracking-[0.25em] text-muted">{title}</div>
+              <div className="mt-4 w-fit border-b border-accent/50 pb-1 text-xs uppercase tracking-[0.18em] text-accent transition-colors group-hover:border-foreground group-hover:text-foreground">
+                Book {djName}
+              </div>
             </Link>
           );
         })}

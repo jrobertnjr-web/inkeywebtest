@@ -7,10 +7,10 @@ import "./globals.css";
 
 // Poppins is the brand guide's specified "Web / Standard Alternative" font
 // (their logo fonts, Nebulas Bold and Century Gothic Pro, aren't licensed for web use).
-const bodyFont = Poppins({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500"] });
-const headingFont = Poppins({ variable: "--font-heading", subsets: ["latin"], weight: ["600", "700"] });
+const bodyFont = Poppins({ variable: "--font-body", subsets: ["latin"], weight: ["300", "400", "500"] });
+const headingFont = Poppins({ variable: "--font-heading", subsets: ["latin"], weight: ["300", "400", "500", "600", "700"] });
 
-export const viewport: Viewport = { themeColor: "#232c65" };
+export const viewport: Viewport = { themeColor: "#0a0b10" };
 
 export const metadata: Metadata = {
   title: {

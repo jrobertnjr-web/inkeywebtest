@@ -1,5 +1,5 @@
 import { Section } from "@/components/ui/Section";
-import { CrateIQLink, CrateIQLogo, CrateIQName } from "@/components/ui/CrateIQ";
+import { PoweredByCrateIQ } from "@/components/ui/CrateIQ";
 
 const steps = [
   {
@@ -46,24 +46,7 @@ export function HowItWorks() {
           </div>
         ))}
       </div>
-      <div className="mt-12 flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted">
-            Behind the Decks
-          </p>
-          <p className="mt-2 text-foreground">
-            Before load-in, every inKey DJ preps your crate in{" "}
-            <CrateIQName on="dark" />, the app DJ Rosé built for our crew. Every
-            set is built for your crowd before we ever load in.
-          </p>
-        </div>
-        <CrateIQLink
-          label="CrateIQ (opens crateiq.net)"
-          className="shrink-0 self-start rounded-xl bg-white px-3 py-2 transition-opacity hover:opacity-90 sm:self-center"
-        >
-          <CrateIQLogo className="w-40" />
-        </CrateIQLink>
-      </div>
+      <PoweredByCrateIQ />
     </Section>
   );
 }

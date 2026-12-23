@@ -33,6 +33,9 @@
   --font-display: var(--font-heading);
   --radius-xl: 0.125rem;
   --radius-2xl: 0.25rem;
+  /* Softer emphasis everywhere: "semibold" and "bold" render as medium. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
 }
 
 body {
@@ -41,10 +44,11 @@ body {
 }
 
 /* Editorial type: light headlines, widely spaced small labels. */
-h1,
-h2 {
+h1.font-display,
+h2.font-display {
   font-weight: 300;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 blockquote.font-display {
@@ -55,6 +59,29 @@ p.uppercase.tracking-widest {
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.32em;
+}
+
+@media (max-width: 639px) {
+  p.uppercase.tracking-widest {
+    letter-spacing: 0.2em;
+  }
+}
+
+/* One colour grade for event photography and video, so mixed venue lighting reads as one set.
+   Gallery photos return to full colour on hover, and in the full-screen view. */
+.photo {
+  filter: saturate(0.72) brightness(0.96);
+  transition:
+    filter 0.7s,
+    transform 0.3s;
+}
+
+.group:hover .photo {
+  filter: none;
+}
+
+.film {
+  filter: saturate(0.75) brightness(0.8) contrast(1.15);
 }
 
 /* Midnight bands: a soft stage glow framed by hairlines, not a solid colour block. */

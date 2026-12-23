@@ -47,7 +47,7 @@ export default async function ContactPage({
               alt="Elegant reception hall with chandeliers and string lights at the McRae wedding"
               fill
               sizes="380px"
-              className="object-cover"
+              className="photo object-cover"
             />
           </div>
         </div>

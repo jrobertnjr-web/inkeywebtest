@@ -17,7 +17,7 @@ const paths: Record<string, string> = {
 
 export function SocialIcons({ className = "" }: { className?: string }) {
   return (
-    <ul className={`flex flex-wrap items-center gap-3 ${className}`}>
+    <ul className={`flex flex-wrap items-center gap-2 ${className}`}>
       {socialLinks.map((social) => {
         const icon = paths[social.label.startsWith("Twitch") ? "Twitch" : social.label];
         const label = `${social.label} (${social.handle})`;
@@ -29,9 +29,9 @@ export function SocialIcons({ className = "" }: { className?: string }) {
               rel="noopener noreferrer"
               aria-label={label}
               title={label}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-accent hover:text-accent"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-accent hover:text-accent"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <path d={icon} />
               </svg>
             </a>

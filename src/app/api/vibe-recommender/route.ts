@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
       system: VIBE_SYSTEM_PROMPT,
       messages: [{ role: "user", content: userPrompt }],
       tools: [VIBE_RESULT_TOOL],
-      tool_choice: { type: "tool", name: VIBE_RESULT_TOOL.name },
+      tool_choice: { type: "auto" },
     });
 
     const toolUse = response.content.find((block) => block.type === "tool_use");

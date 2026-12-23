@@ -113,7 +113,7 @@ export default function AboutPage() {
                 >
                   {stat.icon}
                 </svg>
-                <div className="mt-2 font-display text-xl font-semibold">
+                <div className="mt-2 font-display text-2xl font-light">
                   {stat.value}
                 </div>
                 <div className="text-xs text-muted">{stat.label}</div>

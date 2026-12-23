@@ -31,8 +31,8 @@ export function Hero() {
           ))}
         </h1>
         <p className="max-w-xl text-lg text-foreground/85 sm:text-xl">
-          Weddings, corporate nights, and milestone parties. You pick the DJ, we build the night around your
-          crowd. No templates, no salespeople.
+          Weddings, corporate nights, and milestone parties. You pick the DJ, and we build the night around
+          your crowd.
         </p>
         <div className="flex flex-wrap gap-4 pt-4">
           <ButtonLink href="/contact">Book a Free Consultation</ButtonLink>

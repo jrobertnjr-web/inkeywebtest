@@ -10,7 +10,7 @@ const steps = [
   {
     step: "02",
     title: "Meet Your DJ",
-    body: "A free consultation via Zoom, FaceTime, phone, or in person. No pressure, no sales pitch.",
+    body: "A free consultation via Zoom, FaceTime, phone, or in person, at your pace.",
   },
   {
     step: "03",

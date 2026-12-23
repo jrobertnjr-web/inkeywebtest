@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Section } from "@/components/ui/Section";
+import { Portrait } from "@/components/ui/Portrait";
 import { Card } from "@/components/ui/Card";
 import { BookingCTA } from "@/components/home/BookingCTA";
 import { aboutContent, teamMembers } from "@/content/placeholders";
@@ -133,7 +134,7 @@ export default function AboutPage() {
           {teamMembers.map((member) => (
             <div
               key={member.name}
-              className="relative flex items-start gap-5 overflow-hidden rounded-2xl bg-surface p-6"
+              className="group relative flex flex-col items-start gap-6 overflow-hidden rounded-2xl border border-border p-7 sm:flex-row"
             >
               <svg
                 width="200"
@@ -149,17 +150,12 @@ export default function AboutPage() {
               >
                 {roleIcons[member.icon]}
               </svg>
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-border">
-                {/* eslint-disable-next-line @next/next/no-img-element -- local placeholder SVG, swapped for real photos later */}
-                <img
-                  src={member.photo}
-                  alt={member.name}
-                  className="h-full w-full object-cover"
-                />
+              <div className="relative aspect-[4/5] w-32 shrink-0 overflow-hidden rounded-2xl bg-border">
+                <Portrait src={member.photo} alt={member.name} />
               </div>
               <div className="relative">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-display text-lg font-semibold">
+                  <h3 className="font-display text-2xl font-light">
                     {member.name}
                   </h3>
                   {member.founder && (
@@ -168,18 +164,18 @@ export default function AboutPage() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-sm font-semibold uppercase tracking-wide text-accent">
+                <p className="mt-2 text-[11px] uppercase leading-relaxed tracking-[0.25em] text-accent">
                   {member.role}
                 </p>
                 {"crateiqCreator" in member && member.crateiqCreator && (
                   <CrateIQLink
                     label="Creator of CrateIQ (opens crateiq.net)"
-                    className="mt-3 inline-flex items-center gap-3 rounded-xl bg-white py-1 pl-3 pr-1.5 transition-opacity hover:opacity-90"
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/90 py-0.5 pl-3 pr-1 transition-opacity hover:opacity-90"
                   >
                     <span className="text-xs font-semibold text-[#232c65]">
                       Creator of
                     </span>
-                    <CrateIQLogo className="w-36" />
+                    <CrateIQLogo className="w-24" />
                   </CrateIQLink>
                 )}
                 <p className="mt-3 text-sm text-muted">{member.bio}</p>
@@ -206,9 +202,9 @@ export default function AboutPage() {
                 )}
                 <Link
                   href={`/contact?dj=${encodeURIComponent(member.role.split(" — ")[0])}#booking-form`}
-                  className="mt-4 flex w-fit text-sm font-semibold text-accent hover:text-primary-hover"
+                  className="mt-5 flex w-fit border-b border-accent/50 pb-1 text-xs uppercase tracking-[0.18em] text-accent transition-colors hover:border-foreground hover:text-foreground"
                 >
-                  Book {member.role.split(" — ")[0]} →
+                  Book {member.role.split(" — ")[0]}
                 </Link>
               </div>
             </div>

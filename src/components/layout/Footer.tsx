@@ -19,9 +19,6 @@ export function Footer() {
             <a href={siteConfig.phoneHref} className="text-foreground hover:text-accent">
               {siteConfig.phone}
             </a>
-            <a href={`mailto:${siteConfig.email}`} className="text-foreground hover:text-accent">
-              {siteConfig.email}
-            </a>
           </div>
           <SocialIcons className="mt-1 justify-center sm:justify-start" />
         </div>

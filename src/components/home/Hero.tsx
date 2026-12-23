@@ -13,7 +13,7 @@ export function Hero() {
         priority
         sizes="100vw"
         aria-hidden
-        className="object-cover object-[center_40%] brightness-110 saturate-125"
+        className="object-cover object-[center_40%] brightness-95 saturate-[.7]"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/50 to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
@@ -23,7 +23,12 @@ export function Hero() {
           Boutique Event DJs · Austin &amp; Tampa
         </p>
         <h1 className="max-w-2xl font-display text-[2rem] font-semibold leading-tight sm:text-6xl">
-          {siteConfig.tagline}
+          {/* One phrase per line. */}
+          {siteConfig.tagline.split(/(?<=,) /).map((phrase) => (
+            <span key={phrase} className="block">
+              {phrase}{" "}
+            </span>
+          ))}
         </h1>
         <p className="max-w-xl text-lg text-foreground/85 sm:text-xl">
           Weddings, corporate nights, and milestone parties. You pick the DJ, we build the night around your

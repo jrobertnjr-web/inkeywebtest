@@ -8,14 +8,14 @@ const stats = [
 
 export function StatsStrip() {
   return (
-    <Section className="bg-indigo py-14 sm:py-20">
-      <div className="grid grid-cols-3 gap-6 sm:gap-16">
+    <Section className="bg-indigo py-12 sm:py-16">
+      <div className="grid grid-cols-3 divide-x divide-border">
         {stats.map((stat) => (
-          <div key={stat.label} className="text-center">
-            <div className="font-display text-3xl font-bold text-accent sm:text-5xl">
+          <div key={stat.label} className="px-3 text-center">
+            <div className="font-display text-4xl font-light text-foreground sm:text-6xl">
               {stat.value}
             </div>
-            <div className="mt-2 text-[11px] font-medium uppercase tracking-[0.15em] text-muted">
+            <div className="mt-3 text-[10px] font-medium uppercase tracking-[0.3em] text-accent sm:text-[11px]">
               {stat.label}
             </div>
           </div>

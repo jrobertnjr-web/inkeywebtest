@@ -1,21 +1,20 @@
 @import "tailwindcss";
 
-/* Brand palette from inKey Logo Files/Color Palette (Pantone 2756 navy, Pantone 3506 blue). */
+/* "Midnight & ivory": brand blues (Pantone 2756 / 3506) deepened for an upscale feel.
+   Ink is the page, midnight is a soft glow (never a flat block), ivory carries type and buttons,
+   and a silvered tint of the brand blue is the only accent. */
 :root {
-  /* inKey brand palette: Indigo #232C65 (Pantone 2756), Blue #0A68B3 (Pantone 3506),
-     Warm White #F5F5F2 (Pantone 11-0602), Black. Black is the page, indigo carries the feature bands. */
-  --background: #07080e;
-  --background-deep: #000000;
-  --surface: rgba(96, 116, 214, 0.14);
-  --foreground: #f5f5f2;
-  --muted: rgba(245, 245, 242, 0.74);
-  --primary: #0a68b3;
-  --primary-hover: #1a7fc4;
-  --primary-foreground: #ffffff;
-  /* Light tint of brand blue for small text on black or indigo (passes WCAG AA). */
-  --accent: #7ab8ee;
-  --indigo: #232c65;
-  --border: rgba(170, 186, 255, 0.16);
+  --background: #0a0b10;
+  --background-deep: #06070a;
+  --surface: rgba(243, 239, 231, 0.028);
+  --foreground: #f3efe7;
+  --muted: rgba(243, 239, 231, 0.66);
+  --primary: #f3efe7;
+  --primary-hover: #ffffff;
+  --primary-foreground: #0a0b10;
+  --accent: #9fb4d8;
+  --indigo: #0d1024;
+  --border: rgba(243, 239, 231, 0.13);
 }
 
 @theme inline {
@@ -32,6 +31,8 @@
   --color-border: var(--border);
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
+  --radius-xl: 0.125rem;
+  --radius-2xl: 0.25rem;
 }
 
 body {
@@ -39,7 +40,30 @@ body {
   color: var(--foreground);
 }
 
-/* Indigo stage light at the top of every inner page (the home hero covers it). */
+/* Editorial type: light headlines, widely spaced small labels. */
+h1,
+h2 {
+  font-weight: 300;
+  letter-spacing: -0.015em;
+}
+
+blockquote.font-display {
+  font-weight: 300;
+}
+
+p.uppercase.tracking-widest {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+}
+
+/* Midnight bands: a soft stage glow framed by hairlines, not a solid colour block. */
+.bg-indigo {
+  background-image: radial-gradient(ellipse 80% 90% at 50% 0%, #171e45, transparent);
+  border-block: 1px solid var(--border);
+}
+
+/* The same glow at the top of every inner page (the home hero covers it). */
 main {
-  background: linear-gradient(180deg, rgba(35, 44, 101, 0.85), transparent 560px);
+  background: radial-gradient(ellipse 90% 520px at 50% 0%, rgba(30, 38, 90, 0.55), transparent);
 }

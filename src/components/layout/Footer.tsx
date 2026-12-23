@@ -6,35 +6,38 @@ import { Logo } from "./Logo";
 export function Footer() {
   return (
     <footer className="border-t border-border bg-background-deep">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col items-center gap-3 sm:items-start">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12 md:flex-row md:items-end md:justify-between">
+        <div className="flex shrink-0 flex-col items-center gap-3 md:items-start">
           <Logo className="h-7 w-auto" />
-          <div className="text-center text-sm text-muted sm:text-left">
+          <div className="text-center text-sm text-muted md:text-left">
             <p>
               &copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
             </p>
             <p className="mt-1">{siteConfig.tagline}</p>
           </div>
-          <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm sm:justify-start">
-            <a href={siteConfig.phoneHref} className="text-foreground hover:text-accent">
-              {siteConfig.phone}
-            </a>
-          </div>
-          <SocialIcons className="mt-1 justify-center sm:justify-start" />
+          <a href={siteConfig.phoneHref} className="py-1 text-sm text-foreground hover:text-accent">
+            {siteConfig.phone}
+          </a>
+          <SocialIcons className="justify-center md:justify-start" />
         </div>
-        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted sm:justify-end">
-          {navLinks
-            .filter((link) => link.href !== "/")
-            .map((link) => (
-              <Link key={link.href} href={link.href} className="hover:text-foreground">
+        {/* Site pages on one line, review and legal links on a second. */}
+        <div className="flex flex-col items-center gap-2 text-muted md:items-end">
+          <div className="flex flex-wrap justify-center gap-x-6 text-sm md:justify-end">
+            {navLinks
+              .filter((link) => link.href !== "/")
+              .map((link) => (
+                <Link key={link.href} href={link.href} className="py-1.5 hover:text-foreground">
+                  {link.label}
+                </Link>
+              ))}
+          </div>
+          <div className="flex flex-wrap justify-center gap-x-6 text-xs md:justify-end">
+            {footerLinks.map((link) => (
+              <Link key={link.href} href={link.href} className="py-1.5 hover:text-foreground">
                 {link.label}
               </Link>
             ))}
-          {footerLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="hover:text-foreground">
-              {link.label}
-            </Link>
-          ))}
+          </div>
         </div>
       </div>
     </footer>

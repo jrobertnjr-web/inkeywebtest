@@ -77,13 +77,13 @@ export function Header() {
       </div>
 
       {open && (
-        <nav className="border-t border-border px-6 py-4 md:hidden">
-          <ul className="flex flex-col gap-4">
+        <nav className="border-t border-border px-6 pb-2 md:hidden">
+          <ul className="divide-y divide-border">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="block text-sm font-medium text-muted transition-colors hover:text-foreground"
+                  className="block py-4 text-xs font-medium uppercase tracking-[0.25em] text-muted transition-colors hover:text-foreground"
                   onClick={() => setOpen(false)}
                 >
                   {link.label}

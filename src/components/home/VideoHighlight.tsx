@@ -14,7 +14,7 @@ export function VideoHighlight() {
         controls
         preload="none"
         poster="/video/mcrae-first-dance-poster.jpg"
-        className="mt-8 w-full rounded-2xl border border-border brightness-[.82] contrast-125 saturate-150"
+        className="mt-8 w-full rounded-2xl border border-border film"
       >
         <source src="/video/mcrae-first-dance.mp4" type="video/mp4" />
       </video>

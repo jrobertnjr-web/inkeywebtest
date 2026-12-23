@@ -4,7 +4,7 @@ import { Section } from "@/components/ui/Section";
 
 const photos = [
   { src: "/images/gallery/mcrae-dancefloor-1.jpg", alt: "Packed dance floor at the McRae wedding reception" },
-  { src: "/images/gallery/correa-dj-green.jpg", alt: "Guests dancing in front of the inKey DJ booth at the Correa reception" },
+  { src: "/images/gallery/mcrae-dancefloor-2.jpg", alt: "Guests in evening wear dancing under a chandelier and blue lighting", position: "80% 50%" },
   { src: "/images/gallery/mcrae-reception-wide.jpg", alt: "Elegant reception hall with chandeliers and string lights at the McRae wedding" },
 ];
 
@@ -31,6 +31,7 @@ export function MomentsStrip() {
               fill
               sizes="(min-width: 640px) 33vw, 100vw"
               className="photo object-cover"
+              style={{ objectPosition: photo.position }}
             />
           </div>
         ))}

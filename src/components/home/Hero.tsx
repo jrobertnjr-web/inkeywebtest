@@ -24,7 +24,7 @@ export function Hero() {
           <p className="text-sm font-semibold uppercase tracking-widest text-accent">
             Boutique Event DJs · Austin &amp; Tampa
           </p>
-          <h1 className="font-display text-[2.4rem] font-semibold leading-tight sm:text-6xl">
+          <h1 className="font-display text-[2.4rem] font-semibold leading-tight sm:text-6xl lg:text-5xl xl:text-6xl">
             {/* One phrase per line. */}
             {siteConfig.headline.map((phrase) => (
               <span key={phrase} className="block">

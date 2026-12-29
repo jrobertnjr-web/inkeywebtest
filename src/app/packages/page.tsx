@@ -7,6 +7,8 @@ import { FAQ } from "@/components/home/FAQ";
 import {
   packagesContent,
   pricing,
+  upgrades,
+  weddingIncludes,
   consultationMethods,
 } from "@/content/placeholders";
 
@@ -14,15 +16,6 @@ export const metadata: Metadata = {
   title: "Packages",
   description: packagesContent.intro,
 };
-
-const included = [
-  "Professional-grade sound & lighting gear",
-  "On-site backup equipment",
-  "A free consultation before you book",
-  "A playlist built around your event, not a preset",
-];
-
-const addOns = ["Uplighting", "Photo booth", "Custom monogram"];
 
 export default function PackagesPage() {
   return (
@@ -35,48 +28,27 @@ export default function PackagesPage() {
           {packagesContent.intro}
         </p>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-surface p-8">
-            <h2 className="font-display text-xl font-semibold">Large Events</h2>
-            <p className="mt-4 text-xs uppercase tracking-widest text-muted">
-              Starting at
-            </p>
-            <p className="mt-1 text-4xl font-light text-foreground">
-              ${pricing.large.toLocaleString()}
-            </p>
-            <p className="mt-2 text-sm text-muted">
-              Weddings, corporate functions, and large-scale celebrations.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-border bg-surface p-8">
-            <h2 className="font-display text-xl font-semibold">Small Events</h2>
-            <p className="mt-4 text-xs uppercase tracking-widest text-muted">
-              Starting at
-            </p>
-            <p className="mt-1 text-4xl font-light text-foreground">
-              ${pricing.small.toLocaleString()}
-            </p>
-            <p className="mt-2 text-sm text-muted">
-              Intimate parties, small gatherings, private celebrations.
-            </p>
-          </div>
-        </div>
-        <p className="mt-4 max-w-2xl text-sm text-muted">
-          Every quote is customized after a free consultation based on venue,
-          event type, and your vision.
-        </p>
-
-        <div className="mt-14 grid gap-10 sm:grid-cols-2">
+        <div className="mt-10 grid gap-10 rounded-2xl border border-border bg-surface p-8 sm:p-10 md:grid-cols-2">
           <div>
-            <h2 className="font-display text-xl font-semibold">
-              Every Booking Includes
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {included.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 text-sm text-muted"
-                >
+            <h2 className="font-display text-2xl font-semibold">Weddings</h2>
+            <p className="mt-6 text-xs uppercase tracking-widest text-muted">
+              Starting at
+            </p>
+            <p className="mt-1 text-5xl font-light text-foreground">
+              ${pricing.wedding.toLocaleString("en-US")}
+            </p>
+            <p className="mt-4 max-w-sm text-sm text-muted">
+              Your final quote is built around your date, hours, and venue after
+              a free consultation.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-xs uppercase tracking-widest text-muted">
+              Every wedding includes
+            </h3>
+            <ul className="mt-5 space-y-3">
+              {weddingIncludes.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
                   <svg
                     width="18"
                     height="18"
@@ -86,7 +58,7 @@ export default function PackagesPage() {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="mt-0.5 shrink-0 text-accent"
+                    className="mt-1 shrink-0 text-accent"
                     aria-hidden
                   >
                     <path d="M20 6 9 17l-5-5" />
@@ -96,35 +68,45 @@ export default function PackagesPage() {
               ))}
             </ul>
           </div>
-          <div>
+        </div>
+
+        <div className="mt-6 grid gap-6 sm:grid-cols-2">
+          <div className="rounded-2xl border border-border p-8">
             <h2 className="font-display text-xl font-semibold">
-              À La Carte Add-Ons
+              Corporate &amp; Large Celebrations
             </h2>
-            <ul className="mt-4 space-y-3">
-              {addOns.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 text-sm text-muted"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="mt-0.5 shrink-0 text-accent"
-                    aria-hidden
-                  >
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-3 text-muted">
+              Custom quote, built around your venue, guest count, and program.
+            </p>
           </div>
+          <div className="rounded-2xl border border-border p-8">
+            <h2 className="font-display text-xl font-semibold">
+              Private Parties
+            </h2>
+            <p className="mt-3 text-muted">
+              By request. Tell us what you&apos;re planning.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-20">
+          <h2 className="font-display text-3xl font-semibold">Upgrades</h2>
+          <p className="mt-3 max-w-xl text-muted">
+            Make it unmistakably yours. Pick what you love and we&apos;ll fold it
+            into your quote.
+          </p>
+          <ul className="mt-8 grid gap-x-10 sm:grid-cols-2">
+            {upgrades.map((item) => (
+              <li key={item.name} className="border-t border-border py-5">
+                <h3 className="font-medium">
+                  {item.name}
+                  {item.venue && <span aria-hidden>*</span>}
+                </h3>
+                <p className="mt-1 text-sm text-muted">{item.body}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-muted">* Where your venue allows it.</p>
         </div>
 
         <div className="mt-14">

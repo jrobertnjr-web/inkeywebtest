@@ -22,8 +22,8 @@ const items: { title: string; body: string; icon: ReactNode }[] = [
     icon: <path d="m12 2 2.9 6.3L22 9l-5 4.9 1.2 7.1L12 17.8 5.8 21l1.2-7.1L2 9l7.1-.7L12 2Z" />,
   },
   {
-    title: "À La Carte Add-Ons",
-    body: "Uplighting, photo booth, custom monogram — enhance exactly what you need, nothing you don't.",
+    title: "Upgrades, Your Way",
+    body: "Uplighting, a monogram, dancing on a cloud. Add exactly what you want, nothing you don't.",
     icon: <path d="M4 6h16M4 12h16M4 18h7m6-3v6m-3-3h6" />,
   },
 ];

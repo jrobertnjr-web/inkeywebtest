@@ -6,7 +6,7 @@ import { siteConfig } from "@/content/placeholders";
 export function Hero() {
   return (
     <div className="relative isolate flex min-h-[calc(100svh-4.5rem)] items-end overflow-hidden border-b border-border">
-      {/* Seamless 5s loop from the McRae first dance, graded to midnight blue. Reduced-motion users get the still poster.
+      {/* Seamless 10s loop from the McRae first dance, graded to midnight blue. It plays forward then back, so there is no cut or ghosting. Reduced-motion users get the still poster.
           On wide screens it is enlarged from the top left, which moves the couple clear of the headline. */}
       <div aria-hidden className="absolute inset-0 -z-10 origin-top-left lg:scale-[1.3]">
         <video
@@ -15,13 +15,13 @@ export function Hero() {
           loop
           playsInline
           preload="metadata"
-          poster="/video/hero-loop-v3-poster.jpg"
+          poster="/video/hero-loop-v4-poster.jpg"
           className="h-full w-full object-cover object-[40%_center] motion-reduce:hidden"
         >
-          <source src="/video/hero-loop-v3-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
-          <source src="/video/hero-loop-v3.mp4" type="video/mp4" />
+          <source src="/video/hero-loop-v4-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
+          <source src="/video/hero-loop-v4.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 hidden bg-[url('/video/hero-loop-v3-poster.jpg')] bg-cover bg-[40%_center] motion-reduce:block" />
+        <div className="absolute inset-0 hidden bg-[url('/video/hero-loop-v4-poster.jpg')] bg-cover bg-[40%_center] motion-reduce:block" />
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/35 to-transparent" />
       <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-background/80 via-background/25 to-transparent lg:block" />

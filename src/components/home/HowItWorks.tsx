@@ -4,13 +4,13 @@ import { PoweredByCrateIQ } from "@/components/ui/CrateIQ";
 const steps = [
   {
     step: "01",
-    title: "Tell Us About Your Event",
-    body: "Share your date, event type, and vibe — takes about two minutes.",
+    title: "Tell Us How You Party",
+    body: "A few quick questions, or a simple hello. No music degree required.",
   },
   {
     step: "02",
     title: "Meet Your DJ",
-    body: "A free consultation via Zoom, FaceTime, phone, or in person, at your pace.",
+    body: "We introduce you to the DJ who fits. Then a free consultation via Zoom, FaceTime, phone, or in person, at your pace.",
   },
   {
     step: "03",
@@ -31,7 +31,7 @@ export function HowItWorks() {
         How It Works
       </p>
       <h2 className="mt-3 max-w-xl font-display text-2xl font-semibold sm:text-3xl">
-        From First Hello to Last Dance
+        Matched, Never Assigned
       </h2>
       <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((item) => (

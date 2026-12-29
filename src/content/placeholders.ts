@@ -3,6 +3,7 @@
 
 export const siteConfig = {
   name: "inKey DJ Collective",
+  headline: ["Your night.", "Your DJ.", "Your kind of fun."],
   tagline: "Spinning Memories, Setting Vibes, Creating Moments.", // confirmed
   description:
     "Boutique wedding, corporate, and event DJs serving Austin and Tampa. Custom sets, pro sound and lighting, and a free consultation with the DJ you choose.",
@@ -29,7 +30,7 @@ export const navLinks = [
   { label: "About", href: "/about" },
   { label: "Packages", href: "/packages" },
   { label: "Gallery", href: "/gallery" },
-  { label: "Vibe Recommender", href: "/vibe-recommender" },
+  { label: "Find Your DJ", href: "/#match" },
   { label: "Book Now", href: "/contact" },
 ];
 
@@ -39,18 +40,17 @@ export const footerLinks = [
   { label: "Terms of Use", href: "/terms-of-use" },
 ];
 
-// confirmed pricing model from live site
+// Only weddings carry a public starting price. Everything else is quoted.
 export const pricing = {
-  small: 450,
-  large: 2500,
-  note: "Weddings and large celebrations start at $2,500. Intimate gatherings start at $450. Every quote is built around your venue, your crowd, and your vision after a free consultation.",
+  wedding: 2950,
+  // The one price line on the home page, shown only after someone meets their DJ.
+  quiet: "Weddings begin at $2,950. Everything else is quoted around your event.",
 };
 
-// Budget ranges offered on the booking form. Starts at the large-event minimum on purpose.
+// Budget ranges offered on the booking form. The first cut is the wedding starting price.
 export const budgetRanges = [
-  "Under $1,000",
-  "$1,000 – $2,500",
-  "$2,500 – $5,000",
+  "Under $2,950",
+  "$2,950 – $5,000",
   "$5,000+",
   "Not sure yet",
 ];
@@ -66,10 +66,12 @@ export const consultationMethods = [
 // Bios for DJ Musiek, DJ Rosé, and DJ Kickback are pulled from the live site.
 // Andrew Venson's bio is adapted from an email he sent (Jun 25, 2024) into third person.
 // Dec 2026: all four bios rewritten in the brand voice using only the facts and quotes above.
+// city is where each DJ lives. Any of them can travel.
 export const teamMembers = [
   {
     name: "James Nelson",
     role: "DJ Musiek — Music Experience Architect",
+    city: "Austin",
     founder: true,
     icon: "compass",
     live: { label: "Watch DJ Musiek live on Twitch", href: "https://www.twitch.tv/dj_musiek" },
@@ -79,6 +81,7 @@ export const teamMembers = [
   {
     name: "Andrew Venson",
     role: "DJ Skoolz — Rhythm Professor",
+    city: "Austin",
     icon: "cap",
     bio: "New York born, California raised, and a Texan on and off since the '80s. DJ Skoolz has 20+ years of blending jazz, chillhop, and R&B, and he doesn't stop there. Latin, country, lite rock, reggae, happy hip-hop, house: if the crowd is feeling it, it's in play. He builds every set live, in the moment, “tuned for the musically mature ear.”",
     photo: "/images/team/andrew-venson.jpg",
@@ -86,6 +89,7 @@ export const teamMembers = [
   {
     name: "Jay Roseboro",
     role: "DJ Rosé — Music Sommelier",
+    city: "Tampa",
     icon: "wine",
     bio: "20+ years as a DJ, MC, and lighting engineer, so DJ Rosé hears the night and sees it too. He designs custom light shows that turn a dance floor into the photo everyone keeps. Intimate weddings, corporate events, club nights: he pairs the right track with the right light, every time.",
     photo: "/images/team/jay-roseboro.jpg",
@@ -94,6 +98,7 @@ export const teamMembers = [
   {
     name: "Thomas Pinai",
     role: "DJ Kickback — Beatmatch Curator",
+    city: "Austin",
     icon: "headphones",
     bio: "Bay Area roots, all the way back to the '80s. DJ Kickback moves from Latin freestyle to '90s R&B, from rap to bachata to indie rock, without dropping the energy. His goal is simple: “an electrifying atmosphere that lights up the room and brings smiles to faces.” Good vibes are the whole point.",
     photo: "/images/team/thomas-pinai.jpg",
@@ -133,7 +138,7 @@ export const reviews = [
 export const faqs = [
   {
     q: "How much does inKey cost?",
-    a: "Weddings and large celebrations start at $2,500. Intimate gatherings start at $450. Your final quote is built around your date, hours, venue, and add-ons after a free consultation.",
+    a: "Weddings start at $2,950. Corporate events and large celebrations get a custom quote, and private parties are by request. Your final quote is built around your date, hours, venue, and upgrades after a free consultation.",
   },
   {
     q: "Can we choose our DJ?",
@@ -153,7 +158,7 @@ export const faqs = [
   },
   {
     q: "Do you handle lighting too?",
-    a: "Yes. DJ Rosé is a seasoned lighting engineer, and uplighting, a photo booth, and a custom monogram are available à la carte.",
+    a: "Yes. DJ Rosé is a seasoned lighting engineer, and every wedding includes clean dance floor lighting. Uplighting in your colors, a monogram projection, and special effects are available as upgrades.",
   },
   {
     q: "How does the free consultation work?",
@@ -161,9 +166,19 @@ export const faqs = [
   },
   {
     q: "Where do you play?",
-    a: "We're based in Austin and Tampa. Planning something somewhere else? Ask us and we'll give you a straight answer.",
+    a: "DJ Musiek, DJ Kickback, and DJ Skoolz are based in Austin, and DJ Rosé is based in Tampa. Any of them can travel, so choose the DJ you love and tell us where the party is. If your DJ travels, that cost is shown in your quote.",
   },
 ];
+
+// The home page leads with the experience, so its cost answer has no figures. Packages keeps them.
+export const homeFaqs = faqs.map((item) =>
+  item.q === "How much does inKey cost?"
+    ? {
+        ...item,
+        a: "Every quote is personal. After a free consultation, your DJ builds it around your date, hours, venue, and upgrades.",
+      }
+    : item,
+);
 
 export const press = {
   name: "InFluential Magazine",
@@ -179,10 +194,31 @@ export const aboutContent = {
   ],
 };
 
+// Included in every wedding at the starting price.
+export const weddingIncludes = [
+  "Your DJ and host for the celebration",
+  "A planning call with your DJ",
+  "Professional sound and a wireless mic",
+  "Clean dance floor lighting",
+  "Backup gear on-site",
+];
+
+// Quoted per event, so no prices here.
+export const upgrades = [
+  { name: "Uplighting", body: "The whole room, glowing in your colors." },
+  { name: "Ceremony or cocktail sound", body: "A separate setup, so every part of the day sounds right." },
+  { name: "Monogram projection", body: "Your names or initials in lights." },
+  { name: "Dancing on a cloud", body: "A low cloud across the floor for your first dance.", venue: true },
+  { name: "Cold sparks", body: "A fountain of sparkle for the big moment.", venue: true },
+  { name: "Photo and video", body: "The night, captured by people who know where to stand." },
+  { name: "Photo booth", body: "Props, poses, and proof your uncle can dance." },
+  { name: "Extra hours", body: "For when nobody's ready to go home." },
+];
+
 export const packagesContent = {
   heading: "Packages",
   intro:
-    "We don't do one-size-fits-all packages. Every quote is built à la carte around your event, venue, and vision.",
+    "The essentials are always covered. From there, every quote is built around your event, venue, and vision.",
   ctaLabel: "Book a Free Consultation",
 };
 

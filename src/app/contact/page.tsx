@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Section } from "@/components/ui/Section";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { parseMatch } from "@/content/match";
 import { consultationMethods, djOptions, siteConfig } from "@/content/placeholders";
 
 export const metadata: Metadata = {
@@ -16,10 +17,11 @@ const methodsList = new Intl.ListFormat("en", { style: "long", type: "conjunctio
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ dj?: string | string[] }>;
+  searchParams: Promise<{ dj?: string | string[]; match?: string | string[] }>;
 }) {
-  const { dj } = await searchParams;
+  const { dj, match } = await searchParams;
   const requestedDj = typeof dj === "string" && djOptions.includes(dj) ? dj : "";
+  const answers = parseMatch(match);
 
   return (
     <Section>
@@ -36,7 +38,17 @@ export default async function ContactPage({
             </a>
           </p>
           <div id="booking-form" className="mt-10 scroll-mt-28">
-            <ContactForm defaultDj={requestedDj} />
+            {answers && requestedDj && (
+              <p className="mb-6 text-lg">
+                Good match. We filled in what you told us, so {requestedDj} knows your kind of fun.
+              </p>
+            )}
+            <ContactForm
+              defaultDj={requestedDj}
+              defaultEventType={answers?.eventType}
+              defaultLocation={answers?.location}
+              defaultNotes={answers?.notes}
+            />
           </div>
         </div>
 

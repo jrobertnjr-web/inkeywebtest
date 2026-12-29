@@ -1,45 +1,45 @@
-import Image from "next/image";
-import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { ButtonLink } from "@/components/ui/Button";
 import { siteConfig } from "@/content/placeholders";
 
+// One full screen: the film, the headline, and one quiet button. Nothing to fill in here.
 export function Hero() {
   return (
-    <div className="relative overflow-hidden border-b border-border">
-      <Image
-        src="/images/gallery/mcrae-dancefloor-2.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        aria-hidden
-        className="object-cover object-[center_40%] brightness-95 saturate-[.7]"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/50 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-      <div className="absolute inset-0 bg-background/45 sm:hidden" />
-      <Container className="relative flex min-h-[min(78vh,720px)] flex-col items-start justify-center gap-6 py-24 sm:min-h-[min(86vh,820px)] sm:py-32">
+    <div className="relative isolate flex min-h-[calc(100svh-4.5rem)] items-end overflow-hidden border-b border-border">
+      {/* The McRae first dance: a few shots in natural color, at natural speed, each fading through the page's near-black.
+          The loop starts and ends mid-shot, so it has no visible seam. Phones get their own upright cut.
+          The poster is a background too, for reduced-motion users and while the film loads. */}
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-[url('/video/hero-film-v5-mobile-poster.jpg')] bg-cover bg-center md:bg-[url('/video/hero-film-v5-poster.jpg')]" />
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="relative h-full w-full object-cover motion-reduce:hidden"
+        >
+          <source src="/video/hero-film-v5-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
+          <source src="/video/hero-film-v5.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/35 to-transparent" />
+      <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-background/80 via-background/25 to-transparent lg:block" />
+      <Container className="flex flex-col items-start gap-7 pb-14 pt-40 sm:pb-20">
         <p className="text-sm font-semibold uppercase tracking-widest text-accent">
           Boutique Event DJs · Austin &amp; Tampa
         </p>
-        <h1 className="max-w-2xl font-display text-[2rem] font-semibold leading-tight sm:text-6xl">
+        <h1 className="font-display text-[2.6rem] font-semibold leading-[1.1] sm:text-6xl xl:text-7xl">
           {/* One phrase per line. */}
-          {siteConfig.tagline.split(/(?<=,) /).map((phrase) => (
+          {siteConfig.headline.map((phrase) => (
             <span key={phrase} className="block">
               {phrase}{" "}
             </span>
           ))}
         </h1>
-        <p className="max-w-xl text-lg text-foreground/85 sm:text-xl">
-          Weddings, corporate nights, and milestone parties. You pick the DJ, and we build the night around
-          your crowd.
-        </p>
-        <div className="flex flex-wrap gap-4 pt-4">
-          <ButtonLink href="/contact">Book a Free Consultation</ButtonLink>
-          <ButtonLink href="/about#team" variant="secondary">
-            Meet the DJs
-          </ButtonLink>
-        </div>
+        <ButtonLink href="/#djs" variant="secondary" className="mt-2 !border-foreground/50 hover:!border-foreground">
+          Meet the DJs
+        </ButtonLink>
       </Container>
     </div>
   );

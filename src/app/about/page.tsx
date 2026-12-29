@@ -167,6 +167,7 @@ export default function AboutPage() {
                 <p className="mt-2 text-[11px] uppercase leading-relaxed tracking-[0.25em] text-accent">
                   {member.role}
                 </p>
+                <p className="mt-2 text-sm text-muted">Based in {member.city}, available to travel</p>
                 {"crateiqCreator" in member && member.crateiqCreator && (
                   <div className="mt-4 rounded-2xl bg-gradient-to-r from-[#6ea0ff]/70 via-[#6ea0ff]/10 to-[#6ea0ff]/45 p-px shadow-[0_0_28px_-14px_rgba(42,107,239,0.7)]">
                     <div className="flex items-center justify-between gap-3 rounded-[3px] bg-background bg-[radial-gradient(ellipse_70%_130%_at_85%_50%,rgba(42,107,239,0.22),transparent)] py-1.5 pl-4 pr-1.5">

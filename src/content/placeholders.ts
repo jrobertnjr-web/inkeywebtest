@@ -66,10 +66,12 @@ export const consultationMethods = [
 // Bios for DJ Musiek, DJ Rosé, and DJ Kickback are pulled from the live site.
 // Andrew Venson's bio is adapted from an email he sent (Jun 25, 2024) into third person.
 // Dec 2026: all four bios rewritten in the brand voice using only the facts and quotes above.
+// city is where each DJ lives. Any of them can travel.
 export const teamMembers = [
   {
     name: "James Nelson",
     role: "DJ Musiek — Music Experience Architect",
+    city: "Austin",
     founder: true,
     icon: "compass",
     live: { label: "Watch DJ Musiek live on Twitch", href: "https://www.twitch.tv/dj_musiek" },
@@ -79,6 +81,7 @@ export const teamMembers = [
   {
     name: "Andrew Venson",
     role: "DJ Skoolz — Rhythm Professor",
+    city: "Austin",
     icon: "cap",
     bio: "New York born, California raised, and a Texan on and off since the '80s. DJ Skoolz has 20+ years of blending jazz, chillhop, and R&B, and he doesn't stop there. Latin, country, lite rock, reggae, happy hip-hop, house: if the crowd is feeling it, it's in play. He builds every set live, in the moment, “tuned for the musically mature ear.”",
     photo: "/images/team/andrew-venson.jpg",
@@ -86,6 +89,7 @@ export const teamMembers = [
   {
     name: "Jay Roseboro",
     role: "DJ Rosé — Music Sommelier",
+    city: "Tampa",
     icon: "wine",
     bio: "20+ years as a DJ, MC, and lighting engineer, so DJ Rosé hears the night and sees it too. He designs custom light shows that turn a dance floor into the photo everyone keeps. Intimate weddings, corporate events, club nights: he pairs the right track with the right light, every time.",
     photo: "/images/team/jay-roseboro.jpg",
@@ -94,6 +98,7 @@ export const teamMembers = [
   {
     name: "Thomas Pinai",
     role: "DJ Kickback — Beatmatch Curator",
+    city: "Austin",
     icon: "headphones",
     bio: "Bay Area roots, all the way back to the '80s. DJ Kickback moves from Latin freestyle to '90s R&B, from rap to bachata to indie rock, without dropping the energy. His goal is simple: “an electrifying atmosphere that lights up the room and brings smiles to faces.” Good vibes are the whole point.",
     photo: "/images/team/thomas-pinai.jpg",
@@ -161,7 +166,7 @@ export const faqs = [
   },
   {
     q: "Where do you play?",
-    a: "We're based in Austin and Tampa. Planning something somewhere else? Ask us and we'll give you a straight answer.",
+    a: "DJ Musiek, DJ Kickback, and DJ Skoolz are based in Austin, and DJ Rosé is based in Tampa. Any of them can travel, so choose the DJ you love and tell us where the party is. If your DJ travels, that cost is shown in your quote.",
   },
 ];
 

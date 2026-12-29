@@ -3,6 +3,8 @@
 // and give them points on the answers that suit them.
 // Every "why" line uses only facts already in that DJ's bio.
 
+import { teamMembers } from "@/content/placeholders";
+
 export type MatchDj = {
   slug: string;
   name: string;
@@ -89,11 +91,23 @@ export const matchQuestions: MatchQuestion[] = [
   },
 ];
 
-// The best fit first. Ties keep the order of matchDjs.
+export const homeCity = (dj: MatchDj) =>
+  teamMembers.find((member) => member.role.startsWith(`${dj.name} —`))?.city;
+
+// The city picked in the last question. Empty for "Somewhere else".
+export function partyCity(answers: number[]) {
+  const option = matchQuestions[3].options[answers[3]];
+  return option ? (option.value ?? option.label) : "";
+}
+
+// The best fit who lives in the client's city comes first, then everyone else by taste, since
+// any DJ can travel. With no city to go on, taste decides. Ties keep the order of matchDjs.
 export function rankDjs(answers: number[]): MatchDj[] {
   const score = (dj: MatchDj) =>
     answers.reduce((sum, choice, i) => sum + (matchQuestions[i]?.options[choice]?.points?.[dj.slug] ?? 0), 0);
-  return [...matchDjs].sort((a, b) => score(b) - score(a));
+  const ranked = [...matchDjs].sort((a, b) => score(b) - score(a));
+  const local = ranked.find((dj) => homeCity(dj) === partyCity(answers));
+  return local ? [local, ...ranked.filter((dj) => dj !== local)] : ranked;
 }
 
 // Answers travel to the booking form as option numbers, such as "0-1-2-0".

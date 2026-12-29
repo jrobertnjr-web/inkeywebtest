@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
-import { matchQuestions, rankDjs } from "@/content/match";
+import { homeCity, matchQuestions, partyCity, rankDjs } from "@/content/match";
 import { pricing } from "@/content/placeholders";
 
 const button =
@@ -33,6 +33,10 @@ export function DjMatch() {
   }
 
   const [dj, runnerUp] = rankDjs(answers);
+  const city = partyCity(answers);
+  const home = homeCity(dj);
+  const whereabouts =
+    city === home ? `Based in ${home}, close to the party.` : `Based in ${home}, and happy to travel${city ? ` to ${city}` : ""}.`;
 
   return (
     <Section className="border-t border-border">
@@ -117,8 +121,9 @@ export function DjMatch() {
                   </h2>
                   <p className="mt-1 text-[#4a4e66]">{dj.title}</p>
                   <p className="mt-4 border-t border-[#14172b]/15 pt-4">{dj.why}</p>
+                  <p className="mt-3">{whereabouts}</p>
                   <p className="mt-3 text-[#4a4e66]">
-                    You&apos;d also get along with {runnerUp.name}, our {runnerUp.title}.
+                    You&apos;d also get along with {runnerUp.name}, our {runnerUp.title} in {homeCity(runnerUp)}.
                   </p>
                 </div>
               </div>

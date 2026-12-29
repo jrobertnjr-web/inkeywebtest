@@ -10,7 +10,7 @@ export function TeamTeaser() {
       <h2 className="mt-3 max-w-xl font-display text-2xl font-semibold sm:text-3xl">
         No salespeople. You talk to your DJ.
       </h2>
-      <p className="mt-3 max-w-2xl text-muted">{noSalespeopleNote}</p>
+      <p className="mt-3 max-w-2xl text-muted">{noSalespeopleNote} Every one of them can travel to you.</p>
       <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
         {teamMembers.map((member) => {
           const [djName, title] = member.role.split(" — ");
@@ -25,6 +25,7 @@ export function TeamTeaser() {
               </div>
               <div className="mt-5 font-display text-xl font-light">{djName}</div>
               <div className="mt-1 text-[10px] uppercase tracking-[0.25em] text-muted">{title}</div>
+              <div className="mt-2 text-sm text-muted">{member.city}</div>
               <div className="mt-4 w-fit border-b border-accent/50 pb-1 text-xs uppercase tracking-[0.18em] text-accent transition-colors group-hover:border-foreground group-hover:text-foreground">
                 Book {djName}
               </div>

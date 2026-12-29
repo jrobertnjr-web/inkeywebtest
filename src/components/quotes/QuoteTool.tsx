@@ -1,0 +1,383 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import {
+  allCosts, cardIsSound, cardPrice, clientText, defaultHours, extras, fullPrice, homes, isAway, makeCard, newGig, num, usd, verdict, withDefaults,
+  type Card, type Costs, type EventType, type Gig, type OwnerData, type Published, type SavedQuote, type Setup,
+} from "@/lib/quotes/pricing";
+import { messageOf, send } from "./api";
+import { Choices, Field, Note, Panel, Switch, inputClass, smallButton } from "./parts";
+
+const types = [["wedding", "Wedding"], ["corp", "Corporate"], ["party", "Private party"]] as const;
+const cities = [["Austin", "Austin"], ["Tampa", "Tampa"], ["Other", "Somewhere else"]] as const;
+const djs = Object.keys(homes).map((dj) => [dj, dj] as const);
+const gears = [["dj", "DJ brings it"], ["inkey", "inKey owns it"], ["rent", "Rent it"]] as const;
+const photos = [["share", "Average it in"], ["pay", "inKey pays"], ["none", "None"]] as const;
+const tones = { go: "bg-primary text-primary-foreground", careful: "bg-[#f2cf7a] text-[#1d1500]", pass: "bg-[#ffb4a8] text-[#2b0500]" };
+
+type Props = { published: Published | null; owner?: OwnerData; demo?: boolean };
+
+export function QuoteTool(props: Props) {
+  if (props.owner && !props.owner.setup) return <FirstSetup />;
+  return <Tool {...props} />;
+}
+
+/** First visit: the owner loads the starting numbers from a private file, since this repo is public. */
+function FirstSetup() {
+  const [note, setNote] = useState("");
+  async function load(file?: File) {
+    if (!file) return;
+    setNote("Loading…");
+    try {
+      const raw = JSON.parse(await file.text());
+      await send({ do: "setup", setup: typeof raw.json === "string" ? JSON.parse(raw.json) : raw });
+      location.reload();
+    } catch (e) {
+      setNote(e instanceof SyntaxError ? "That isn't the starting numbers file." : messageOf(e));
+    }
+  }
+  return (
+    <div className="mx-auto max-w-md py-12">
+      <h1 className="font-display text-4xl">Load your starting numbers</h1>
+      <p className="my-6 text-muted">Pick the private numbers file. You only do this once, and leads can&apos;t see it.</p>
+      <input type="file" accept="application/json,.json" aria-label="Starting numbers file" onChange={(e) => load(e.target.files?.[0])} className={inputClass} />
+      <Note live>{note}</Note>
+    </div>
+  );
+}
+
+function Tool({ published: firstPublished, owner, demo }: Props) {
+  const setup = owner?.setup ?? null;
+  const [published, setPublished] = useState(firstPublished);
+  const [values, setValues] = useState<Costs>(owner?.values ?? {});
+  const [prefs, setPrefs] = useState(owner?.prefs ?? { showLow: false, auto: false });
+  const [quotes, setQuotes] = useState(owner?.quotes ?? []);
+  const [leads, setLeads] = useState(owner?.leads ?? []);
+  const [peek, setPeek] = useState(false);
+  const [resets, setResets] = useState(0);
+  const [status, setStatus] = useState("");
+  const [note, setNote] = useState("");
+  const costs = setup && !peek ? allCosts(setup, values) : null;
+  const [gig, setGig] = useState<Gig>(() => (costs ? withDefaults(newGig(), costs) : newGig()));
+
+  // Leads pick up new prices about once a minute, and when they come back to the page.
+  const isLead = !owner;
+  useEffect(() => {
+    if (!isLead) return;
+    const refresh = async () => {
+      if (document.hidden) return;
+      const res = await fetch("/api/leads", { cache: "no-store" }).catch(() => null);
+      if (res?.status === 401) location.reload();
+      else if (res?.ok) setPublished((await res.json()).published);
+    };
+    const timer = setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [isLead]);
+
+  // Saves run one at a time, so an older one can't land on top of a newer one.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pending = setup ? makeCard(setup, values, prefs.showLow) : null;
+  const upToDate = !!pending && JSON.stringify(pending) === JSON.stringify(published?.card);
+
+  function savePrices(nextValues: Costs, nextPrefs: typeof prefs, publish: boolean) {
+    clearTimeout(timer.current);
+    if (demo) {
+      if (publish) {
+        const card = makeCard(setup!, nextValues, nextPrefs.showLow);
+        if (!cardIsSound(card)) return setStatus("Not published. One of your numbers gives a price of zero or less.");
+        setPublished({ card, at: Date.now() });
+      }
+      return setStatus(publish ? "Published (preview only)." : "");
+    }
+    setStatus(publish ? "Publishing…" : "Saving…");
+    queue.current = queue.current.then(async () => {
+      try {
+        const res = await send<{ published?: Published }>({ do: "prices", values: nextValues, prefs: nextPrefs, publish });
+        if (res.published) setPublished(res.published);
+        setStatus(publish ? "Published. Leads with the tool open get it within about a minute." : "Saved. Leads don't have it until you publish.");
+      } catch (e) {
+        setStatus(messageOf(e));
+      }
+    });
+  }
+
+  function changeCost(key: string, start: number, text: string) {
+    const next = { ...values };
+    const n = num(text);
+    if (n === start) delete next[key];
+    else next[key] = n;
+    setValues(next);
+    if (setup && ["trav", "travS", "away", "rent"].includes(key)) setGig((g) => ({ ...withDefaults(g, allCosts(setup, next)), gear: g.gear }));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => savePrices(next, prefs, false), 600);
+  }
+
+  const change = (patch: Partial<Gig>, reset = false) =>
+    setGig((g) => {
+      const next = { ...g, ...patch };
+      return reset && costs ? withDefaults(next, costs) : next;
+    });
+  function changeCity(city: string) {
+    const stay = city === "Other" || homes[gig.dj] === city;
+    change({ city, dj: stay ? gig.dj : (Object.keys(homes).find((dj) => homes[dj] === city) ?? gig.dj) }, true);
+  }
+
+  const card: Card | null = published?.card ?? null;
+  const header = (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="font-display text-3xl">{costs ? "Quotes and costs" : owner ? "What leads see" : "Team quotes"}</h1>
+      {owner && peek ? (
+        <button type="button" className={smallButton} onClick={() => setPeek(false)}>Back to my view</button>
+      ) : (
+        !demo && <button type="button" className={smallButton} onClick={async () => { await send({ do: "signout" }).catch(() => {}); location.reload(); }}>Sign out</button>
+      )}
+    </div>
+  );
+  if (!costs && !card) return <>{header}<p className="text-lg text-muted">No prices are published yet. Check with James.</p></>;
+
+  const hours = costs ? gig.hours : Math.min(10, Math.max(2, gig.hours));
+  const g = { ...gig, hours };
+  const ups: Card["ups"] = costs ? setup!.ups.map(([k, l]) => [k, l, costs[`p_${k}`]]) : card!.ups;
+  const full = costs ? fullPrice(g, costs, setup!.ups, num(g.budget)) : undefined;
+  const price = full ?? cardPrice(g, card!);
+  const lowAt = costs
+    ? g.type === "wedding" ? null : (h: number) => fullPrice({ ...g, hours: h }, costs, setup!.ups).low
+    : (h: number) => cardPrice(g, card!, h).low ?? Infinity;
+  const v = verdict(g, price, lowAt, full);
+  const start = costs ? costs.start : card!.start;
+  const included = costs ? costs.incl : card!.incl;
+  const notes = setup?.notes ?? {};
+  const typeNote =
+    g.type === "wedding" ? `Starts at ${usd(start)} for up to ${included} hours.`
+    : g.type === "party" ? "Not advertised. Quote these only when someone asks."
+    : costs ? notes.corp : "Check with James before you send a corporate quote.";
+  const djNote = isAway(g)
+    ? `${g.city === "Other" ? "" : `${g.dj} is based in ${homes[g.dj]}. `}${costs ? (notes.away ?? "This adds travel and rented gear.") : "This price includes estimated travel and rented sound. Check with James before you quote it."}`
+    : costs && g.dj === "DJ Musiek" ? notes.self : undefined;
+  const upNote = [
+    g.ups.light && (costs ? g.city === "Austin" && notes.light : "Uplighting: confirm the rental with James first."),
+    g.ups.spark && (costs ? notes.spark : "Cold sparks: check with James and the venue before you offer them."),
+  ].filter(Boolean).join(" ");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(clientText(g, price.quote, ups));
+      setNote("Copied. Paste it into your message to the client.");
+    } catch {
+      setNote("Your browser blocked copying. Try again.");
+    }
+  }
+  async function save() {
+    if (!g.client.trim()) return setNote("Add a client or event name first.");
+    if (demo) return setNote("Saving works once the real tool is set up.");
+    try {
+      const { quote } = await send<{ quote: SavedQuote }>({ do: "saveQuote", name: g.client, gig: g, quote: price.quote, low: price.low });
+      setQuotes((q) => [quote, ...q]);
+      setNote("Saved.");
+    } catch (e) {
+      setNote(messageOf(e));
+    }
+  }
+
+  return (
+    <>
+      {header}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-12">
+        <aside className="sticky top-[73px] z-10 -mx-6 mb-8 border-y border-border bg-[#11152f] px-6 py-4 lg:order-2 lg:mx-0 lg:mb-0 lg:rounded-sm lg:border lg:p-6">
+          <div className="flex items-end justify-between gap-4 lg:block" aria-live="polite">
+            <p className="text-4xl font-light tabular-nums lg:text-6xl" data-testid="quote"><span className="block text-sm font-normal text-muted">Quote</span>{usd(price.quote)}</p>
+            <dl className="flex gap-5 text-right lg:mt-5 lg:text-left">
+              {price.low !== null && <Stat label="Lowest" value={usd(price.low)} />}
+              {full ? <><Stat label="Break-even" value={usd(full.even)} /><Stat label="Keeps" value={usd(full.keep)} /></> : <Stat label="Upgrades" value={usd(extras(g, ups))} />}
+            </dl>
+          </div>
+          <p className={`mt-3 rounded-sm px-4 py-3 text-sm font-medium lg:mt-5 lg:text-base ${tones[v.tone]}`} aria-live="polite" data-testid="verdict">{v.text}</p>
+          {full && <div className="mt-6 hidden lg:block"><Split full={full} parts={setup!.parts} /></div>}
+          {!full && (
+            <p className="mt-5 hidden text-sm text-muted lg:block">
+              For the inKey team only. Send clients the copied quote, not this page. Prices are before sales tax.
+              {published && published.at > 0 && ` Updated ${new Date(published.at).toLocaleString("en-US", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })}.`}
+            </p>
+          )}
+        </aside>
+
+        <div className="space-y-9">
+          {costs && (
+            <section className="rounded-sm border border-border p-5">
+              <h2 className="text-lg">{upToDate ? "Leads have your latest prices" : published ? "Leads don't have your latest prices yet" : "Leads can't see any prices yet"}</h2>
+              <Switch label="Show leads the lowest price" note="Off: leads check with you before going below the quote." checked={prefs.showLow}
+                onChange={(showLow) => { const p = { ...prefs, showLow }; setPrefs(p); savePrices(values, p, p.auto); }} />
+              <Switch label="Publish changes automatically" note="On: a new number goes to leads as soon as you leave its box." checked={prefs.auto}
+                onChange={(auto) => { const p = { ...prefs, auto }; setPrefs(p); savePrices(values, p, auto && !upToDate); }} />
+              <div className="mt-3 flex flex-wrap gap-3">
+                <Button type="button" disabled={upToDate} onClick={() => savePrices(values, prefs, true)}>Publish to leads</Button>
+                <Button type="button" variant="secondary" disabled={!card} onClick={() => { setPeek(true); scrollTo(0, 0); }}>See what leads see</Button>
+              </div>
+              <Note live>{status}</Note>
+            </section>
+          )}
+
+          <Choices legend="Event" name="type" options={types} value={g.type} note={typeNote}
+            onChange={(type: EventType) => change({ type, hours: defaultHours[type], photo: type === "party" ? "none" : "share" }, true)} />
+          <Choices legend="City" name="city" options={cities} value={g.city as "Austin"} onChange={changeCity} />
+          <Choices legend="DJ" name="dj" options={djs} value={g.dj} note={djNote} onChange={(dj) => change({ dj }, true)} />
+
+          <div className="grid gap-8 sm:grid-cols-2">
+            <div>
+              <p className="mb-3 text-sm font-medium">Hours playing</p>
+              <div className="flex items-center gap-4">
+                <button type="button" aria-label="Fewer hours" className={`${smallButton} h-12 w-12 text-xl`} onClick={() => change({ hours: Math.max(costs ? 1 : 2, hours - 0.5) })}>−</button>
+                <output className="min-w-24 text-center text-lg">{hours} {hours === 1 ? "hour" : "hours"}</output>
+                <button type="button" aria-label="More hours" className={`${smallButton} h-12 w-12 text-xl`} onClick={() => change({ hours: Math.min(costs ? 14 : 10, hours + 0.5) })}>+</button>
+              </div>
+              {!costs && hours === 10 && <Note>For more than 10 hours, ask James.</Note>}
+            </div>
+            <Field label="Client's budget, if you know it" before="$" inputMode="numeric" placeholder="Total, before tax" value={g.budget} onChange={(e) => change({ budget: e.target.value })} />
+          </div>
+
+          {costs && (
+            <>
+              <Choices legend="Gear" name="gear" options={gears} value={g.gear} note={notes[`gear_${g.gear}`]} onChange={(gear) => change({ gear })} />
+              <div className="grid gap-8 sm:grid-cols-2">
+                <Field label="Travel cost" before="$" inputMode="numeric" value={g.travel} onChange={(e) => change({ travel: e.target.value })} />
+                {g.gear === "rent" && <Field label="Gear rental cost" before="$" inputMode="numeric" value={g.rent} onChange={(e) => change({ rent: e.target.value })} />}
+              </div>
+              <Choices legend="Photographer" name="photo" options={photos} value={g.photo} disabled={!!g.ups.pv} onChange={(photo) => change({ photo })}
+                note={g.ups.pv ? notes.pv : g.photo === "share" ? notes.share?.replace("{n}", String(costs.share)) : undefined} />
+            </>
+          )}
+
+          <fieldset>
+            <legend className="mb-3 text-sm font-medium">Upgrades the client wants</legend>
+            {ups.map(([key, label, p]) => (
+              <label key={key} className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-border">
+                <input type="checkbox" checked={!!g.ups[key]} onChange={(e) => change({ ups: { ...gig.ups, [key]: e.target.checked } })} className="h-5 w-5 flex-none accent-[#9fb4d8]" />
+                <span className="grow">{label}</span>
+                <span className="tabular-nums">{usd(p)}</span>
+              </label>
+            ))}
+            {upNote && <Note>{upNote}</Note>}
+          </fieldset>
+
+          <div>
+            {costs && <input aria-label="Client or event name" placeholder="Client or event name" value={gig.client} onChange={(e) => change({ client: e.target.value })} className={`${inputClass} mb-3`} />}
+            <div className="flex flex-wrap gap-3">
+              <Button type="button" onClick={copy}>Copy for client</Button>
+              {costs && <Button type="button" variant="secondary" onClick={save}>Save quote</Button>}
+              <Button type="button" variant="secondary" onClick={() => { setGig(costs ? withDefaults(newGig(), costs) : newGig()); setNote(""); scrollTo(0, 0); }}>Start over</Button>
+            </div>
+            <Note live>{note}</Note>
+          </div>
+
+          {costs && full && (
+            <div className="border-b border-border">
+              <div className="lg:hidden"><Panel title={`Where the ${usd(full.at)} goes`}><Split full={full} parts={setup!.parts} /></Panel></div>
+              <Panel title={`Saved quotes${quotes.length ? ` (${quotes.length})` : ""}`}>
+                {!quotes.length && <p className="text-sm text-muted">Quotes you save show here. Leads can&apos;t see them.</p>}
+                {quotes.map((q) => (
+                  <Row key={q.id} title={q.name} detail={`Quoted ${usd(q.quote)}, lowest ${usd(q.low)}, saved ${new Date(q.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
+                    onOpen={() => { setGig({ ...newGig(), ...q.gig }); scrollTo(0, 0); }} remove="Delete"
+                    onRemove={async () => { await send({ do: "deleteQuote", id: q.id }); setQuotes((all) => all.filter((x) => x.id !== q.id)); }} />
+                ))}
+              </Panel>
+              <Panel title={`City leads (${leads.length})`}>
+                <LeadForm demo={demo} onAdd={(lead) => setLeads((all) => [...all.filter((x) => x.email !== lead.email), lead])} />
+                {leads.map((lead) => (
+                  <Row key={lead.email} title={lead.name} detail={lead.email} remove="Remove"
+                    onRemove={async () => { if (!demo) await send({ do: "removeLead", email: lead.email }); setLeads((all) => all.filter((x) => x.email !== lead.email)); }} />
+                ))}
+              </Panel>
+              <Panel title="Cost settings">
+                <p className="mb-4 text-sm text-muted">Only you can see these. Leads get finished prices, and only when you publish.</p>
+                <CostFields key={resets} setup={setup!} values={values} onChange={changeCost}
+                  onDone={() => prefs.auto && !upToDate && savePrices(values, prefs, true)} />
+                <button type="button" className={`${smallButton} mt-5`}
+                  onClick={() => { setResets((n) => n + 1); setValues({}); setGig((x) => withDefaults(x, allCosts(setup!, {}))); savePrices({}, prefs, prefs.auto); }}>
+                  Reset to starting numbers
+                </button>
+              </Panel>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+const Stat = ({ label, value }: { label: string; value: string }) => (
+  <div><dt className="text-xs text-muted">{label}</dt><dd className="tabular-nums lg:text-lg">{value}</dd></div>
+);
+
+function Split({ full, parts }: { full: NonNullable<ReturnType<typeof fullPrice>>; parts: string[] }) {
+  const rows = [...full.parts.map((amount, i) => [parts[i], amount] as const).filter((r) => r[1] >= 0.5), ["inKey keeps", full.keep] as const];
+  return (
+    <>
+      <h2 className="mb-3 text-sm font-medium">Where the {usd(full.at)} goes</h2>
+      {rows.map(([label, amount]) => (
+        <div key={label} className="mb-2 text-sm">
+          <div className="flex justify-between gap-3"><span>{label}</span><span className="tabular-nums">{usd(amount)}</span></div>
+          <div className="mt-1 h-1 bg-border"><div className="h-full bg-accent" style={{ width: `${Math.max(0, Math.min(100, (amount / full.at) * 100))}%` }} /></div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function Row({ title, detail, remove, onRemove, onOpen }: { title: string; detail: string; remove: string; onRemove: () => Promise<void>; onOpen?: () => void }) {
+  const [state, setState] = useState<"" | "sure" | "failed">("");
+  return (
+    <div className="flex flex-wrap items-center gap-3 border-b border-border py-3">
+      <div className="min-w-0 grow"><p className="break-words">{title}</p><p className="break-words text-sm text-muted">{detail}</p></div>
+      {onOpen && <button type="button" className={smallButton} onClick={onOpen}>Open</button>}
+      <button type="button" className={smallButton} onClick={() => (state === "sure" ? onRemove().catch(() => setState("failed")) : setState("sure"))}>
+        {state === "sure" ? `Tap again to ${remove.toLowerCase()}` : state === "failed" ? "Didn't work, try again" : remove}
+      </button>
+    </div>
+  );
+}
+
+function LeadForm({ demo, onAdd }: { demo?: boolean; onAdd: (lead: { name: string; email: string }) => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [note, setNote] = useState("");
+  return (
+    <form className="mb-4" onSubmit={async (e) => {
+      e.preventDefault();
+      try {
+        const lead = demo ? { name, email } : (await send<{ lead: { name: string; email: string } }>({ do: "addLead", name, email })).lead;
+        onAdd(lead);
+        setName("");
+        setEmail("");
+        setNote(`${lead.name} can sign in now. Send them this page's link.`);
+      } catch (err) {
+        setNote(messageOf(err));
+      }
+    }}>
+      <p className="mb-4 text-sm text-muted">They sign in with a code sent to their email. Remove someone and they&apos;re locked out right away.</p>
+      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+        <input required aria-label="Lead's name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+        <input required type="email" aria-label="Lead's email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+        <Button type="submit">Add</Button>
+      </div>
+      <Note live>{note}</Note>
+    </form>
+  );
+}
+
+function CostFields({ setup, values, onChange, onDone }: { setup: Setup; values: Costs; onChange: (key: string, start: number, text: string) => void; onDone: () => void }) {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2">
+      {setup.costs.map(([key, label, start, from, unit]) => (
+        <Field key={key} label={label} note={from} before={unit ? undefined : "$"} after={unit === "%" ? "%" : undefined} inputMode="decimal"
+          defaultValue={values[key] ?? start} onChange={(e) => e.target.value.trim() && onChange(key, start, e.target.value)}
+          onBlur={(e) => { if (!e.target.value.trim()) e.target.value = String(values[key] ?? start); onDone(); }} />
+      ))}
+    </div>
+  );
+}

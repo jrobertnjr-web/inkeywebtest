@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Container } from "@/components/ui/Container";
+import { Demo } from "@/components/quotes/Demo";
+import { QuoteTool } from "@/components/quotes/QuoteTool";
+import { SignIn } from "@/components/quotes/SignIn";
+import { currentUser, getOwnerData, getPublished, storeReady } from "@/lib/quotes/store";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Team quotes",
+  description: "For the inKey team.",
+  robots: { index: false, follow: false },
+};
+
+export default async function LeadsPage() {
+  if (!storeReady) {
+    // No database yet: previews show the tool with made-up numbers, the live site shows nothing.
+    if (process.env.VERCEL_ENV === "production") notFound();
+    return (
+      <Container className="py-8 md:py-12">
+        <Demo />
+      </Container>
+    );
+  }
+
+  const user = await currentUser();
+  if (!user) {
+    return (
+      <Container className="py-16 md:py-24">
+        <SignIn />
+      </Container>
+    );
+  }
+
+  const published = await getPublished();
+  return (
+    <Container className="py-8 md:py-12">
+      <QuoteTool published={published} owner={user.role === "owner" ? await getOwnerData() : undefined} />
+    </Container>
+  );
+}

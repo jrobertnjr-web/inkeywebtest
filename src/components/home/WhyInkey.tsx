@@ -10,8 +10,8 @@ const items: { title: string; body: string; icon: ReactNode }[] = [
     ),
   },
   {
-    title: "You Choose Your DJ",
-    body: "Pick the specialist who fits your event, and work with them directly from the first call.",
+    title: "Your DJ, Direct",
+    body: "Meet the DJ who fits your crowd, or pick your own, and work with them directly from the first call.",
     icon: (
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 4-1-1m1 1a2.5 2.5 0 1 0 3.5 3.5M16 15l4.5 4.5" />
     ),

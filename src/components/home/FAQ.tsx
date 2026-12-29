@@ -1,20 +1,22 @@
 import { Section } from "@/components/ui/Section";
-import { faqs } from "@/content/placeholders";
+import { faqs, homeFaqs } from "@/content/placeholders";
 
 const faqJsonLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: faqs.map((item) => ({
+  mainEntity: homeFaqs.map((item) => ({
     "@type": "Question",
     name: item.q,
     acceptedAnswer: { "@type": "Answer", text: item.a },
   })),
 };
 
-export function FAQ({ withSchema = false }: { withSchema?: boolean }) {
+// `home` shows the price-free answers and carries the FAQ schema for search engines.
+export function FAQ({ home = false }: { home?: boolean }) {
+  const items = home ? homeFaqs : faqs;
   return (
     <Section className="border-t border-border">
-      {withSchema && (
+      {home && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
@@ -27,7 +29,7 @@ export function FAQ({ withSchema = false }: { withSchema?: boolean }) {
           <p className="mt-3 text-muted">Anything else? Your consultation is free, and you&apos;ll talk to your DJ.</p>
         </div>
         <div className="divide-y divide-border border-y border-border">
-          {faqs.map((item) => (
+          {items.map((item) => (
             <details key={item.q} className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-base font-semibold sm:text-lg [&::-webkit-details-marker]:hidden">
                 {item.q}

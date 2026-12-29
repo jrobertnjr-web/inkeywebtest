@@ -3,6 +3,7 @@
 
 export const siteConfig = {
   name: "inKey DJ Collective",
+  headline: ["Your night.", "Your DJ.", "Your kind of fun."],
   tagline: "Spinning Memories, Setting Vibes, Creating Moments.", // confirmed
   description:
     "Boutique wedding, corporate, and event DJs serving Austin and Tampa. Custom sets, pro sound and lighting, and a free consultation with the DJ you choose.",
@@ -29,7 +30,7 @@ export const navLinks = [
   { label: "About", href: "/about" },
   { label: "Packages", href: "/packages" },
   { label: "Gallery", href: "/gallery" },
-  { label: "Vibe Recommender", href: "/vibe-recommender" },
+  { label: "Find Your DJ", href: "/#match" },
   { label: "Book Now", href: "/contact" },
 ];
 
@@ -43,6 +44,8 @@ export const footerLinks = [
 export const pricing = {
   small: 450,
   large: 2500,
+  // The one price line on the home page, shown only after someone meets their DJ.
+  quiet: "Weddings and large celebrations begin at $2,500.",
   note: "Weddings and large celebrations start at $2,500. Intimate gatherings start at $450. Every quote is built around your venue, your crowd, and your vision after a free consultation.",
 };
 
@@ -164,6 +167,16 @@ export const faqs = [
     a: "We're based in Austin and Tampa. Planning something somewhere else? Ask us and we'll give you a straight answer.",
   },
 ];
+
+// The home page leads with the experience, so its cost answer has no figures. Packages keeps them.
+export const homeFaqs = faqs.map((item) =>
+  item.q === "How much does inKey cost?"
+    ? {
+        ...item,
+        a: "Every quote is personal. After a free consultation, your DJ builds it around your date, hours, venue, and add-ons.",
+      }
+    : item,
+);
 
 export const press = {
   name: "InFluential Magazine",

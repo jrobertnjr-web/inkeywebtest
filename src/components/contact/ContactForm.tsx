@@ -6,7 +6,17 @@ import { budgetRanges, djOptions, siteConfig } from "@/content/placeholders";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
+export function ContactForm({
+  defaultDj = "",
+  defaultEventType,
+  defaultLocation,
+  defaultNotes,
+}: {
+  defaultDj?: string;
+  defaultEventType?: string;
+  defaultLocation?: string;
+  defaultNotes?: string;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const mountedAt = useRef(0);
@@ -102,10 +112,10 @@ export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Event date" name="eventDate" type="date" />
-        <Field label="Event type" name="eventType" placeholder="Wedding, corporate, birthday..." />
+        <Field label="Event type" name="eventType" placeholder="Wedding, corporate, birthday..." defaultValue={defaultEventType} />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Venue or city" name="location" placeholder="e.g. Laguna Gloria, Austin" />
+        <Field label="Venue or city" name="location" placeholder="e.g. Laguna Gloria, Austin" defaultValue={defaultLocation} />
         <Field label="Guest count" name="guestCount" type="number" placeholder="e.g. 150" />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -116,6 +126,7 @@ export function ContactForm({ defaultDj = "" }: { defaultDj?: string }) {
         Must-plays, do-not-plays, or a Spotify playlist link (optional)
         <textarea
           name="musicNotes"
+          defaultValue={defaultNotes}
           rows={3}
           maxLength={1000}
           placeholder="e.g. Our first-dance song, or a Spotify playlist link"
@@ -149,6 +160,7 @@ function Field({
   required,
   autoComplete,
   placeholder,
+  defaultValue,
 }: {
   label: string;
   name: string;
@@ -156,6 +168,7 @@ function Field({
   required?: boolean;
   autoComplete?: string;
   placeholder?: string;
+  defaultValue?: string;
 }) {
   return (
     <label className="flex flex-col gap-2 text-sm text-muted">
@@ -165,6 +178,7 @@ function Field({
         name={name}
         required={required}
         autoComplete={autoComplete}
+        defaultValue={defaultValue}
         placeholder={placeholder}
         className="rounded-xl border border-border bg-surface px-4 py-3 text-foreground outline-none focus:border-primary"
       />

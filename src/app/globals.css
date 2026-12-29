@@ -90,6 +90,11 @@ p.uppercase.tracking-widest {
   border-block: 1px solid var(--border);
 }
 
+/* Hold the page still while the DJ match is open. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /* The same glow at the top of every inner page (the home hero covers it). */
 main {
   background: radial-gradient(ellipse 90% 520px at 50% 0%, rgba(30, 38, 90, 0.55), transparent);

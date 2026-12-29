@@ -1,47 +1,45 @@
-import Image from "next/image";
-import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { DjMatch } from "@/components/home/DjMatch";
+import { ButtonLink } from "@/components/ui/Button";
 import { siteConfig } from "@/content/placeholders";
 
+// One full screen: the film, the headline, and one quiet button. Nothing to fill in here.
 export function Hero() {
   return (
-    <div className="relative overflow-hidden border-b border-border">
-      <Image
-        src="/images/gallery/mcrae-dancefloor-2.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        aria-hidden
-        className="object-cover object-[center_40%] brightness-95 saturate-[.7]"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/50 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-      <div className="absolute inset-0 bg-background/45 sm:hidden" />
-      <Container className="relative grid items-center gap-10 py-12 sm:py-16 lg:min-h-[min(86vh,820px)] lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-        <div className="flex flex-col items-start gap-6">
-          <p className="text-sm font-semibold uppercase tracking-widest text-accent">
-            Boutique Event DJs · Austin &amp; Tampa
-          </p>
-          <h1 className="font-display text-[2.4rem] font-semibold leading-tight sm:text-6xl lg:text-5xl xl:text-6xl">
-            {/* One phrase per line. */}
-            {siteConfig.headline.map((phrase) => (
-              <span key={phrase} className="block">
-                {phrase}{" "}
-              </span>
-            ))}
-          </h1>
-          <p className="max-w-xl text-lg text-foreground/85 sm:text-xl">
-            Tell us how you like to party. We&apos;ll introduce you to the DJ who gets it.
-          </p>
-          <div className="hidden flex-wrap gap-4 pt-4 lg:flex">
-            <ButtonLink href="/about#team" variant="secondary">
-              Meet the DJs
-            </ButtonLink>
-          </div>
-        </div>
-        <DjMatch />
+    <div className="relative isolate flex min-h-[calc(100svh-4.5rem)] items-end overflow-hidden border-b border-border">
+      {/* Seamless 5s loop from the McRae first dance, graded to midnight blue. Reduced-motion users get the still poster.
+          On wide screens it is enlarged from the top left, which moves the couple clear of the headline. */}
+      <div aria-hidden className="absolute inset-0 -z-10 origin-top-left lg:scale-[1.3]">
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/video/hero-loop-v3-poster.jpg"
+          className="h-full w-full object-cover object-[40%_center] motion-reduce:hidden"
+        >
+          <source src="/video/hero-loop-v3-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
+          <source src="/video/hero-loop-v3.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 hidden bg-[url('/video/hero-loop-v3-poster.jpg')] bg-cover bg-[40%_center] motion-reduce:block" />
+      </div>
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/35 to-transparent" />
+      <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-background/80 via-background/25 to-transparent lg:block" />
+      <Container className="flex flex-col items-start gap-7 pb-14 pt-40 sm:pb-20">
+        <p className="text-sm font-semibold uppercase tracking-widest text-accent">
+          Boutique Event DJs · Austin &amp; Tampa
+        </p>
+        <h1 className="font-display text-[2.6rem] font-semibold leading-[1.1] sm:text-6xl xl:text-7xl">
+          {/* One phrase per line. */}
+          {siteConfig.headline.map((phrase) => (
+            <span key={phrase} className="block">
+              {phrase}{" "}
+            </span>
+          ))}
+        </h1>
+        <ButtonLink href="/#djs" variant="secondary" className="mt-2 !border-foreground/50 hover:!border-foreground">
+          Meet the DJs
+        </ButtonLink>
       </Container>
     </div>
   );

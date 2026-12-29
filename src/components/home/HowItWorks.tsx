@@ -5,7 +5,7 @@ const steps = [
   {
     step: "01",
     title: "Tell Us How You Party",
-    body: "Four quick questions. No music degree required.",
+    body: "A few quick questions, or a simple hello. No music degree required.",
   },
   {
     step: "02",

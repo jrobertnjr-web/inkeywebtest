@@ -1,4 +1,5 @@
 import { Hero } from "@/components/home/Hero";
+import { DjMatch } from "@/components/home/DjMatch";
 import { StatsStrip } from "@/components/home/StatsStrip";
 import { JustForFun } from "@/components/home/JustForFun";
 import { Reviews } from "@/components/home/Reviews";
@@ -14,12 +15,13 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <HowItWorks />
-      <TeamTeaser />
-      <StatsStrip />
-      <Reviews />
-      <WhyInkey />
       <MomentsStrip />
+      <TeamTeaser />
+      <DjMatch />
+      <HowItWorks />
+      <Reviews />
+      <StatsStrip />
+      <WhyInkey />
       <VideoHighlight />
       <FAQ home />
       <JustForFun />

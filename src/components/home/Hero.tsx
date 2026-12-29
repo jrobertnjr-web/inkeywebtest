@@ -6,22 +6,22 @@ import { siteConfig } from "@/content/placeholders";
 export function Hero() {
   return (
     <div className="relative isolate flex min-h-[calc(100svh-4.5rem)] items-end overflow-hidden border-b border-border">
-      {/* Seamless 10s loop from the McRae first dance, graded to midnight blue. It plays forward then back, so there is no cut or ghosting. Reduced-motion users get the still poster.
-          On wide screens it is enlarged from the top left, which moves the couple clear of the headline. */}
-      <div aria-hidden className="absolute inset-0 -z-10 origin-top-left lg:scale-[1.3]">
+      {/* The McRae first dance: a few shots in natural color, at natural speed, each fading through the page's near-black.
+          The loop starts and ends mid-shot, so it has no visible seam. Phones get their own upright cut.
+          The poster is a background too, for reduced-motion users and while the film loads. */}
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-[url('/video/hero-film-v5-mobile-poster.jpg')] bg-cover bg-center md:bg-[url('/video/hero-film-v5-poster.jpg')]" />
         <video
           autoPlay
           muted
           loop
           playsInline
           preload="metadata"
-          poster="/video/hero-loop-v4-poster.jpg"
-          className="h-full w-full object-cover object-[40%_center] motion-reduce:hidden"
+          className="relative h-full w-full object-cover motion-reduce:hidden"
         >
-          <source src="/video/hero-loop-v4-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
-          <source src="/video/hero-loop-v4.mp4" type="video/mp4" />
+          <source src="/video/hero-film-v5-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
+          <source src="/video/hero-film-v5.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 hidden bg-[url('/video/hero-loop-v4-poster.jpg')] bg-cover bg-[40%_center] motion-reduce:block" />
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/35 to-transparent" />
       <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-background/80 via-background/25 to-transparent lg:block" />

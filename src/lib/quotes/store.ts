@@ -98,7 +98,7 @@ export async function signOut() {
   jar.delete(COOKIE);
 }
 
-// ---- Data. Everything except `published` is for the owner only. ----
+// ---- Data. Leads only ever get `published` and their own saved quotes. ----
 export const getPublished = () => read<Published>("published");
 export const setPublished = (p: Published) => write("published", p);
 export const getSetup = async () => {
@@ -110,6 +110,16 @@ export const getValues = async () => (await read<Costs>("values")) ?? {};
 export const setValues = (v: Costs) => write("values", v);
 export const getPrefs = async (): Promise<Prefs> => (await read<Prefs>("prefs")) ?? { showLow: false, auto: false };
 export const setPrefs = (p: Prefs) => write("prefs", p);
+export const getQuote = async (id: string) => {
+  const raw = await redis<string | null>("HGET", `${K}saved`, id);
+  return raw ? (JSON.parse(raw) as SavedQuote) : null;
+};
+/** Leads get only the quotes they saved. James gets everyone's. */
+export const canUseQuote = (user: { email: string; role: Role }, q: SavedQuote) => user.role === "owner" || q.by?.email === user.email;
+export async function listQuotes(user: { email: string; role: Role }) {
+  const all = (await readHash<SavedQuote>("saved")).map((row) => row[1]);
+  return all.filter((q) => canUseQuote(user, q)).sort((a, b) => b.at - a.at);
+}
 export const saveQuote = (q: SavedQuote) => redis("HSET", `${K}saved`, q.id, JSON.stringify(q));
 export const deleteQuote = (id: string) => redis("HDEL", `${K}saved`, id);
 export const addLead = (l: Lead) => redis("HSET", `${K}leads`, l.email, JSON.stringify(l));
@@ -129,14 +139,13 @@ export async function rememberBooking(email: string, booking: KnownBooking) {
 }
 
 export async function getOwnerData(): Promise<OwnerData> {
-  const [setup, values, prefs, quotes, leads] = await Promise.all([
-    getSetup(), getValues(), getPrefs(), readHash<SavedQuote>("saved"), readHash<Lead>("leads"),
+  const [setup, values, prefs, leads] = await Promise.all([
+    getSetup(), getValues(), getPrefs(), readHash<Lead>("leads"),
   ]);
   return {
     setup,
     values,
     prefs,
-    quotes: quotes.map((q) => q[1]).sort((a, b) => b.at - a.at),
     leads: leads.map((l) => l[1]).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }

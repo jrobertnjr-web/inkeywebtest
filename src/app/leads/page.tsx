@@ -5,7 +5,7 @@ import { Demo } from "@/components/quotes/Demo";
 import { QuoteTool } from "@/components/quotes/QuoteTool";
 import { SignIn } from "@/components/quotes/SignIn";
 import { teamView } from "@/lib/agreements/core";
-import { currentUser, djEmails, getOwnerData, getPublished, listAgreements, storeReady } from "@/lib/quotes/store";
+import { currentUser, djEmails, getOwnerData, getPublished, listAgreements, listQuotes, storeReady } from "@/lib/quotes/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -34,10 +34,10 @@ export default async function LeadsPage() {
     );
   }
 
-  const [published, agreements, emails] = await Promise.all([getPublished(), listAgreements(user), djEmails()]);
+  const [published, agreements, quotes, emails] = await Promise.all([getPublished(), listAgreements(user), listQuotes(user), djEmails()]);
   return (
     <Container className="py-8 md:py-12">
-      <QuoteTool published={published} agreements={agreements.map(teamView)} djEmails={emails} owner={user.role === "owner" ? await getOwnerData() : undefined} />
+      <QuoteTool published={published} quotes={quotes} agreements={agreements.map(teamView)} djEmails={emails} owner={user.role === "owner" ? await getOwnerData() : undefined} />
     </Container>
   );
 }

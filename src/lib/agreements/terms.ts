@@ -62,7 +62,11 @@ export const terms: Section[] = [
     points: ["We carry liability insurance for our DJs."],
     strong: "LIMIT ON WHAT WE OWE: IF WE BREAK THIS AGREEMENT, OR ARE NEGLIGENT, THE MOST WE WILL OWE YOU IS THE TOTAL FEE. THIS LIMIT DOES NOT APPLY TO INJURY, PROPERTY DAMAGE, GROSS NEGLIGENCE, INTENTIONAL HARM OR ANYTHING THE LAW DOESN’T ALLOW US TO LIMIT.",
   },
-  { title: "Photos and video", points: ["We may take photos or video of our setup and performance. We’ll ask you before we share anything that shows recognizable guests."] },
+  { title: "Photos and video", points: [
+    "You agree that we may photograph and film at your event and share it to show our work, such as on our website and social media. If you’d rather we didn’t share anything, tell us in writing before the event and we won’t.",
+    "We share crowd and dance floor moments. We’ll ask before we feature one guest up close, and we’ll get a parent’s OK before we feature a child.",
+    "If someone in a photo or video asks us to take it down, we will. Please let your guests know we may be filming.",
+  ] },
   { title: "If there’s a problem", points: ["Tell us first, and we’ll work in good faith to make it right. If we can’t solve it together, either of us may use the courts, including small claims court."] },
   {
     title: "The last details",

@@ -262,7 +262,7 @@ Force Majeure
 Neither party is at fault if severe weather, venue closure, a government order or another emergency makes the event unsafe or impossible. We will work with you on a new date. If we can't agree on one, we will refund what you've paid, less costs we already spent on your event and can't recover.
 
 Photo & Video
-We may take photos or video of our setup and performance. We'll ask you before we share anything that shows recognizable guests.
+We may photograph and film at events and share it to show our work. Clients can tell us in writing before the event if they'd rather we didn't. We'll ask before we feature one guest up close, and we'll get a parent's OK before we feature a child. If you're in a photo or video and want it taken down, contact us and we'll remove it.
 
 Governing Law
 These terms are governed by the laws of the State of Texas.

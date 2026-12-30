@@ -249,7 +249,7 @@ function Tool({ published: firstPublished, owner, demo }: Props) {
                 {g.gear === "rent" && <Field label="Gear rental cost" before="$" inputMode="numeric" value={g.rent} onChange={(e) => change({ rent: e.target.value })} />}
               </div>
               <Choices legend="Photographer" name="photo" options={photos} value={g.photo} disabled={!!g.ups.pv} onChange={(photo) => change({ photo })}
-                note={g.ups.pv ? notes.pv : g.photo === "share" ? notes.share?.replace("{n}", String(costs.share)) : undefined} />
+                note={g.ups.pv ? notes.pv : g.photo === "share" ? (costs.share ? notes.share?.replace("{n}", String(costs.share)) : "Adds nothing. Your content creator is already in every price.") : undefined} />
             </>
           )}
 

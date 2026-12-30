@@ -244,7 +244,7 @@ const quoteEventTypes = { Wedding: "wedding", "Corporate event": "corporate_even
 
 // Adds a new contact, or fills in only what's blank on one that's already there, so a typo in
 // the quote tool can't overwrite a client's saved name or phone number.
-async function fillContact(lead: QuoteLead): Promise<string> {
+async function fillContact(lead: Pick<QuoteLead, "name" | "email" | "phone">): Promise<string> {
   const email = lead.email.toLowerCase();
   const typed: Record<string, string> = { ...splitName(lead.name), ...(lead.phone ? { phone: lead.phone } : {}) };
   let found: { id: string; properties: Record<string, string | null> };
@@ -304,12 +304,17 @@ async function saveDeal<T>(path: string, method: "POST" | "PATCH", base: Record<
 
 export const crmReady = () => Boolean(token());
 
-/** Saves a quote to the client's contact and booking. Throws if HubSpot refuses, so the sender can try again. */
-export async function saveQuoteLead(lead: QuoteLead, known: KnownBooking[], remember: (booking: KnownBooking) => Promise<unknown>): Promise<void> {
+// HubSpot's own names for this account's booking stages. Renaming a stage in HubSpot doesn't change these.
+const stages = { inquiry: "appointmentscheduled", contract: "contractsent", booked: "closedwon" };
+
+type BookingInput = Pick<QuoteLead, "name" | "email" | "phone" | "eventType" | "dj"> & { date: string; amount: number; stage?: string };
+
+/** Finds or adds the client and their booking, then sets its price and, if given, its stage. A booked event is left alone. */
+async function ensureBooking(lead: BookingInput, known: KnownBooking[], remember: (booking: KnownBooking) => Promise<unknown>) {
+  const { date, stage } = lead;
   const contactId = await fillContact(lead);
-  const date = lead.eventDate ?? "";
   const extra: Record<string, string> = { event_type: quoteEventTypes[lead.eventType], preferred_dj: lead.dj, ...(date ? { event_date: date } : {}) };
-  const amount = String(lead.quote);
+  const amount = String(lead.amount);
   const booking = await findBooking(contactId, date, known);
   let dealId = booking?.id;
 
@@ -317,7 +322,7 @@ export async function saveQuoteLead(lead: QuoteLead, known: KnownBooking[], reme
     // Keep what's already on the booking, such as the DJ the client asked for. A booked event keeps its price too.
     for (const key of Object.keys(extra)) if (booking.properties[key]) delete extra[key];
     try {
-      await saveDeal(`/crm/v3/objects/deals/${booking.id}`, "PATCH", { amount }, extra);
+      await saveDeal(`/crm/v3/objects/deals/${booking.id}`, "PATCH", { amount, ...(stage ? { dealstage: stage } : {}) }, extra);
     } catch (error) {
       if (!hasStatus(error, 404)) throw error;
       dealId = undefined; // Deleted in HubSpot since we saved it.
@@ -327,13 +332,20 @@ export async function saveQuoteLead(lead: QuoteLead, known: KnownBooking[], reme
     const base = {
       dealname: [lead.eventType, lead.name, date, lead.dj].filter(Boolean).join(" · ").slice(0, 250),
       pipeline: "default",
-      dealstage: "appointmentscheduled",
+      dealstage: stage ?? stages.inquiry,
       amount,
     };
     const associations = [{ to: { id: contactId }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: DEAL_TO_CONTACT }] }];
     dealId = (await saveDeal<{ id: string }>("/crm/v3/objects/deals", "POST", base, extra, { associations })).id;
     await remember({ id: dealId, date });
   }
+  return { contactId, dealId };
+}
+
+/** Saves a quote to the client's contact and booking. Throws if HubSpot refuses, so the sender can try again. */
+export async function saveQuoteLead(lead: QuoteLead, known: KnownBooking[], remember: (booking: KnownBooking) => Promise<unknown>): Promise<void> {
+  const date = lead.eventDate ?? "";
+  const { contactId, dealId } = await ensureBooking({ ...lead, date, amount: lead.quote }, known, remember);
 
   await addNote(
     contactId,
@@ -356,4 +368,35 @@ export async function saveQuoteLead(lead: QuoteLead, known: KnownBooking[], reme
     ),
     dealId
   );
+}
+
+export type AgreementStep = "sent" | "signed" | "approved" | "paid" | "closed";
+const stepNotes: Record<AgreementStep, string> = {
+  sent: "Agreement sent to the client",
+  signed: "The client signed the agreement",
+  approved: "James approved and signed the agreement",
+  paid: "Payment received. The date is held.",
+  closed: "Agreement closed without a booking",
+};
+
+/**
+ * Keeps the HubSpot booking in step with its agreement. Sent, signed and approved sit in "Contract and retainer",
+ * and paid moves it to "Booked". Closing an agreement only adds a note, since a corrected one often follows.
+ */
+export async function saveAgreementStep(
+  step: AgreementStep,
+  lead: Omit<BookingInput, "stage"> & { sentBy: string },
+  known: KnownBooking[],
+  remember: (booking: KnownBooking) => Promise<unknown>
+): Promise<void> {
+  let contactId: string, dealId: string | undefined;
+  if (step === "closed") {
+    // Never makes a booking or changes its stage: it may already be marked "Not booked".
+    contactId = await fillContact(lead);
+    dealId = (await findBooking(contactId, lead.date, known))?.id;
+  } else {
+    ({ contactId, dealId } = await ensureBooking({ ...lead, stage: step === "paid" ? stages.booked : stages.contract }, known, remember));
+  }
+  const total = lead.amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  await addNote(contactId, noteBody(stepNotes[step], [["Total", `${total}, plus any sales tax`], ["Event", `${lead.eventType} with ${lead.dj}`], ["Event date", lead.date], ["Sent by", lead.sentBy]], ""), dealId);
 }

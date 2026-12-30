@@ -5,9 +5,20 @@ import { escapeHtml } from "@/lib/confirmationEmail";
 import { clock, longDate, money, split, type Agreement } from "./core";
 import { agreementPdf, pdfName } from "./pdf";
 
-type Mail = { to: string | string[]; replyTo?: string; subject: string; lines: string[]; button?: [label: string, url: string]; attachments?: { filename: string; content: string }[] };
+const OFFICE = "noreply@inkeydjcollective.com";
+/**
+ * Client emails come from the person who sent the agreement. Resend is verified for inkeydjcollective.com only,
+ * so anyone signed in with another address shows by name on the office address. Replies reach them either way.
+ */
+export function senderFor({ name, email }: Agreement["by"]) {
+  const shown = (name.includes("@") ? "" : name).replace(/[^\p{L}\p{N} .'-]/gu, "").trim();
+  const address = /^[a-z0-9._+-]+@inkeydjcollective\.com$/.test(email) ? email : OFFICE;
+  return `${shown ? `${shown} at inKey` : "inKey DJ Collective"} <${address}>`;
+}
 
-async function send({ to, replyTo, subject, lines, button, attachments }: Mail) {
+type Mail = { to: string | string[]; from?: string; replyTo?: string; subject: string; lines: string[]; button?: [label: string, url: string]; attachments?: { filename: string; content: string }[] };
+
+async function send({ to, from = `inKey DJ Collective <${OFFICE}>`, replyTo, subject, lines, button, attachments }: Mail) {
   if (!process.env.RESEND_API_KEY) throw new Error("Email isn't set up");
   const p = (t: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#232c65;">${t}</p>`;
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(subject)}</title></head>
@@ -17,7 +28,7 @@ ${lines.map((l) => p(escapeHtml(l))).join("\n")}
 ${button ? `<p style="margin:24px 0;"><a href="${escapeHtml(button[1])}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#0a68b3;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">${escapeHtml(button[0])}</a></p>` : ""}
 <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#3b4270;">inKey DJ Collective, ${siteConfig.phone}</p></div></div></body></html>`;
   const text = [...lines, ...(button ? [`${button[0]}: ${button[1]}`] : []), `inKey DJ Collective, ${siteConfig.phone}`].join("\n\n");
-  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: "inKey DJ Collective <noreply@inkeydjcollective.com>", to, replyTo, subject, html, text, attachments });
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from, to, replyTo, subject, html, text, attachments });
   if (error) throw new Error(`Resend: ${error.name}`);
 }
 
@@ -28,6 +39,7 @@ const teamLink = `${siteConfig.url}/leads#agreements`;
 export const mailClient = (a: Agreement) =>
   send({
     to: a.email,
+    from: senderFor(a.by),
     replyTo: a.by.email,
     subject: `Your inKey agreement for ${longDate(a.date)}`,
     lines: [
@@ -52,6 +64,7 @@ export const mailSigned = (a: Agreement, owners: string[]) =>
     }),
     send({
       to: a.email,
+      from: senderFor(a.by),
       replyTo: a.by.email,
       subject: "We have your signature",
       lines: [
@@ -68,6 +81,7 @@ export async function mailApproved(a: Agreement) {
   await Promise.all([
     send({
       to: a.email,
+      from: senderFor(a.by),
       replyTo: a.by.email,
       subject: `Your signed inKey agreement for ${longDate(a.date)}`,
       lines: [
@@ -88,6 +102,7 @@ export function mailPaid(a: Agreement) {
   return Promise.all([
     send({
       to: a.email,
+      from: senderFor(a.by),
       replyTo: a.by.email,
       subject: `You're booked for ${longDate(a.date)}`,
       lines: [

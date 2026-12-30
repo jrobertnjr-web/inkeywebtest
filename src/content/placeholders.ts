@@ -31,6 +31,7 @@ export const navLinks = [
   { label: "Your Night", href: "/your-night" },
   { label: "Moments", href: "/moments" },
   { label: "Find Your DJ", href: "/#match" },
+  { label: "Vibe Recommender", href: "/vibe-recommender" },
   { label: "Book Now", href: "/contact" },
 ];
 

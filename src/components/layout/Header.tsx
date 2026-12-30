@@ -13,7 +13,7 @@ export function Header() {
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
         <Logo />
 
-        <nav className="hidden md:flex md:items-center md:gap-6">
+        <nav className="hidden lg:flex lg:items-center lg:gap-6">
           {navLinks.map((link) =>
             link.href === "/contact" ? (
               <Link
@@ -35,7 +35,7 @@ export function Header() {
           )}
         </nav>
 
-        <div className="flex items-center gap-3 md:hidden">
+        <div className="flex items-center gap-3 lg:hidden">
           <Link
             href="/contact"
             className="rounded-sm bg-primary px-4 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-primary-hover"
@@ -77,7 +77,7 @@ export function Header() {
       </div>
 
       {open && (
-        <nav className="border-t border-border px-6 pb-2 md:hidden">
+        <nav className="border-t border-border px-6 pb-2 lg:hidden">
           <ul className="divide-y divide-border">
             {navLinks.map((link) => (
               <li key={link.href}>

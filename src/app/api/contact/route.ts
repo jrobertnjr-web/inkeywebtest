@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
-import { siteConfig } from "@/content/placeholders";
 import { contactSchema } from "@/lib/validation";
 import { isRateLimited } from "@/lib/ratelimit";
 import { saveBookingInquiry } from "@/lib/crm";
 import { buildBookingEmail, cityLead } from "@/lib/bookingEmail";
 import { buildConfirmationEmail } from "@/lib/confirmationEmail";
-
-// First-contact emails come from the address clients already see on the site. Replies go to whoever owns the request.
-const FROM = `inKey DJ Collective <${siteConfig.email}>`;
 
 const FIELD_LABELS: Record<string, string> = {
   name: "Name",
@@ -98,7 +94,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const { data, error } = await resend.emails.send({
-      from: FROM,
+      from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
       to: lead?.email ?? toEmail,
       cc: lead ? toEmail : undefined,
       replyTo: email,
@@ -121,7 +117,7 @@ export async function POST(request: NextRequest) {
   try {
     const confirmation = buildConfirmationEmail({ name, eventType, eventDate, preferredDj, summary: submissionSummary });
     const { error: autoReplyError } = await resend.emails.send({
-      from: FROM,
+      from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
       to: email,
       replyTo: lead ? [lead.email, toEmail] : toEmail,
       subject: confirmation.subject,

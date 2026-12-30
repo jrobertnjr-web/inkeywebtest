@@ -385,7 +385,7 @@ const stepNotes: Record<AgreementStep, string> = {
  */
 export async function saveAgreementStep(
   step: AgreementStep,
-  lead: Omit<BookingInput, "stage"> & { sentBy: string },
+  lead: Omit<BookingInput, "stage"> & { sentBy: string; paid?: number },
   known: KnownBooking[],
   remember: (booking: KnownBooking) => Promise<unknown>
 ): Promise<void> {
@@ -397,6 +397,9 @@ export async function saveAgreementStep(
   } else {
     ({ contactId, dealId } = await ensureBooking({ ...lead, stage: step === "paid" ? stages.booked : stages.contract }, known, remember));
   }
-  const total = lead.amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
-  await addNote(contactId, noteBody(stepNotes[step], [["Total", `${total}, plus any sales tax`], ["Event", `${lead.eventType} with ${lead.dj}`], ["Event date", lead.date], ["Sent by", lead.sentBy]], ""), dealId);
+  const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const total = usd(lead.amount);
+  // The first payment is usually only the retainer, so the note says how much came in.
+  const paid: [string, string][] = step === "paid" && lead.paid ? [["Amount paid", usd(lead.paid)]] : [];
+  await addNote(contactId, noteBody(stepNotes[step], [...paid, ["Total", `${total}, plus any sales tax`], ["Event", `${lead.eventType} with ${lead.dj}`], ["Event date", lead.date], ["Sent by", lead.sentBy]], ""), dealId);
 }

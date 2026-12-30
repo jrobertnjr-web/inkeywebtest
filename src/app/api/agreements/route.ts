@@ -60,7 +60,7 @@ async function track(step: AgreementStep, a: core.Agreement) {
   try {
     await saveAgreementStep(
       step,
-      { name: a.client, email: a.email, phone: a.phone, eventType: eventNames[a.event.type], dj: a.event.dj, date: a.date, amount: a.total, sentBy: a.by.name },
+      { name: a.client, email: a.email, phone: a.phone, eventType: eventNames[a.event.type], dj: a.event.dj, date: a.date, amount: a.total, paid: a.due, sentBy: a.by.name },
       await store.knownBookings(a.email),
       (booking) => store.rememberBooking(a.email, booking),
     );

@@ -6,11 +6,11 @@ import { siteConfig } from "@/content/placeholders";
 export function Hero() {
   return (
     <div className="relative isolate flex min-h-[calc(100svh-4.5rem)] items-end overflow-hidden border-b border-border">
-      {/* The McRae first dance: a few shots in natural color, at natural speed, each fading through the page's near-black.
+      {/* The McRae first dance: a few shots in natural color, at the slow pace of the wedding film (60% of real time), each fading through the page's near-black.
           The loop starts and ends mid-shot, so it has no visible seam. Phones get their own upright cut.
           The poster is a background too, for reduced-motion users and while the film loads. */}
       <div aria-hidden className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[url('/video/hero-film-v5-mobile-poster.jpg')] bg-cover bg-center md:bg-[url('/video/hero-film-v5-poster.jpg')]" />
+        <div className="absolute inset-0 bg-[url('/video/hero-film-v6-mobile-poster.jpg')] bg-cover bg-center md:bg-[url('/video/hero-film-v6-poster.jpg')]" />
         <video
           autoPlay
           muted
@@ -19,8 +19,8 @@ export function Hero() {
           preload="metadata"
           className="relative h-full w-full object-cover motion-reduce:hidden"
         >
-          <source src="/video/hero-film-v5-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
-          <source src="/video/hero-film-v5.mp4" type="video/mp4" />
+          <source src="/video/hero-film-v6-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
+          <source src="/video/hero-film-v6.mp4" type="video/mp4" />
         </video>
       </div>
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/35 to-transparent" />

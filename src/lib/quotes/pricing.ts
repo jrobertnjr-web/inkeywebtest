@@ -29,10 +29,11 @@ export const newClient = (): Client => ({ email: "", phone: "", date: "", venue:
 export const heardFromOptions = ["Referral or word of mouth", "Saw us at an event", "Google", "Instagram", "TikTok", "Facebook", "Twitch", "Venue or planner", "Other"] as const;
 export type Price = { quote: number; low: number | null };
 export type FullPrice = Price & { low: number; even: number; at: number; keep: number; parts: number[] };
-export type SavedQuote = { id: string; name: string; at: number; gig: Gig; quote: number; low: number };
+/** Quotes saved before leads could save them have no `by`: those are James's. */
+export type SavedQuote = { id: string; name: string; at: number; gig: Gig; quote: number; low: number | null; client?: Client; by?: { email: string; name: string } };
 export type Lead = { email: string; name: string };
 export type Prefs = { showLow: boolean; auto: boolean };
-export type OwnerData = { setup: Setup | null; values: Costs; prefs: Prefs; quotes: SavedQuote[]; leads: Lead[] };
+export type OwnerData = { setup: Setup | null; values: Costs; prefs: Prefs; leads: Lead[] };
 export type Published = { card: Card; at: number };
 
 export const homes: Record<string, string> = Object.fromEntries(teamMembers.map((dj) => [dj.role.split(" — ")[0], dj.city]));

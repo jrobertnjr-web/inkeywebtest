@@ -68,9 +68,9 @@ export function buildBookingEmail(request: Request, summary: string, lead: CityL
       ? "Reply all to this email today to set up a quick call. It goes to the client and keeps James copied."
       : "Reply to this email today to set up a quick call. Your reply goes to the client.",
     isReader ? "They asked for you, so check your own calendar for the date." : `Ask ${dj ?? "the DJ who fits best"} if they're free. The note leaves out the client's name and contact details.`,
-    `Send the quote from ${siteConfig.url}/leads.`,
-    "Get James's approval on the contract, then send it with the retainer.",
-    "Once it's signed and paid, give the DJ the full details.",
+    `Send the quote from ${siteConfig.url}/leads, and save it there.`,
+    "When they say yes, press Create agreement in the quote tool and send it. The client signs first. Then James signs and sends the payment link.",
+    "When the quote tool says Booked, send the DJ their event sheet from there. The date isn't held until then.",
   ];
 
   const text = [

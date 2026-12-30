@@ -20,7 +20,7 @@ const gears = [["dj", "DJ brings it"], ["inkey", "inKey owns it"], ["rent", "Ren
 const photos = [["share", "Average it in"], ["pay", "inKey pays"], ["none", "None"]] as const;
 const tones = { go: "bg-primary text-primary-foreground", careful: "bg-[#f2cf7a] text-[#1d1500]", pass: "bg-[#ffb4a8] text-[#2b0500]" };
 
-type Props = { published: Published | null; owner?: OwnerData; demo?: boolean; agreements?: TeamView[]; djEmails?: Record<string, string> };
+type Props = { published: Published | null; owner?: OwnerData; demo?: boolean; quotes?: SavedQuote[]; agreements?: TeamView[]; djEmails?: Record<string, string> };
 
 export function QuoteTool(props: Props) {
   if (props.owner && !props.owner.setup) return <FirstSetup />;
@@ -51,7 +51,7 @@ function FirstSetup() {
   );
 }
 
-function Tool({ published: firstPublished, owner, demo, agreements = [], djEmails = {} }: Props) {
+function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = [], agreements = [], djEmails = {} }: Props) {
   const api = demo ? demoApi : liveApi;
   const [view, setView] = useState<"quote" | "new" | "agreements">("quote");
   const [deals, setDeals] = useState(agreements);
@@ -60,7 +60,8 @@ function Tool({ published: firstPublished, owner, demo, agreements = [], djEmail
   const [published, setPublished] = useState(firstPublished);
   const [values, setValues] = useState<Costs>(owner?.values ?? {});
   const [prefs, setPrefs] = useState(owner?.prefs ?? { showLow: false, auto: false });
-  const [quotes, setQuotes] = useState(owner?.quotes ?? []);
+  const [quotes, setQuotes] = useState(firstQuotes);
+  const [opened, setOpened] = useState<SavedQuote | null>(null);
   const [leads, setLeads] = useState(owner?.leads ?? []);
   const [peek, setPeek] = useState(false);
   const [resets, setResets] = useState(0);
@@ -227,14 +228,25 @@ function Tool({ published: firstPublished, owner, demo, agreements = [], djEmail
   }
   async function save() {
     if (!g.client.trim()) return setNote("Add a client or event name first.");
-    if (demo) return setNote("Saving works once the real tool is set up.");
     try {
-      const { quote } = await send<{ quote: SavedQuote }>({ do: "saveQuote", name: g.client, gig: g, quote: price.quote, low: price.low });
-      setQuotes((q) => [quote, ...q]);
-      setNote("Saved.");
+      const { quote } = demo
+        ? { quote: demoQuote({ id: opened?.id, name: g.client.trim(), gig: g, client, quote: Math.round(price.quote), low: price.low }) }
+        : await send<{ quote: SavedQuote }>({ do: "saveQuote", id: opened?.id, name: g.client, gig: g, client, shown: price.quote });
+      setQuotes((all) => [quote, ...all.filter((q) => q.id !== quote.id)]);
+      setOpened(quote);
+      setNote(demo ? "Saved in this preview until you reload." : "Saved. Find it under Saved quotes, lower on this page.");
     } catch (e) {
       setNote(messageOf(e));
     }
+  }
+
+  function open(q: SavedQuote) {
+    setGig({ ...newGig(), ...q.gig });
+    setClient({ ...newClient(), ...q.client });
+    setOpened(q);
+    setNote("");
+    setCrm({ busy: false, note: "" });
+    scrollTo(0, 0);
   }
 
   async function saveClient(event: FormEvent) {
@@ -248,6 +260,7 @@ function Tool({ published: firstPublished, owner, demo, agreements = [], djEmail
       setCrm({ busy: false, note: messageOf(e) });
     }
   }
+  const canSave = !peek || demo;
   const setField = (key: keyof typeof client) => (e: { target: { value: string } }) => setClient((c) => ({ ...c, [key]: e.target.value }));
 
   if (view === "new" && !peek)
@@ -343,12 +356,13 @@ function Tool({ published: firstPublished, owner, demo, agreements = [], djEmail
           </fieldset>
 
           <div>
-            {costs && <input aria-label="Client or event name" placeholder="Client or event name" value={gig.client} onChange={(e) => change({ client: e.target.value })} className={`${inputClass} mb-3`} />}
+            {canSave && <input aria-label="Client or event name" placeholder="Client or event name" value={gig.client} onChange={(e) => change({ client: e.target.value })} className={`${inputClass} mb-3`} />}
             <div className="flex flex-wrap gap-3">
               <Button type="button" onClick={copy}>Copy for client</Button>
-              {costs && <Button type="button" variant="secondary" onClick={save}>Save quote</Button>}
-              <Button type="button" variant="secondary" onClick={() => { setGig(costs ? withDefaults(newGig(), costs) : newGig()); setClient(newClient()); setCrm({ busy: false, note: "" }); setNote(""); scrollTo(0, 0); }}>Start over</Button>
+              {canSave && <Button type="button" variant="secondary" onClick={save}>{opened ? "Save changes" : "Save quote"}</Button>}
+              <Button type="button" variant="secondary" onClick={() => { setGig(costs ? withDefaults(newGig(), costs) : newGig()); setClient(newClient()); setOpened(null); setCrm({ busy: false, note: "" }); setNote(""); scrollTo(0, 0); }}>Start over</Button>
             </div>
+            {canSave && opened && <Note>{opened.name}: quoted {usd(opened.quote)} on {shortDate(opened.at)}. The price at the top uses today&apos;s prices.</Note>}
             <Note live>{note}</Note>
           </div>
 
@@ -382,17 +396,26 @@ function Tool({ published: firstPublished, owner, demo, agreements = [], djEmail
             </section>
           )}
 
+          {canSave && (
+            <div className="border-b border-border">
+              <Panel title={`Saved quotes${quotes.length ? ` (${quotes.length})` : ""}`}>
+                {!quotes.length && <p className="text-sm text-muted">Quotes you save show here, so you can pick them up again later.{owner && " You also see your leads' quotes. They only see their own."}</p>}
+                {quotes.map((q) => (
+                  <Row key={q.id} title={q.name} detail={`Quoted ${usd(q.quote)}${q.low === null ? "" : `, lowest ${usd(q.low)}`}, saved ${shortDate(q.at)}${owner && q.by ? ` by ${q.by.name}` : ""}`}
+                    onOpen={() => open(q)} remove="Delete"
+                    onRemove={async () => {
+                      if (!demo) await send({ do: "deleteQuote", id: q.id });
+                      setQuotes((all) => all.filter((x) => x.id !== q.id));
+                      setOpened((o) => (o?.id === q.id ? null : o));
+                    }} />
+                ))}
+              </Panel>
+            </div>
+          )}
+
           {costs && full && (
             <div className="border-b border-border">
               <div className="lg:hidden"><Panel title={`Where the ${usd(full.at)} goes`}><Split full={full} parts={setup!.parts} /></Panel></div>
-              <Panel title={`Saved quotes${quotes.length ? ` (${quotes.length})` : ""}`}>
-                {!quotes.length && <p className="text-sm text-muted">Quotes you save show here. Leads can&apos;t see them.</p>}
-                {quotes.map((q) => (
-                  <Row key={q.id} title={q.name} detail={`Quoted ${usd(q.quote)}, lowest ${usd(q.low)}, saved ${new Date(q.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
-                    onOpen={() => { setGig({ ...newGig(), ...q.gig }); scrollTo(0, 0); }} remove="Delete"
-                    onRemove={async () => { await send({ do: "deleteQuote", id: q.id }); setQuotes((all) => all.filter((x) => x.id !== q.id)); }} />
-                ))}
-              </Panel>
               <Panel title={`City leads (${leads.length})`}>
                 <LeadForm demo={demo} onAdd={(lead) => setLeads((all) => [...all.filter((x) => x.email !== lead.email), lead])} />
                 {leads.map((lead) => (
@@ -416,6 +439,11 @@ function Tool({ published: firstPublished, owner, demo, agreements = [], djEmail
     </>
   );
 }
+
+/** The preview has no database, so a saved quote only lasts until the page reloads. */
+const demoQuote = (q: Omit<SavedQuote, "id" | "at"> & { id?: string }): SavedQuote => ({ ...q, id: q.id ?? crypto.randomUUID(), at: Date.now() });
+
+const shortDate = (at: number) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
   <div><dt className="text-xs text-muted">{label}</dt><dd className="tabular-nums lg:text-lg">{value}</dd></div>

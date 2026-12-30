@@ -17,7 +17,7 @@ export function Demo() {
       <QuoteTool
         demo
         published={{ card: makeCard(setup, {}, false), at: 0 }}
-        owner={{ setup, values: {}, prefs: { showLow: false, auto: false }, quotes: [], leads: [{ name: "Example lead", email: "lead@example.com" }] }}
+        owner={{ setup, values: {}, prefs: { showLow: false, auto: false }, leads: [{ name: "Example lead", email: "lead@example.com" }] }}
       />
     </>
   );

@@ -34,6 +34,10 @@ const client = z.object({
   heardFrom: z.union([z.literal(""), z.enum(heardFromOptions)]),
 });
 
+/** A saved quote can be half filled in, so nothing here is required or checked as an email yet. */
+const text = (max: number) => z.string().trim().max(max);
+const draftClient = z.object({ email: text(200), phone: text(40), date: client.shape.date, venue: text(200), guests: text(20), heardFrom: client.shape.heardFrom });
+
 const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("code"), email }),
   z.object({ do: z.literal("verify"), email, code: z.string().trim().regex(/^\d{6}$/) }),
@@ -45,7 +49,7 @@ const action = z.discriminatedUnion("do", [
     prefs: z.object({ showLow: z.boolean(), auto: z.boolean() }),
     publish: z.boolean(),
   }),
-  z.object({ do: z.literal("saveQuote"), name: z.string().trim().min(1).max(200), gig, quote: amount, low: amount }),
+  z.object({ do: z.literal("saveQuote"), id: z.string().max(60).optional(), name: z.string().trim().min(1).max(200), gig, client: draftClient, shown: amount }),
   z.object({ do: z.literal("saveClient"), client, gig, shown: amount }),
   z.object({ do: z.literal("deleteQuote"), id: z.string().max(60) }),
   z.object({ do: z.literal("addLead"), name: z.string().trim().min(1).max(100), email }),
@@ -65,8 +69,10 @@ async function sendCode(to: string, code: string) {
   if (error) console.error("Resend rejected a sign-in code", error.name);
 }
 
+type User = NonNullable<Awaited<ReturnType<typeof store.currentUser>>>;
+
 /** Works out the price again here, so what reaches HubSpot is always a real inKey price. Never sends pay, costs or profit. */
-async function saveClient(user: NonNullable<Awaited<ReturnType<typeof store.currentUser>>>, input: { client: z.infer<typeof client>; gig: z.infer<typeof gig>; shown: number }) {
+async function saveClient(user: User, input: { client: z.infer<typeof client>; gig: z.infer<typeof gig>; shown: number }) {
   if (!crmReady()) return fail("HubSpot isn't connected yet.", 503);
   if (await store.overLimit(`crm:${user.email}`, 60, 3600)) return fail("Too many saves. Please wait a while.", 429);
   const { client: c, gig: g, shown } = input;
@@ -101,6 +107,19 @@ async function saveClient(user: NonNullable<Awaited<ReturnType<typeof store.curr
   }
   // Doesn't say whether the client was already there, since another lead may have added them.
   return reply({ ok: true });
+}
+
+/** Saves a new quote, or updates one this person can open. The price is worked out again here, like everywhere else. */
+async function saveQuote(user: User, input: { id?: string; name: string; gig: z.infer<typeof gig>; client: z.infer<typeof draftClient>; shown: number }) {
+  if (await store.overLimit(`quote:${user.email}`, 60, 3600)) return fail("Too many saves. Please wait a while.", 429);
+  const price = await checkPrice(user, input.gig, input.shown);
+  if ("error" in price) return fail(price.error, price.status);
+  const old = input.id ? await store.getQuote(input.id) : null;
+  const mine = old && store.canUseQuote(user, old) ? old : null;
+  const by = mine ? mine.by : { email: user.email, name: user.role === "owner" ? "James" : ((await store.leadName(user.email)) ?? user.email) };
+  const quote = { id: mine?.id ?? randomUUID(), at: Date.now(), name: input.name, gig: input.gig, client: input.client, quote: price.quote, low: price.low, by };
+  await store.saveQuote(quote);
+  return reply({ ok: true, quote });
 }
 
 /** The latest published prices. Finished prices only, for anyone signed in. */
@@ -158,6 +177,14 @@ export async function POST(request: NextRequest) {
 
     if (input.do === "saveClient") return await saveClient(user, input);
 
+    if (input.do === "saveQuote") return await saveQuote(user, input);
+    if (input.do === "deleteQuote") {
+      const found = await store.getQuote(input.id);
+      if (found && !store.canUseQuote(user, found)) return fail("We can't find that quote.", 404);
+      await store.deleteQuote(input.id);
+      return reply({ ok: true });
+    }
+
     // Everything below is for the owner only.
     if (user.role !== "owner") return fail("Only James can do that.", 403);
 
@@ -181,14 +208,6 @@ export async function POST(request: NextRequest) {
         await store.setPublished(published);
         return reply({ ok: true, published });
       }
-      case "saveQuote": {
-        const quote = { id: randomUUID(), at: Date.now(), name: input.name, gig: input.gig, quote: input.quote, low: input.low };
-        await store.saveQuote(quote);
-        return reply({ ok: true, quote });
-      }
-      case "deleteQuote":
-        await store.deleteQuote(input.id);
-        return reply({ ok: true });
       case "addLead":
         await store.addLead({ email: input.email, name: input.name });
         return reply({ ok: true, lead: { email: input.email, name: input.name } });

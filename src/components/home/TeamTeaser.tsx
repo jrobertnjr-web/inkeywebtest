@@ -34,7 +34,7 @@ export function TeamTeaser() {
         })}
       </div>
       <div className="mt-8 text-center">
-        <Link href="/about#team" className="text-sm font-medium text-accent hover:text-primary-hover">
+        <Link href="/djs#team" className="text-sm font-medium text-accent hover:text-primary-hover">
           Read the full bios →
         </Link>
       </div>

@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { PoweredByCrateIQ } from "@/components/ui/CrateIQ";
 import { FAQ } from "@/components/home/FAQ";
 import {
-  packagesContent,
+  yourNightContent,
   pricing,
   upgrades,
   weddingIncludes,
@@ -13,19 +13,20 @@ import {
 } from "@/content/placeholders";
 
 export const metadata: Metadata = {
-  title: "Packages",
-  description: packagesContent.intro,
+  title: "Weddings & Events: What's Included and Pricing",
+  description:
+    "Wedding DJ pricing, what every wedding includes, and upgrades, plus custom quotes for corporate events and private parties in Austin and Tampa.",
 };
 
-export default function PackagesPage() {
+export default function YourNightPage() {
   return (
     <>
       <Section>
-        <h1 className="font-display text-4xl font-semibold sm:text-5xl">
-          {packagesContent.heading}
+        <h1 className="max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
+          {yourNightContent.heading}
         </h1>
         <p className="mt-6 max-w-2xl text-lg text-muted">
-          {packagesContent.intro}
+          {yourNightContent.intro}
         </p>
 
         <div className="mt-10 grid gap-10 rounded-2xl border border-border bg-surface p-8 sm:p-10 md:grid-cols-2">
@@ -77,6 +78,7 @@ export default function PackagesPage() {
             </h2>
             <p className="mt-3 text-muted">
               Custom quote, built around your venue, guest count, and program.
+              Yes, even accounting will dance.
             </p>
           </div>
           <div className="rounded-2xl border border-border p-8">
@@ -84,7 +86,8 @@ export default function PackagesPage() {
               Private Parties
             </h2>
             <p className="mt-3 text-muted">
-              By request. Tell us what you&apos;re planning.
+              By request. Big birthday, anniversary, or no reason at all. Tell us
+              what you&apos;re planning.
             </p>
           </div>
         </div>
@@ -126,7 +129,7 @@ export default function PackagesPage() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center gap-6">
-          <ButtonLink href="/contact">{packagesContent.ctaLabel}</ButtonLink>
+          <ButtonLink href="/contact">{yourNightContent.ctaLabel}</ButtonLink>
           <Link
             href="/vibe-recommender"
             className="text-sm font-medium text-accent hover:text-primary-hover"

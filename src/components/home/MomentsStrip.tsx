@@ -18,8 +18,8 @@ export function MomentsStrip() {
             A Glimpse of the Night
           </h2>
         </div>
-        <Link href="/gallery" className="text-sm font-medium text-accent hover:text-primary-hover">
-          See the full gallery →
+        <Link href="/moments" className="text-sm font-medium text-accent hover:text-primary-hover">
+          See more moments →
         </Link>
       </div>
       <div className="mt-10 grid gap-4 sm:grid-cols-3">

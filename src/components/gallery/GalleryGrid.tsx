@@ -53,6 +53,9 @@ export function GalleryGrid() {
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
               className="photo object-cover group-hover:scale-105"
             />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-5 pb-4 pt-14 text-left text-sm font-medium text-white">
+              {image.caption}
+            </span>
           </button>
         ))}
       </div>
@@ -118,7 +121,8 @@ export function GalleryGrid() {
             />
           </div>
 
-          <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-sm text-muted">
+          <p className="absolute inset-x-4 bottom-4 text-center text-sm text-muted">
+            <span className="block text-foreground">{galleryImages[openIndex].caption}</span>
             {openIndex + 1} / {galleryImages.length}
           </p>
         </div>

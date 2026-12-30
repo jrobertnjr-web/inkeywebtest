@@ -27,9 +27,9 @@ export const socialLinks = [
 
 export const navLinks = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Packages", href: "/packages" },
-  { label: "Gallery", href: "/gallery" },
+  { label: "The DJs", href: "/djs" },
+  { label: "Your Night", href: "/your-night" },
+  { label: "Moments", href: "/moments" },
   { label: "Find Your DJ", href: "/#match" },
   { label: "Book Now", href: "/contact" },
 ];
@@ -115,13 +115,13 @@ export const djOptions = [
 export const noSalespeopleNote =
   "Tell us who you'd like to work with, and we'll connect you directly.";
 
-// Real event photos from past inKey gigs.
+// Real event photos from past inKey gigs. Keep captions friendly, never at a guest's expense.
 export const galleryImages = [
-  { src: "/images/gallery/mcrae-dancefloor-1.jpg", alt: "Packed dance floor at the McRae wedding reception" },
-  { src: "/images/gallery/correa-dj-booth.jpg", alt: "DJ booth with purple uplighting at the Correa reception" },
-  { src: "/images/gallery/mcrae-dancefloor-2.jpg", alt: "Guests dancing under a chandelier at the McRae wedding" },
-  { src: "/images/gallery/mcrae-reception-wide.jpg", alt: "Wide shot of the McRae wedding reception dance floor" },
-  { src: "/images/gallery/mcrae-atmosphere.jpg", alt: "Guests dancing under string lights at the McRae wedding" },
+  { src: "/images/gallery/mcrae-dancefloor-1.jpg", alt: "Packed dance floor at the McRae wedding reception", caption: "Somebody always ends up in the middle." },
+  { src: "/images/gallery/correa-dj-booth.jpg", alt: "DJ booth with purple uplighting at the Correa reception", caption: "Best view in the house." },
+  { src: "/images/gallery/mcrae-dancefloor-2.jpg", alt: "Guests dancing under a chandelier at the McRae wedding", caption: "The lights went blue. Nobody sat down." },
+  { src: "/images/gallery/mcrae-reception-wide.jpg", alt: "Wide shot of the McRae wedding reception dance floor", caption: "Dinner's over. Here we go." },
+  { src: "/images/gallery/mcrae-atmosphere.jpg", alt: "Guests dancing under string lights at the McRae wedding", caption: "Grab a hand. Any hand." },
 ];
 
 // Real client testimonials. Add more here as they come in — do not invent reviews.
@@ -170,7 +170,7 @@ export const faqs = [
   },
 ];
 
-// The home page leads with the experience, so its cost answer has no figures. Packages keeps them.
+// The home page leads with the experience, so its cost answer has no figures. The Your Night page keeps them.
 export const homeFaqs = faqs.map((item) =>
   item.q === "How much does inKey cost?"
     ? {
@@ -187,10 +187,10 @@ export const press = {
 };
 
 export const aboutContent = {
-  heading: "About inKey DJ Collective",
+  heading: "Trust us with the aux.",
   body: [
-    "inKey DJ Collective started four years ago when DJ Musiek set out to build something different: a crew of DJs he already knew and trusted, brought together under one name. Between them, the collective carries over 70 years of experience behind the decks.",
-    "At its core, inKey is driven by a simple passion for music and for the moments it creates. We believe great sound has the power to transform events into unforgettable memories — and we wanted to share that during the special moments that matter most to our clients. That's why we build tailored playlists instead of preset packages, and why our team spans genres from jazz to electronic and beyond, ready for whatever the moment calls for.",
+    "inKey started four years ago with a simple idea: bring together the DJs that DJ Musiek already knew and trusted, and put them under one name. Between them, that's over 70 years behind the decks.",
+    "Every one of them has a different sound, from jazz to electronic and plenty in between. What they share is the habit of watching the crowd, not the clock. Your set is built around your people, and it moves when the room does.",
   ],
 };
 
@@ -215,10 +215,10 @@ export const upgrades = [
   { name: "Extra hours", body: "For when nobody's ready to go home." },
 ];
 
-export const packagesContent = {
-  heading: "Packages",
+export const yourNightContent = {
+  heading: "Your night doesn't come in a package.",
   intro:
-    "The essentials are always covered. From there, every quote is built around your event, venue, and vision.",
+    "No silver, gold, or platinum. The essentials are always covered, and everything else is built around your event, venue, and vision.",
   ctaLabel: "Book a Free Consultation",
 };
 

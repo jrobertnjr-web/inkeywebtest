@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { contactSchema } from "@/lib/validation";
 import { isRateLimited } from "@/lib/ratelimit";
 import { saveBookingInquiry } from "@/lib/crm";
+import { buildBookingEmail, isTampa } from "@/lib/bookingEmail";
 import { buildConfirmationEmail } from "@/lib/confirmationEmail";
 
 const FIELD_LABELS: Record<string, string> = {
@@ -87,13 +88,18 @@ export async function POST(request: NextRequest) {
     .filter(Boolean)
     .join("\n");
 
+  // DJ Rosé handles Tampa clients until they're booked. James still gets a copy of every request.
+  const tampaEmail = isTampa(location) ? process.env.TAMPA_BOOKING_EMAIL : undefined;
+  const bookingEmail = buildBookingEmail(parsed.data, submissionSummary, Boolean(tampaEmail));
+
   try {
     const { data, error } = await resend.emails.send({
       from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
-      to: toEmail,
+      to: tampaEmail ? [tampaEmail, toEmail] : toEmail,
       replyTo: email,
       subject: `New consultation request from ${name}${preferredDj && preferredDj !== "No preference" ? ` for ${preferredDj}` : ""}`,
-      text: submissionSummary,
+      text: bookingEmail.text,
+      html: bookingEmail.html,
     });
 
     if (error) {
@@ -112,7 +118,7 @@ export async function POST(request: NextRequest) {
     const { error: autoReplyError } = await resend.emails.send({
       from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
       to: email,
-      replyTo: toEmail,
+      replyTo: tampaEmail ? [tampaEmail, toEmail] : toEmail,
       subject: confirmation.subject,
       text: confirmation.text,
       html: confirmation.html,

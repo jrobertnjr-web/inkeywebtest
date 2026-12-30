@@ -6,7 +6,7 @@ export const siteConfig = {
   headline: ["Your night.", "Your DJ.", "Your kind of fun."],
   tagline: "Spinning Memories, Setting Vibes, Creating Moments.", // confirmed
   description:
-    "Boutique wedding, corporate, and event DJs serving Austin and Tampa. Custom sets, pro sound and lighting, and a free consultation with the DJ you choose.",
+    "Boutique wedding, corporate, and event DJs serving Austin and Tampa. Custom sets, pro sound and lighting, a free consultation, and you choose the DJ.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://inkeydjcollective.com",
   email: "info@inkeydjcollective.com",
   phone: "(512) 522-6023",
@@ -152,7 +152,7 @@ export const faqs = [
   },
   {
     q: "How does the free consultation work?",
-    a: "Your choice: FaceTime, Zoom, Google Meet, phone, or in person. You and your DJ talk through the night, and there's zero pressure to book.",
+    a: "Your choice: FaceTime, Zoom, Google Meet, phone, or in person. We talk through the night with you, check that your DJ is available, and send a custom quote. You can meet your DJ before you sign, and there's zero pressure to book.",
   },
   {
     q: "Where do you play?",

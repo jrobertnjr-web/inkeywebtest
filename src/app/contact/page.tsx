@@ -40,7 +40,7 @@ export default async function ContactPage({
           <div id="booking-form" className="mt-10 scroll-mt-28">
             {lovedSong && requestedDj && (
               <p className="mb-6 text-lg">
-                Good taste. We saved your song below, so {requestedDj} already knows where to start.
+                Good taste. We saved your song below, so {requestedDj} will know where to start.
               </p>
             )}
             <ContactForm

@@ -78,9 +78,10 @@ export function ContactForm({
         </p>
         <h3 className="mt-6 text-sm font-semibold uppercase tracking-widest text-accent">What happens next</h3>
         <ol className="mt-3 space-y-2 text-foreground">
-          <li>1. Within 24 hours, your DJ emails you personally to set up your free consultation.</li>
+          <li>1. Within 24 hours, we email you to set up your free consultation.</li>
           <li>2. You pick the format: Zoom, Google Meet, FaceTime, a phone call, or in person.</li>
-          <li>3. After you talk, you get a custom quote built around your event.</li>
+          <li>3. We check that your DJ is available and send a custom quote built around your event.</li>
+          <li>4. Once you&apos;re booked, you and your DJ plan the music together.</li>
         </ol>
         <p className="mt-6 text-sm text-muted">
           Need us sooner? Call or text{" "}

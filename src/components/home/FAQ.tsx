@@ -22,7 +22,7 @@ export function FAQ() {
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-accent">Good Questions</p>
           <h2 className="mt-3 font-display text-2xl font-semibold sm:text-3xl">Straight answers, before you ask.</h2>
-          <p className="mt-3 text-muted">Anything else? Ask your DJ. The consultation is free.</p>
+          <p className="mt-3 text-muted">Anything else? Just ask. The consultation is free.</p>
         </div>
         <div className="divide-y divide-border border-y border-border">
           {faqs.map((item) => (

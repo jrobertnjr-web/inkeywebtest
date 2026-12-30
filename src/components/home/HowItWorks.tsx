@@ -9,13 +9,13 @@ const steps = [
   },
   {
     step: "02",
-    title: "Meet Your DJ",
-    body: "A free consultation with the DJ who fits, in person or from your couch.",
+    title: "Talk It Through",
+    body: "A free consultation, in person or from your couch. Then we make sure your DJ is available.",
   },
   {
     step: "03",
     title: "Get a Custom Quote",
-    body: "Built around your event, your venue, and what you want the night to feel like.",
+    body: "Built around your event, your venue, and what you want the night to feel like. Want to meet your DJ before you sign? Just ask.",
   },
   {
     step: "04",

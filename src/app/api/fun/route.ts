@@ -3,7 +3,7 @@ import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { anthropic, VIBE_RECOMMENDER_MODEL } from "@/lib/anthropic";
 import { isRateLimited } from "@/lib/ratelimit";
-import { nightCrowds, nightEvents, nightSounds, sampleNights } from "@/content/fun";
+import { guiltyExamples, nightCrowds, nightEvents, nightSounds, previewWeddings, readyVerdicts, sampleNights } from "@/content/fun";
 
 const requestSchema = z.discriminatedUnion("tool", [
   z.object({
@@ -33,7 +33,7 @@ const UNAVAILABLE = "The booth is quiet right now. Try again in a minute, or mee
 
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for") ?? "unknown";
-  if (isRateLimited(`fun:${ip}`)) {
+  if (isRateLimited(`fun:${ip}`, 10)) {
     return NextResponse.json({ error: "Easy. Give the DJ a minute, then try again." }, { status: 429 });
   }
 
@@ -42,9 +42,23 @@ export async function POST(request: NextRequest) {
     const custom = parsed.error.issues.find((issue) => issue.path[0] === "song");
     return NextResponse.json({ error: custom ? "Name a song first." : "Something went wrong. Please try again." }, { status: 400 });
   }
-  if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: UNAVAILABLE }, { status: 503 });
-
   const input = parsed.data;
+  if (input.tool === "guilty") {
+    const example = guiltyExamples.find((song) => song.toLowerCase() === input.song.toLowerCase());
+    if (example) return NextResponse.json({ verdict: readyVerdicts[example] });
+  }
+  if (!process.env.ANTHROPIC_API_KEY) {
+    if (process.env.VERCEL_ENV === "production") return NextResponse.json({ error: UNAVAILABLE }, { status: 503 });
+    // Previews have no key, so they play a few prepared answers and say so for the rest.
+    const moments = input.tool === "night" && input.event === "Wedding" ? previewWeddings[input.sound === "Surprise us" ? "House" : input.sound] : null;
+    if (moments) return NextResponse.json({ moments });
+    const error =
+      input.tool === "night"
+        ? "This preview can only sketch weddings. The real site would do every night."
+        : "This preview can only judge the four suggested songs. The real site would take any song.";
+    return NextResponse.json({ error }, { status: 503 });
+  }
+
   // Low effort keeps the wait short. max_tokens covers the model's thinking as well as the answer.
   const base = { model: VIBE_RECOMMENDER_MODEL, max_tokens: 4000, system: VOICE };
 

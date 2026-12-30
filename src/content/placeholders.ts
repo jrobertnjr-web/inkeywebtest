@@ -187,7 +187,7 @@ export const press = {
 };
 
 export const aboutContent = {
-  heading: "Trust us with the aux.",
+  heading: "Blame us for the sore feet.",
   body: [
     "inKey started four years ago with a simple idea: bring together the DJs that DJ Musiek already knew and trusted, and put them under one name. Between them, that's over 70 years behind the decks.",
     "Every one of them has a different sound, from jazz to electronic and plenty in between. What they share is the habit of watching the crowd, not the clock. Your set is built around your people, and it moves when the room does.",

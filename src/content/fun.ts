@@ -58,3 +58,94 @@ export const sampleVerdict: Verdict = {
   ],
   guilty_index: 2,
 };
+
+const verdict = (song: string, line: string, reason: string, set: [string, string][]): Verdict => ({
+  song,
+  verdict: line,
+  reason,
+  set: set.map(([track, note]) => ({ track, note })),
+  guilty_index: set.findIndex(([track]) => track === song),
+});
+
+// The suggested songs have verdicts ready, so they answer straight away.
+export const readyVerdicts: Record<(typeof guiltyExamples)[number], Verdict> = {
+  "Barbie Girl": sampleVerdict,
+  MMMBop: verdict(
+    "MMMBop — Hanson",
+    "Case dismissed.",
+    "Nobody has ever known the words. Nobody has ever stood still, either.",
+    [
+      ["I Want You Back — The Jackson 5", "Start with the family business."],
+      ["Wannabe — Spice Girls", "Somebody screams. In a good way."],
+      ["MMMBop — Hanson", "Yours. The whole room sings nonsense, together."],
+      ["Steal My Sunshine — LEN", "Windows-down energy, indoors."],
+      ["All Star — Smash Mouth", "Now even the bartender is in."],
+    ],
+  ),
+  "Achy Breaky Heart": verdict(
+    "Achy Breaky Heart — Billy Ray Cyrus",
+    "Free to go.",
+    "It comes with its own line dance. Most songs should be so considerate.",
+    [
+      ["Man! I Feel Like a Woman! — Shania Twain", "Three notes in, the floor is full."],
+      ["Boot Scootin' Boogie — Brooks & Dunn", "The people with boots take over."],
+      ["Achy Breaky Heart — Billy Ray Cyrus", "Yours. An uncle becomes the instructor."],
+      ["Cotton Eye Joe — Rednex", "Hold on to your drink."],
+      ["Friends in Low Places — Garth Brooks", "Arms around everyone. Big finish."],
+    ],
+  ),
+  "Who Let the Dogs Out": verdict(
+    "Who Let the Dogs Out — Baha Men",
+    "All charges dropped.",
+    "It asks one question, and a hundred people bark the answer. That's crowd work.",
+    [
+      ["Jump Around — House of Pain", "The floor starts to bounce."],
+      ["Hey Ya! — OutKast", "Everyone shakes it as instructed."],
+      ["Who Let the Dogs Out — Baha Men", "Yours. Your boss is barking."],
+      ["Mambo No. 5 — Lou Bega", "Someone finds their own name in it."],
+      ["Macarena — Los del Río", "The hands remember, even now."],
+    ],
+  ),
+};
+
+const wedding = (rows: [string, string, string][]): Moment[] =>
+  rows.map(([sound, ...tracks], i) => ({ ...sampleNights.Wedding[i], sound, tracks }));
+
+// Weddings by sound, for site previews, where the live recommender is off.
+export const previewWeddings: Partial<Record<(typeof nightSounds)[number], Moment[]>> = {
+  "Soul and R&B": wedding([
+    ["Silky, unhurried, one more olive.", "Sweet Love — Anita Baker", "Cruisin' — Smokey Robinson"],
+    ["The room goes quiet on its own.", "Let's Stay Together — Al Green", "Best Part — Daniel Caesar ft. H.E.R."],
+    ["Shoulders first, then everything else.", "Got to Be Real — Cheryl Lynn", "Never Too Much — Luther Vandross"],
+    ["The cousins form a circle.", "Return of the Mack — Mark Morrison", "No Diggity — Blackstreet ft. Dr. Dre"],
+    ["Everyone gets a verse.", "Ain't No Mountain High Enough — Marvin Gaye & Tammi Terrell", "Before I Let Go — Maze ft. Frankie Beverly"],
+  ]),
+  "Pop everyone knows": wedding([
+    ["Familiar enough to hum mid-sentence.", "Sunday Morning — Maroon 5", "Put Your Records On — Corinne Bailey Rae"],
+    ["Phones up, then forgotten.", "Perfect — Ed Sheeran", "Thinking Out Loud — Ed Sheeran"],
+    ["No one is too cool for this.", "I Wanna Dance with Somebody — Whitney Houston", "Dancing Queen — ABBA"],
+    ["Every chorus is louder than the last.", "Levitating — Dua Lipa", "Uptown Funk — Mark Ronson ft. Bruno Mars"],
+    ["The band is now the guests.", "Mr. Brightside — The Killers", "Sweet Caroline — Neil Diamond"],
+  ]),
+  Latin: wedding([
+    ["Ice clinking, hips already thinking about it.", "Chan Chan — Buena Vista Social Club", "Oye Como Va — Santana"],
+    ["Slow, close, no hurry at all.", "Bésame Mucho — Andrea Bocelli", "Contigo Aprendí — Armando Manzanero"],
+    ["The aunts lead. Everyone follows.", "Vivir Mi Vida — Marc Anthony", "La Vida Es Un Carnaval — Celia Cruz"],
+    ["Jackets on chairs. Chairs in the way.", "Danza Kuduro — Don Omar ft. Lucenzo", "Suavemente — Elvis Crespo"],
+    ["One last spin, then one more.", "Livin' la Vida Loca — Ricky Martin", "Bailando — Enrique Iglesias"],
+  ]),
+  Country: wedding([
+    ["Porch weather, good company.", "Tennessee Whiskey — Chris Stapleton", "Golden Hour — Kacey Musgraves"],
+    ["Boots barely moving.", "Amazed — Lonestar", "Forever and Ever, Amen — Randy Travis"],
+    ["Two-step now, ask questions later.", "Boot Scootin' Boogie — Brooks & Dunn", "Chattahoochee — Alan Jackson"],
+    ["The bridesmaids have a routine.", "Man! I Feel Like a Woman! — Shania Twain", "Before He Cheats — Carrie Underwood"],
+    ["Every arm around another.", "Friends in Low Places — Garth Brooks", "Wagon Wheel — Darius Rucker"],
+  ]),
+  House: wedding([
+    ["Sunset tempo, long shadows.", "Sunset Lover — Petit Biscuit", "At the River — Groove Armada"],
+    ["A slow one before the lights change.", "Teardrops — Womack & Womack", "You're the First, the Last, My Everything — Barry White"],
+    ["The first real beat of the night.", "Show Me Love — Robin S.", "Finally — CeCe Peniston"],
+    ["Eyes closed, hands up.", "One More Time — Daft Punk", "Music Sounds Better with You — Stardust"],
+    ["Nobody believes it's the last one.", "I Gotta Feeling — The Black Eyed Peas", "Titanium — David Guetta ft. Sia"],
+  ]),
+};

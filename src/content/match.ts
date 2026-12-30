@@ -75,7 +75,7 @@ export const matchQuestions: MatchQuestion[] = [
     ],
   },
   {
-    question: "You get the aux for one song. What goes on?",
+    question: "You pick one song for the whole room. What goes on?",
     aside: "No pressure. Everyone is watching.",
     options: [
       { label: "Classic funk, then something new", points: { musiek: 4 } },

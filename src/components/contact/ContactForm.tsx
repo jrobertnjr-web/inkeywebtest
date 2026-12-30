@@ -8,13 +8,9 @@ type Status = "idle" | "submitting" | "success" | "error";
 
 export function ContactForm({
   defaultDj = "",
-  defaultEventType,
-  defaultLocation,
   defaultNotes,
 }: {
   defaultDj?: string;
-  defaultEventType?: string;
-  defaultLocation?: string;
   defaultNotes?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
@@ -112,10 +108,10 @@ export function ContactForm({
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Event date" name="eventDate" type="date" />
-        <Field label="Event type" name="eventType" placeholder="Wedding, corporate, birthday..." defaultValue={defaultEventType} />
+        <Field label="Event type" name="eventType" placeholder="Wedding, corporate, birthday..." />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Venue or city" name="location" placeholder="e.g. Laguna Gloria, Austin" defaultValue={defaultLocation} />
+        <Field label="Venue or city" name="location" placeholder="e.g. Laguna Gloria, Austin" />
         <Field label="Guest count" name="guestCount" type="number" placeholder="e.g. 150" />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -147,7 +143,7 @@ export function ContactForm({
       {status === "error" && errorMessage && <p className="text-sm text-red-400">{errorMessage}</p>}
 
       <Button type="submit" disabled={status === "submitting"} className="self-start">
-        {status === "submitting" ? "Sending..." : "Request My Consultation"}
+        {status === "submitting" ? "Sending..." : "Book My Free Consultation"}
       </Button>
     </form>
   );

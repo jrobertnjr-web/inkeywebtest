@@ -30,7 +30,7 @@ export const navLinks = [
   { label: "The DJs", href: "/djs" },
   { label: "Your Night", href: "/your-night" },
   { label: "Moments", href: "/moments" },
-  { label: "Find Your DJ", href: "/#match" },
+  { label: "Find Your DJ", href: "/find-your-dj" },
   { label: "Book Now", href: "/contact" },
 ];
 
@@ -43,8 +43,6 @@ export const footerLinks = [
 // Only weddings carry a public starting price. Everything else is quoted.
 export const pricing = {
   wedding: 3150,
-  // The one price line on the home page, shown only after someone meets their DJ.
-  quiet: "Weddings begin at $3,150. Everything else is quoted around your event.",
 };
 
 // Budget ranges offered on the booking form. The first cut is the wedding starting price.
@@ -111,10 +109,6 @@ export const djOptions = [
   ...teamMembers.map((member) => member.role.split(" — ")[0]),
 ];
 
-// confirmed note from live site
-export const noSalespeopleNote =
-  "Tell us who you'd like to work with, and we'll connect you directly.";
-
 // Real event photos from past inKey gigs. Keep captions friendly, never at a guest's expense.
 export const galleryImages = [
   { src: "/images/gallery/mcrae-dancefloor-1.jpg", alt: "Packed dance floor at the McRae wedding reception", caption: "Somebody always ends up in the middle." },
@@ -142,7 +136,7 @@ export const faqs = [
   },
   {
     q: "Can we choose our DJ?",
-    a: "Yes. That's the whole idea. Pick the DJ whose sound fits your crowd and we connect you directly. No salespeople, no hand-offs.",
+    a: "Yes. That's the whole idea. Pick the DJ whose sound fits your crowd, or name a song you love on Find Your DJ and we'll make the introduction.",
   },
   {
     q: "How do we lock in our date?",
@@ -162,23 +156,13 @@ export const faqs = [
   },
   {
     q: "How does the free consultation work?",
-    a: "Your choice: FaceTime, Zoom, Google Meet, phone, or in person. You talk to your DJ, not a salesperson, and there's zero pressure to book.",
+    a: "Your choice: FaceTime, Zoom, Google Meet, phone, or in person. You and your DJ talk through the night, and there's zero pressure to book.",
   },
   {
     q: "Where do you play?",
     a: "DJ Musiek, DJ Kickback, and DJ Skoolz are based in Austin, and DJ Rosé is based in Tampa. Any of them can travel, so choose the DJ you love and tell us where the party is. If your DJ travels, that cost is shown in your quote.",
   },
 ];
-
-// The home page leads with the experience, so its cost answer has no figures. The Your Night page keeps them.
-export const homeFaqs = faqs.map((item) =>
-  item.q === "How much does inKey cost?"
-    ? {
-        ...item,
-        a: "Every quote is personal. After a free consultation, your DJ builds it around your date, hours, venue, and upgrades.",
-      }
-    : item,
-);
 
 export const press = {
   name: "InFluential Magazine",
@@ -222,24 +206,24 @@ export const yourNightContent = {
   ctaLabel: "Book a Free Consultation",
 };
 
-// Legal copy reflects what this codebase actually does (contact form via Resend, Vibe
-// Recommender via Anthropic). Deposit/cancellation terms below are pulled from the real
+// Legal copy reflects what this codebase actually does (contact form via Resend, Find
+// Your DJ via Anthropic). Deposit/cancellation terms below are pulled from the real
 // inKey booking agreement (Velasco/Alejandro proposal, Jul 2026). Recommend an attorney
 // review before relying on this in an actual dispute.
 export const legal = {
   privacyPolicy: `Last updated: December 30, 2026
 
 Information We Collect
-When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you leave a review, we collect your name, email address, event details, star rating, and the review you write. When you ask our team for a quote, we collect your name, email address, phone number, event date, event type, venue or city, guest count, budget, how you heard about us, and the quote we give you. When you use the Vibe Recommender tool, we collect the event type, mood, genres, guest count, and notes you enter.
+When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you leave a review, we collect your name, email address, event details, star rating, and the review you write. When you ask our team for a quote, we collect your name, email address, phone number, event date, event type, venue or city, guest count, budget, how you heard about us, and the quote we give you. When you use Find Your DJ, we collect the song you name.
 
 How We Use It
-We use this information only to respond to your inquiry, plan your event, and (for the Vibe Recommender) generate a sample genre and mood suggestion. We do not sell or rent your information to third parties, and we do not use it for advertising.
+We use this information only to respond to your inquiry, plan your event, and (for Find Your DJ) match your song to one of our DJs and suggest similar songs. We do not sell or rent your information to third parties, and we do not use it for advertising.
 
 Third-Party Service Providers
-Contact form messages are delivered using Resend, our email provider. Vibe Recommender submissions are sent to Anthropic's Claude API to generate a suggestion; the details you enter are transmitted to Anthropic for this single purpose. Booking requests, quotes, and reviews are also saved to our customer list in HubSpot so we can follow up. Quotes our team saves may also be kept in our quote tool's database, hosted by Upstash. These providers process your information on our behalf and are not permitted to use it for their own purposes.
+Contact form messages are delivered using Resend, our email provider. Songs entered in Find Your DJ are sent to Anthropic's Claude API to find a match; the song is transmitted to Anthropic for this single purpose. Booking requests, quotes, and reviews are also saved to our customer list in HubSpot so we can follow up. Quotes our team saves may also be kept in our quote tool's database, hosted by Upstash. These providers process your information on our behalf and are not permitted to use it for their own purposes.
 
 Data Retention
-We keep contact form submissions and quote details only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Vibe Recommender submissions are not stored after a response is generated. Reviews submitted through our review form are emailed to us; we only publish a review on this site, with your first name, if you check the box giving us permission.
+We keep contact form submissions and quote details only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Songs entered in Find Your DJ are not stored after a match is made, unless you carry one into a booking request. Reviews submitted through our review form are emailed to us; we only publish a review on this site, with your first name, if you check the box giving us permission.
 
 Cookies & Analytics
 This site does not use analytics or advertising trackers. The only cookie it sets keeps inKey team members signed in to our quote tool. If that changes, this policy will be updated first.

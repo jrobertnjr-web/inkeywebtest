@@ -1,124 +1,70 @@
-// The "Find Your DJ" match on the home page. Four playful questions, then one DJ.
-// To add a DJ: add them to teamMembers in placeholders.ts, give them an entry in matchDjs,
-// and give them points on the answers that suit them.
-// Every "why" line uses only facts already in that DJ's bio.
+// "Find Your DJ": name a song you love, meet the DJ who knows that music.
+// Each sound below belongs to one DJ. To move a sound to someone else, change its `dj`
+// and its `why`. Every "why" uses only facts already in that DJ's bio.
 
 import { teamMembers } from "@/content/placeholders";
 
-export type MatchDj = {
-  slug: string;
-  name: string;
-  title: string;
-  photo: string;
-  why: string;
+type DjName = "DJ Musiek" | "DJ Rosé" | "DJ Kickback" | "DJ Skoolz";
+type Sound = { label: string; dj: DjName; why: string; next: string[] };
+
+const groove = "Learned the groove from Ohio Players and Bootsy Collins, and has 30+ years behind the decks.";
+const energy = "Moves from Latin freestyle to '90s R&B, from rap to bachata to indie rock, without dropping the energy.";
+const blend = "20+ years of blending jazz, chillhop, and R&B, with every set built live.";
+const range = "Starts with jazz and R&B and doesn't stop there. If the crowd is feeling it, it's in play.";
+
+export const sounds = {
+  funk: { label: "Funk, soul, and disco", dj: "DJ Musiek", why: groove, next: ["Got to Give It Up — Marvin Gaye", "Good Times — Chic", "Love Rollercoaster — Ohio Players"] },
+  pop: { label: "Pop and today's hits", dj: "DJ Musiek", why: "Puts this year's hits next to classic funk, and somehow it all makes sense.", next: ["Levitating — Dua Lipa", "Uptown Funk — Mark Ronson ft. Bruno Mars", "I Wanna Dance with Somebody — Whitney Houston"] },
+  nineties: { label: "'90s R&B", dj: "DJ Kickback", why: energy, next: ["This Is How We Do It — Montell Jordan", "Poison — Bell Biv DeVoe", "Real Love — Mary J. Blige"] },
+  hiphop: { label: "Hip-hop and rap", dj: "DJ Kickback", why: energy, next: ["California Love — 2Pac ft. Dr. Dre", "Hypnotize — The Notorious B.I.G.", "Yeah! — Usher ft. Lil Jon & Ludacris"] },
+  latin: { label: "Latin", dj: "DJ Kickback", why: energy, next: ["Obsesión — Aventura", "Let the Music Play — Shannon", "Vivir Mi Vida — Marc Anthony"] },
+  indie: { label: "Indie and alternative", dj: "DJ Kickback", why: energy, next: ["Mr. Brightside — The Killers", "Take Me Out — Franz Ferdinand", "Electric Feel — MGMT"] },
+  smooth: { label: "Jazz and smooth R&B", dj: "DJ Skoolz", why: blend, next: ["Just the Two of Us — Grover Washington Jr. ft. Bill Withers", "Golden — Jill Scott", "Sweet Love — Anita Baker"] },
+  rock: { label: "Classic and soft rock", dj: "DJ Skoolz", why: range, next: ["Dreams — Fleetwood Mac", "Africa — Toto", "Rich Girl — Hall & Oates"] },
+  country: { label: "Country", dj: "DJ Skoolz", why: range, next: ["Friends in Low Places — Garth Brooks", "Tennessee Whiskey — Chris Stapleton", "Man! I Feel Like a Woman! — Shania Twain"] },
+  reggae: { label: "Reggae", dj: "DJ Skoolz", why: range, next: ["Could You Be Loved — Bob Marley & The Wailers", "Bam Bam — Sister Nancy", "Night Nurse — Gregory Isaacs"] },
+  house: { label: "House", dj: "DJ Skoolz", why: range, next: ["Finally — CeCe Peniston", "Show Me Love — Robin S.", "Gypsy Woman (She's Homeless) — Crystal Waters"] },
+  club: { label: "Club and electronic", dj: "DJ Rosé", why: "A lighting engineer as well as a DJ, so when the beat drops, the lights know about it.", next: ["Titanium — David Guetta ft. Sia", "Wake Me Up — Avicii", "Around the World — Daft Punk"] },
+} satisfies Record<string, Sound>;
+
+export type SoundId = keyof typeof sounds;
+export const soundIds = Object.keys(sounds) as [SoundId, ...SoundId[]];
+
+export type SongMatch = { song: string; sound: SoundId; reason?: string; next: string[] };
+
+// Suggested songs, one per DJ. These answer instantly, without asking the AI.
+export const exampleMatches: Record<string, SongMatch> = {
+  September: {
+    song: "September — Earth, Wind & Fire",
+    sound: "funk",
+    reason: "Three seconds of that guitar and the whole room is already up.",
+    next: ["Got to Give It Up — Marvin Gaye", "Good Times — Chic", "24K Magic — Bruno Mars"],
+  },
+  "No Scrubs": {
+    song: "No Scrubs — TLC",
+    sound: "nineties",
+    reason: "Nobody has ever sung this one quietly.",
+    next: sounds.nineties.next,
+  },
+  "Smooth Operator": {
+    song: "Smooth Operator — Sade",
+    sound: "smooth",
+    reason: "The room gets better looking the second it comes on.",
+    next: sounds.smooth.next,
+  },
+  "One More Time": {
+    song: "One More Time — Daft Punk",
+    sound: "club",
+    reason: "It tells the floor exactly what to do, and the floor listens.",
+    next: sounds.club.next,
+  },
 };
+export const exampleSongs = Object.keys(exampleMatches);
 
-export const matchDjs: MatchDj[] = [
-  {
-    slug: "musiek",
-    name: "DJ Musiek",
-    title: "Music Experience Architect",
-    photo: "/images/team/founder.jpg",
-    why: "30+ years of connecting classic funk to whatever the room needs now.",
-  },
-  {
-    slug: "rose",
-    name: "DJ Rosé",
-    title: "Music Sommelier",
-    photo: "/images/team/jay-roseboro.jpg",
-    why: "A DJ, MC, and lighting engineer who designs custom light shows.",
-  },
-  {
-    slug: "kickback",
-    name: "DJ Kickback",
-    title: "Beatmatch Curator",
-    photo: "/images/team/thomas-pinai.jpg",
-    why: "Moves from Latin freestyle to '90s R&B to bachata without dropping the energy.",
-  },
-  {
-    slug: "skoolz",
-    name: "DJ Skoolz",
-    title: "Rhythm Professor",
-    photo: "/images/team/andrew-venson.jpg",
-    why: "20+ years of blending jazz, chillhop, and R&B, with every set built live.",
-  },
-];
-
-type MatchOption = {
-  label: string;
-  // What the booking form is filled in with, when it differs from the label.
-  value?: string;
-  points?: Record<string, number>;
-};
-
-export type MatchQuestion = { question: string; aside: string; options: MatchOption[] };
-
-export const matchQuestions: MatchQuestion[] = [
-  {
-    question: "What are we celebrating?",
-    aside: "Or not celebrating. We respect a random Tuesday.",
-    options: [
-      { label: "A wedding", value: "Wedding" },
-      { label: "A company night", value: "Corporate" },
-      { label: "A milestone", value: "Milestone party" },
-      { label: "Nothing. I just want to have fun", value: "Just for fun" },
-    ],
-  },
-  {
-    question: "It's 10 pm. What does your party look like?",
-    aside: "Be honest.",
-    options: [
-      { label: "Shoes off, floor packed", points: { musiek: 2, kickback: 1 } },
-      { label: "Good drinks, slow groove", points: { skoolz: 3 } },
-      { label: "Everybody singing, badly", points: { kickback: 2, musiek: 1 } },
-      { label: "Lights going, cameras out", points: { rose: 3 } },
-    ],
-  },
-  {
-    question: "You pick one song for the whole room. What goes on?",
-    aside: "No pressure. Everyone is watching.",
-    options: [
-      { label: "Classic funk, then something new", points: { musiek: 4 } },
-      { label: "'90s R&B or something Latin", points: { kickback: 4 } },
-      { label: "Smooth jazz or R&B", points: { skoolz: 4 } },
-      { label: "Whatever hits when the lights drop", points: { rose: 4 } },
-    ],
-  },
-  {
-    question: "Where's the party?",
-    aside: "Last one. Then you meet your DJ.",
-    options: [{ label: "Austin" }, { label: "Tampa" }, { label: "Somewhere else", value: "" }],
-  },
-];
-
-export const homeCity = (dj: MatchDj) =>
-  teamMembers.find((member) => member.role.startsWith(`${dj.name} —`))?.city;
-
-// The city picked in the last question. Empty for "Somewhere else".
-export function partyCity(answers: number[]) {
-  const option = matchQuestions[3].options[answers[3]];
-  return option ? (option.value ?? option.label) : "";
+export function djFor(sound: SoundId) {
+  const name = sounds[sound].dj;
+  const member = teamMembers.find((m) => m.role.startsWith(`${name} —`))!;
+  return { name, title: member.role.split(" — ")[1], photo: member.photo, city: member.city };
 }
 
-// The best fit who lives in the client's city comes first, then everyone else by taste, since
-// any DJ can travel. With no city to go on, taste decides. Ties keep the order of matchDjs.
-export function rankDjs(answers: number[]): MatchDj[] {
-  const score = (dj: MatchDj) =>
-    answers.reduce((sum, choice, i) => sum + (matchQuestions[i]?.options[choice]?.points?.[dj.slug] ?? 0), 0);
-  const ranked = [...matchDjs].sort((a, b) => score(b) - score(a));
-  const local = ranked.find((dj) => homeCity(dj) === partyCity(answers));
-  return local ? [local, ...ranked.filter((dj) => dj !== local)] : ranked;
-}
-
-// Answers travel to the booking form as option numbers, such as "0-1-2-0".
-export function parseMatch(code: unknown) {
-  if (typeof code !== "string" || !/^\d(-\d){3}$/.test(code)) return null;
-  const answers = code.split("-").map(Number);
-  if (answers.some((choice, i) => !matchQuestions[i].options[choice])) return null;
-  const picked = answers.map((choice, i) => matchQuestions[i].options[choice]);
-  return {
-    eventType: picked[0].value ?? picked[0].label,
-    location: picked[3].value ?? picked[3].label,
-    notes: `Our night: ${picked[1].label}. Our one song: ${picked[2].label}.`,
-  };
-}
+export const byArtist = (track: string) => track.replace(" — ", " by ");

@@ -17,11 +17,10 @@ export function JustForFun() {
       <Container className="relative">
         <h2 className="max-w-2xl font-display text-3xl leading-tight sm:text-5xl">No event? Come hang out anyway.</h2>
         <p className="mt-4 max-w-xl text-lg text-foreground/85">
-          Catch DJ Musiek live on Twitch, or take the match just to see who you get.
+          DJ Musiek plays live on Twitch. No dress code, no RSVP.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
-          <ButtonLink href="/#match">Find Your DJ</ButtonLink>
-          <ButtonLink href="https://www.twitch.tv/dj_musiek" variant="secondary">
+          <ButtonLink href="https://www.twitch.tv/dj_musiek">
             Watch on Twitch
           </ButtonLink>
         </div>

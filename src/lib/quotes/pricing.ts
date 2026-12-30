@@ -1,6 +1,6 @@
 // Quote maths for the leads' tool. This repo is public: no real prices, pay or costs belong here.
 // The owner's numbers live in the database and only reach the owner's own page.
-import { homeCity, matchDjs } from "@/content/match";
+import { teamMembers } from "@/content/placeholders";
 
 export type EventType = "wedding" | "corp" | "party";
 export type Gear = "dj" | "inkey" | "rent";
@@ -35,7 +35,7 @@ export type Prefs = { showLow: boolean; auto: boolean };
 export type OwnerData = { setup: Setup | null; values: Costs; prefs: Prefs; quotes: SavedQuote[]; leads: Lead[] };
 export type Published = { card: Card; at: number };
 
-export const homes: Record<string, string> = Object.fromEntries(matchDjs.map((dj) => [dj.name, homeCity(dj) ?? ""]));
+export const homes: Record<string, string> = Object.fromEntries(teamMembers.map((dj) => [dj.role.split(" — ")[0], dj.city]));
 export const defaultHours: Record<EventType, number> = { wedding: 5, corp: 4, party: 3 };
 export const newGig = (): Gig => ({
   type: "wedding", city: "Austin", dj: "DJ Musiek", hours: 5, gear: "dj", travel: "", rent: "", photo: "share", ups: {}, budget: "", client: "",

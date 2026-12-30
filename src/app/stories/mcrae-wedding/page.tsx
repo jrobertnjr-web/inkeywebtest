@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Section } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
-import { press, reviews } from "@/content/placeholders";
+import { reviews } from "@/content/placeholders";
 
 export const metadata: Metadata = {
   title: "The McRae Wedding",
@@ -117,35 +117,16 @@ export default function McRaeStoryPage() {
       ))}
 
       <Section className="border-t border-border">
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+        <div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl sm:aspect-[2/1]">
             <Image
               src="/images/gallery/mcrae-atmosphere.jpg"
               alt="Guests dancing under string lights at the McRae wedding"
               fill
-              sizes="(min-width: 640px) 50vw, 100vw"
+              sizes="100vw"
               className="photo object-cover"
             />
           </div>
-          <a
-            href={press.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-8 transition-colors hover:border-accent"
-          >
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-widest text-muted">
-                As Featured In
-              </div>
-              <div className="mt-2 font-display text-2xl font-semibold">
-                {press.name}
-              </div>
-              <div className="mt-1 text-muted">{press.issue}</div>
-            </div>
-            <span className="mt-8 text-sm font-semibold text-accent">
-              Read the feature →
-            </span>
-          </a>
         </div>
       </Section>
 
@@ -155,8 +136,7 @@ export default function McRaeStoryPage() {
             Want a night like this?
           </h2>
           <p className="text-muted">
-            Tell us about your event. You&apos;ll talk to your DJ, not a
-            salesperson.
+            Tell us about it, and start planning with your DJ.
           </p>
           <ButtonLink href="/contact">Book a Free Consultation</ButtonLink>
         </div>

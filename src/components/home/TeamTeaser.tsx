@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { Portrait } from "@/components/ui/Portrait";
 import { Section } from "@/components/ui/Section";
-import { noSalespeopleNote, teamMembers } from "@/content/placeholders";
+import { teamMembers } from "@/content/placeholders";
 
 export function TeamTeaser() {
   return (
     <Section className="bg-indigo" id="djs">
       <p className="text-sm font-semibold uppercase tracking-widest text-accent">Meet the DJs</p>
       <h2 className="mt-3 max-w-xl font-display text-2xl font-semibold sm:text-3xl">
-        No salespeople. You talk to your DJ.
+        You pick your DJ. You plan it together.
       </h2>
-      <p className="mt-3 max-w-2xl text-muted">{noSalespeopleNote} Every one of them can travel to you.</p>
+      <p className="mt-3 max-w-2xl text-muted">Every one of them has a different sound, and any of them can travel to you.</p>
       <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
         {teamMembers.map((member) => {
           const [djName, title] = member.role.split(" — ");

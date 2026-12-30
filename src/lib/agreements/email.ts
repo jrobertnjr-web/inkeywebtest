@@ -2,7 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { siteConfig } from "@/content/placeholders";
 import { escapeHtml } from "@/lib/confirmationEmail";
-import { clock, longDate, money, split, type Agreement } from "./core";
+import { clock, longDate, money, owed, split, type Agreement } from "./core";
 import { agreementPdf, pdfName } from "./pdf";
 
 const OFFICE = siteConfig.email;
@@ -70,10 +70,10 @@ export const mailSigned = (a: Agreement, owners: string[]) =>
       lines: [
         `Hi ${first(a.client)},`,
         `Thank you for signing. James at inKey signs next, within one business day, and then we'll email you the finished copy.`,
-        `${money(a.due ?? 0)} is due now. We'll send you the payment details separately. Your date is held once both signatures and that payment are in.`,
+        `${money(a.due ?? 0)} is due now. We'll email you a secure payment link after James signs. Your date is held once both signatures and that payment are in.`,
       ],
     }),
-    ...(owners.includes(a.by.email) ? [] : [send({ to: a.by.email, subject: `${a.client} signed`, lines: [`${a.client} signed the agreement for ${longDate(a.date)}. James has been asked to approve it.`, `Please send them the payment details for ${money(a.due ?? 0)}.`], button: ["Open your agreements", teamLink] })]),
+    ...(owners.includes(a.by.email) ? [] : [send({ to: a.by.email, subject: `${a.client} signed`, lines: [`${a.client} signed the agreement for ${longDate(a.date)}. James has been asked to approve it.`, `Once James signs, we'll email them a link to pay ${money(a.due ?? 0)}.`], button: ["Open your agreements", teamLink] })]),
   ]);
 
 export async function mailApproved(a: Agreement) {
@@ -87,7 +87,7 @@ export async function mailApproved(a: Agreement) {
       lines: [
         `Hi ${first(a.client)},`,
         "Your agreement is now signed by both of us. Your copy is attached.",
-        `Your date is held as soon as we have your payment of ${money(a.due ?? 0)}. If you've already sent it, thank you. We'll confirm when it's in.`,
+        `Your date is held as soon as we have your payment of ${money(a.due ?? 0)}. Look out for our email with your secure payment link. If you've already paid, thank you.`,
       ],
       button: ["View your agreement", clientLink(a)],
       attachments,
@@ -95,6 +95,35 @@ export async function mailApproved(a: Agreement) {
     send({ to: a.by.email, subject: `Approved: ${a.client}, ${longDate(a.date)}`, lines: [`James signed the agreement with ${a.client}. The finished copy is attached.`, `Next is the payment of ${money(a.due ?? 0)}.`], button: ["Open agreements", teamLink], attachments }),
   ]);
 }
+
+/** The button opens the client's own agreement page, which has the live Pay button, so an old email never opens an old bill. */
+export async function mailPayLink(a: Agreement) {
+  const due = owed(a);
+  if (!due) return;
+  await send({
+    to: a.email,
+    from: senderFor(a.by),
+    replyTo: a.by.email,
+    subject: due.payment === "first" ? `Pay your ${due.name} to hold ${longDate(a.date)}` : `Your balance for ${longDate(a.date)}`,
+    lines: [
+      `Hi ${first(a.client)},`,
+      due.payment === "first" ? `Your ${due.name} of ${money(due.amount)} is ready to pay. Once it's in, ${longDate(a.date)} is yours.` : `Your balance of ${money(due.amount)} is due by ${longDate(due.by!)}. You can pay it any time before then.`,
+      "You can pay by bank transfer or card on QuickBooks' secure page. We never see your card or bank details.",
+      `Paying cash? Call or text ${siteConfig.phone} and we'll set it up and give you a receipt.`,
+    ],
+    button: [`Pay ${money(due.amount)}`, `${clientLink(a)}#pay`],
+  });
+}
+
+export const mailBalancePaid = (a: Agreement) =>
+  send({
+    to: a.email,
+    from: senderFor(a.by),
+    replyTo: a.by.email,
+    subject: `You're all paid up for ${longDate(a.date)}`,
+    lines: [`Hi ${first(a.client)},`, `Your balance of ${money(split(a.total, a.date).balance)} is in, so there's nothing left to pay. See you on the dance floor.`],
+    button: ["View your agreement", clientLink(a)],
+  });
 
 export function mailPaid(a: Agreement) {
   const { balance, balanceDue } = split(a.total, a.date);
@@ -108,7 +137,7 @@ export function mailPaid(a: Agreement) {
       lines: [
         `Hi ${first(a.client)},`,
         `Your payment of ${money(a.due ?? 0)} is in, and ${longDate(a.date)} is yours. You and ${a.event.dj} can start planning the music.`,
-        ...(all ? [] : [`The balance of ${money(balance)} is due by ${longDate(balanceDue)}.`]),
+        ...(all ? [] : [`The balance of ${money(balance)} is due by ${longDate(balanceDue)}. We'll email you a link to pay it.`]),
       ],
       button: ["View your agreement", clientLink(a)],
     }),

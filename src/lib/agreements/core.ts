@@ -20,6 +20,8 @@ export type Details = {
 export type Event = { type: EventType; dj: string; hours: number; upgrades: string[] };
 export type Signature = { name: string; at: number; ip?: string; device?: string };
 export type Status = "sent" | "signed" | "approved" | "paid" | "closed";
+/** The first payment is the retainer, or everything for a late booking. */
+export type Payment = "first" | "balance";
 export type Agreement = Details & {
   id: string;
   /** The client's private link. */
@@ -43,6 +45,9 @@ export type Agreement = Details & {
   due?: number;
   inkeySign?: Signature;
   paidAt?: number;
+  /** QuickBooks pages where the client pays. Each is for one amount. */
+  payLinks?: Partial<Record<Payment, { url: string; at: number }>>;
+  balancePaidAt?: number;
   sheetSent?: { to: string; at: number };
   closedAt?: number;
 };
@@ -153,6 +158,31 @@ export function inkeySigns(a: Agreement, sign: Signature): Agreement {
 export function markPaid(a: Agreement, now = Date.now()): Agreement {
   if (a.status !== "approved") throw new Refused("Approve and sign the agreement first.");
   return { ...a, status: "paid", paidAt: now };
+}
+/** What the client owes right now. Nothing until James has signed. */
+export function owed(a: Pick<Agreement, "status" | "due" | "total" | "date" | "balancePaidAt">): { payment: Payment; name: string; amount: number; by?: string } | null {
+  const all = a.due === a.total;
+  if (a.status === "approved") return { payment: "first", name: all ? "total" : "retainer", amount: a.due ?? split(a.total, a.date).retainer };
+  if (a.status !== "paid" || all || a.balancePaidAt) return null;
+  const { balance, balanceDue } = split(a.total, a.date);
+  return { payment: "balance", name: "balance", amount: balance, by: balanceDue };
+}
+/** Clients trust the button, so it can only ever open a secure page on Intuit's own site. */
+export function isPayLink(text: string) {
+  if (!URL.canParse(text)) return false;
+  const { protocol, hostname, port, username, password } = new URL(text);
+  return protocol === "https:" && /^([a-z0-9-]+\.)*intuit\.com$/.test(hostname) && !port && !username && !password;
+}
+export function addPayLink(a: Agreement, payment: Payment, url: string, now = Date.now()): Agreement {
+  if (owed(a)?.payment !== payment) throw new Refused("That payment isn't due on this agreement. Reload the page and check.");
+  if (!isPayLink(url)) throw new Refused("That isn't a QuickBooks payment link. It should start with https:// and be on intuit.com.");
+  const other = a.payLinks?.[payment === "first" ? "balance" : "first"];
+  if (other?.url === url) throw new Refused("That's the link for the other payment. Make a new one in QuickBooks for this amount.");
+  return { ...a, payLinks: { ...a.payLinks, [payment]: { url, at: now } } };
+}
+export function markBalancePaid(a: Agreement, now = Date.now()): Agreement {
+  if (owed(a)?.payment !== "balance") throw new Refused("There's no balance due on this agreement.");
+  return { ...a, balancePaidAt: now };
 }
 /** The salesperson can close one nobody has signed. After the client signs, only James can. Once both have signed, neither can. */
 export function close(a: Agreement, owner: boolean, now = Date.now()): Agreement {

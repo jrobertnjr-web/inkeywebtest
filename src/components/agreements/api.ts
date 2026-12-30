@@ -6,7 +6,7 @@ export type Draft = { details: core.Details; gig: Gig; shown: number; upgrades: 
 export type TeamApi = {
   list: () => Promise<core.TeamView[]>;
   create: (draft: Draft) => Promise<Answer>;
-  act: (body: { do: "resend" | "close" | "paid"; id: string } | { do: "approve"; id: string; name: string; agree: true } | { do: "sheet"; id: string; to: string }) => Promise<Answer>;
+  act: (body: { do: "resend" | "close" | "paid" | "balance"; id: string } | { do: "paylink"; id: string; payment: core.Payment; url: string } | { do: "approve"; id: string; name: string; agree: true } | { do: "sheet"; id: string; to: string }) => Promise<Answer>;
 };
 
 async function call<T>(body?: object): Promise<T> {
@@ -66,6 +66,8 @@ export const demoApi: TeamApi = {
     const [step, what]: [(a: core.Agreement) => core.Agreement, string] =
       body.do === "approve" ? [(a) => core.inkeySigns(a, { name: body.name, at: now }), "emails the signed PDF to the client and the salesperson"]
       : body.do === "paid" ? [(a) => core.markPaid(a), "tells the client their date is held"]
+      : body.do === "balance" ? [(a) => core.markBalancePaid(a), "tells the client they're paid up"]
+      : body.do === "paylink" ? [(a) => core.addPayLink(a, body.payment, body.url), "emails the client a Pay button"]
       : body.do === "sheet" ? [(a) => core.sendSheet(a, body.to), "emails the DJ their event sheet"]
       : body.do === "close" ? [(a) => core.close(a, true), "stops the client's link from being signed"]
       : [(a) => a, "emails the client their link again"];

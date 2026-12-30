@@ -1,21 +1,21 @@
+import Link from "next/link";
 import { Section } from "@/components/ui/Section";
-import { PoweredByCrateIQ } from "@/components/ui/CrateIQ";
 
 const steps = [
   {
     step: "01",
     title: "Tell Us How You Party",
-    body: "A few quick questions, or a simple hello. No music degree required.",
+    body: "Name a song you love, pick a DJ yourself, or just say hello. No music degree required.",
   },
   {
     step: "02",
     title: "Meet Your DJ",
-    body: "We introduce you to the DJ who fits. Then a free consultation via Zoom, FaceTime, phone, or in person, at your pace.",
+    body: "A free consultation with the DJ who fits, in person or from your couch.",
   },
   {
     step: "03",
     title: "Get a Custom Quote",
-    body: "A plan built around your event, venue, and vision — not a rigid package.",
+    body: "Built around your event, your venue, and what you want the night to feel like.",
   },
   {
     step: "04",
@@ -46,7 +46,9 @@ export function HowItWorks() {
           </div>
         ))}
       </div>
-      <PoweredByCrateIQ />
+      <Link href="/your-night#faq" className="mt-10 inline-block text-sm font-medium text-accent hover:text-primary-hover">
+        Good questions, straight answers →
+      </Link>
     </Section>
   );
 }

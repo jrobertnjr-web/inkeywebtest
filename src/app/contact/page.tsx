@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Section } from "@/components/ui/Section";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { parseMatch } from "@/content/match";
+import { byArtist } from "@/content/match";
 import { consultationMethods, djOptions, siteConfig } from "@/content/placeholders";
 
 export const metadata: Metadata = {
@@ -17,11 +17,11 @@ const methodsList = new Intl.ListFormat("en", { style: "long", type: "conjunctio
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ dj?: string | string[]; match?: string | string[] }>;
+  searchParams: Promise<{ dj?: string | string[]; song?: string | string[] }>;
 }) {
-  const { dj, match } = await searchParams;
+  const { dj, song } = await searchParams;
   const requestedDj = typeof dj === "string" && djOptions.includes(dj) ? dj : "";
-  const answers = parseMatch(match);
+  const lovedSong = typeof song === "string" ? byArtist(song.slice(0, 150)) : "";
 
   return (
     <Section>
@@ -38,16 +38,14 @@ export default async function ContactPage({
             </a>
           </p>
           <div id="booking-form" className="mt-10 scroll-mt-28">
-            {answers && requestedDj && (
+            {lovedSong && requestedDj && (
               <p className="mb-6 text-lg">
-                Good match. We filled in what you told us, so {requestedDj} knows your kind of fun.
+                Good taste. We saved your song below, so {requestedDj} already knows where to start.
               </p>
             )}
             <ContactForm
               defaultDj={requestedDj}
-              defaultEventType={answers?.eventType}
-              defaultLocation={answers?.location}
-              defaultNotes={answers?.notes}
+              defaultNotes={lovedSong && `A song we love: ${lovedSong}`}
             />
           </div>
         </div>

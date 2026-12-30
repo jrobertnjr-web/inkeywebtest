@@ -1,6 +1,6 @@
 // Quote maths for the leads' tool. This repo is public: no real prices, pay or costs belong here.
 // The owner's numbers live in the database and only reach the owner's own page.
-import { homeCity, matchDjs } from "@/content/match";
+import { teamMembers } from "@/content/placeholders";
 
 export type EventType = "wedding" | "corp" | "party";
 export type Gear = "dj" | "inkey" | "rent";
@@ -35,7 +35,7 @@ export type Prefs = { showLow: boolean; auto: boolean };
 export type OwnerData = { setup: Setup | null; values: Costs; prefs: Prefs; quotes: SavedQuote[]; leads: Lead[] };
 export type Published = { card: Card; at: number };
 
-export const homes: Record<string, string> = Object.fromEntries(matchDjs.map((dj) => [dj.name, homeCity(dj) ?? ""]));
+export const homes: Record<string, string> = Object.fromEntries(teamMembers.map((dj) => [dj.role.split(" — ")[0], dj.city]));
 export const defaultHours: Record<EventType, number> = { wedding: 5, corp: 4, party: 3 };
 export const newGig = (): Gig => ({
   type: "wedding", city: "Austin", dj: "DJ Musiek", hours: 5, gear: "dj", travel: "", rent: "", photo: "share", ups: {}, budget: "", client: "",
@@ -187,7 +187,7 @@ export function clientText(gig: Gig, quote: number, ups: Card["ups"]) {
     `${what}${gig.city === "Other" ? "" : ` in ${gig.city}`}, ${gig.hours} hours with ${gig.dj}`,
     `Total: ${usd(quote)}, plus any sales tax`,
     "",
-    "Includes your DJ and host, a planning call, sound, a wireless mic, dance floor lighting and backup gear.",
+    "Includes your DJ and host, a planning call, sound, a wireless mic and dance floor lighting.",
     ...(picked.length ? [`Upgrades: ${picked.join("; ")}.`] : []),
     "",
     "inkeydjcollective.com",

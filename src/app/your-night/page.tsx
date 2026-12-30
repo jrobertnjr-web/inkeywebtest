@@ -9,7 +9,6 @@ import {
   pricing,
   upgrades,
   weddingIncludes,
-  consultationMethods,
 } from "@/content/placeholders";
 
 export const metadata: Metadata = {
@@ -39,8 +38,7 @@ export default function YourNightPage() {
               ${pricing.wedding.toLocaleString("en-US")}
             </p>
             <p className="mt-4 max-w-sm text-sm text-muted">
-              Your final quote is built around your date, hours, and venue after
-              a free consultation.
+              Your date, hours, and venue set the final number.
             </p>
           </div>
           <div>
@@ -78,7 +76,7 @@ export default function YourNightPage() {
             </h2>
             <p className="mt-3 text-muted">
               Custom quote, built around your venue, guest count, and program.
-              Yes, even accounting will dance.
+              There&apos;s a song for every department.
             </p>
           </div>
           <div className="rounded-2xl border border-border p-8">
@@ -112,29 +110,13 @@ export default function YourNightPage() {
           <p className="text-sm text-muted">* Where your venue allows it.</p>
         </div>
 
-        <div className="mt-14">
-          <h2 className="font-display text-xl font-semibold">
-            Meet With Us
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-3">
-            {consultationMethods.map((method) => (
-              <li
-                key={method}
-                className="rounded-full bg-surface px-4 py-1.5 text-sm text-muted"
-              >
-                {method}
-              </li>
-            ))}
-          </ul>
-        </div>
-
         <div className="mt-10 flex flex-wrap items-center gap-6">
           <ButtonLink href="/contact">{yourNightContent.ctaLabel}</ButtonLink>
           <Link
-            href="/vibe-recommender"
+            href="/find-your-dj"
             className="text-sm font-medium text-accent hover:text-primary-hover"
           >
-            Not sure what fits? Try the Vibe Recommender →
+            Not sure who fits? Name a song you love →
           </Link>
         </div>
 

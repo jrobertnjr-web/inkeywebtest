@@ -30,7 +30,7 @@ export const navLinks = [
   { label: "The DJs", href: "/djs" },
   { label: "Your Night", href: "/your-night" },
   { label: "Moments", href: "/moments" },
-  { label: "Find Your DJ", href: "/#match" },
+  { label: "Find Your DJ", href: "/find-your-dj" },
   { label: "Book Now", href: "/contact" },
 ];
 
@@ -43,8 +43,6 @@ export const footerLinks = [
 // Only weddings carry a public starting price. Everything else is quoted.
 export const pricing = {
   wedding: 3150,
-  // The one price line on the home page, shown only after someone meets their DJ.
-  quiet: "Weddings begin at $3,150. Everything else is quoted around your event.",
 };
 
 // Budget ranges offered on the booking form. The first cut is the wedding starting price.
@@ -91,7 +89,7 @@ export const teamMembers = [
     role: "DJ Rosé — Music Sommelier",
     city: "Tampa",
     icon: "wine",
-    bio: "20+ years as a DJ, MC, and lighting engineer, so DJ Rosé hears the night and sees it too. He designs custom light shows that turn a dance floor into the photo everyone keeps. Intimate weddings, corporate events, club nights: he pairs the right track with the right light, every time.",
+    bio: "20+ years as a DJ, MC, and lighting engineer, so DJ Rosé hears the night and sees it too. He designs custom light shows that turn a dance floor into the photo everyone keeps. '90s R&B, hip-hop, club favorites: he pairs the right track with the right light, every time.",
     photo: "/images/team/jay-roseboro.jpg",
     crateiqCreator: true,
   },
@@ -111,15 +109,11 @@ export const djOptions = [
   ...teamMembers.map((member) => member.role.split(" — ")[0]),
 ];
 
-// confirmed note from live site
-export const noSalespeopleNote =
-  "Tell us who you'd like to work with, and we'll connect you directly.";
-
 // Real event photos from past inKey gigs. Keep captions friendly, never at a guest's expense.
 export const galleryImages = [
   { src: "/images/gallery/mcrae-dancefloor-1.jpg", alt: "Packed dance floor at the McRae wedding reception", caption: "Somebody always ends up in the middle." },
   { src: "/images/gallery/correa-dj-booth.jpg", alt: "DJ booth with purple uplighting at the Correa reception", caption: "Best view in the house." },
-  { src: "/images/gallery/mcrae-dancefloor-2.jpg", alt: "Guests dancing under a chandelier at the McRae wedding", caption: "The lights went blue. Nobody sat down." },
+  { src: "/images/gallery/mcrae-dancefloor-2.jpg", alt: "Guests dancing under a chandelier at the McRae wedding", caption: "The lights went blue. Everybody danced." },
   { src: "/images/gallery/mcrae-reception-wide.jpg", alt: "Wide shot of the McRae wedding reception dance floor", caption: "Dinner's over. Here we go." },
   { src: "/images/gallery/mcrae-atmosphere.jpg", alt: "Guests dancing under string lights at the McRae wedding", caption: "Grab a hand. Any hand." },
 ];
@@ -142,7 +136,7 @@ export const faqs = [
   },
   {
     q: "Can we choose our DJ?",
-    a: "Yes. That's the whole idea. Pick the DJ whose sound fits your crowd and we connect you directly. No salespeople, no hand-offs.",
+    a: "Yes. That's the whole idea. Pick the DJ whose sound fits your crowd, or name a song you love on Find Your DJ and we'll make the introduction.",
   },
   {
     q: "How do we lock in our date?",
@@ -153,32 +147,18 @@ export const faqs = [
     a: "Please do. Drop them in the booking form or share a Spotify playlist. Your DJ builds the set around your list, then reads the room live.",
   },
   {
-    q: "What happens if gear fails?",
-    a: "It's covered. Every booking runs on professional-grade sound and lighting with backup equipment on-site.",
-  },
-  {
     q: "Do you handle lighting too?",
     a: "Yes. DJ Rosé is a seasoned lighting engineer, and every wedding includes clean dance floor lighting. Uplighting in your colors, a monogram projection, and special effects are available as upgrades.",
   },
   {
     q: "How does the free consultation work?",
-    a: "Your choice: FaceTime, Zoom, Google Meet, phone, or in person. You talk to your DJ, not a salesperson, and there's zero pressure to book.",
+    a: "Your choice: FaceTime, Zoom, Google Meet, phone, or in person. You and your DJ talk through the night, and there's zero pressure to book.",
   },
   {
     q: "Where do you play?",
     a: "DJ Musiek, DJ Kickback, and DJ Skoolz are based in Austin, and DJ Rosé is based in Tampa. Any of them can travel, so choose the DJ you love and tell us where the party is. If your DJ travels, that cost is shown in your quote.",
   },
 ];
-
-// The home page leads with the experience, so its cost answer has no figures. The Your Night page keeps them.
-export const homeFaqs = faqs.map((item) =>
-  item.q === "How much does inKey cost?"
-    ? {
-        ...item,
-        a: "Every quote is personal. After a free consultation, your DJ builds it around your date, hours, venue, and upgrades.",
-      }
-    : item,
-);
 
 export const press = {
   name: "InFluential Magazine",
@@ -187,7 +167,7 @@ export const press = {
 };
 
 export const aboutContent = {
-  heading: "Trust us with the aux.",
+  heading: "Fluent in “Ooh, that’s my song!”",
   body: [
     "inKey started four years ago with a simple idea: bring together the DJs that DJ Musiek already knew and trusted, and put them under one name. Between them, that's over 70 years behind the decks.",
     "Every one of them has a different sound, from jazz to electronic and plenty in between. What they share is the habit of watching the crowd, not the clock. Your set is built around your people, and it moves when the room does.",
@@ -200,7 +180,6 @@ export const weddingIncludes = [
   "A planning call with your DJ",
   "Professional sound and a wireless mic",
   "Clean dance floor lighting",
-  "Backup gear on-site",
 ];
 
 // Quoted per event, so no prices here.
@@ -211,8 +190,8 @@ export const upgrades = [
   { name: "Dancing on a cloud", body: "A low cloud across the floor for your first dance.", venue: true },
   { name: "Cold sparks", body: "A fountain of sparkle for the big moment.", venue: true },
   { name: "Photo and video", body: "The night, captured by people who know where to stand." },
-  { name: "Photo booth", body: "Props, poses, and proof your uncle can dance." },
-  { name: "Extra hours", body: "For when nobody's ready to go home." },
+  { name: "Photo booth", body: "Props, poses, and pictures worth keeping." },
+  { name: "Extra hours", body: "For when the night is too good to end." },
 ];
 
 export const yourNightContent = {
@@ -222,24 +201,24 @@ export const yourNightContent = {
   ctaLabel: "Book a Free Consultation",
 };
 
-// Legal copy reflects what this codebase actually does (contact form via Resend, Vibe
-// Recommender via Anthropic). Deposit/cancellation terms below are pulled from the real
+// Legal copy reflects what this codebase actually does (contact form via Resend, Find
+// Your DJ via Anthropic). Deposit/cancellation terms below are pulled from the real
 // inKey booking agreement (Velasco/Alejandro proposal, Jul 2026). Recommend an attorney
 // review before relying on this in an actual dispute.
 export const legal = {
   privacyPolicy: `Last updated: December 30, 2026
 
 Information We Collect
-When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you leave a review, we collect your name, email address, event details, star rating, and the review you write. When you ask our team for a quote, we collect your name, email address, phone number, event date, event type, venue or city, guest count, budget, how you heard about us, and the quote we give you. When you use the Vibe Recommender tool, we collect the event type, mood, genres, guest count, and notes you enter.
+When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you leave a review, we collect your name, email address, event details, star rating, and the review you write. When you ask our team for a quote, we collect your name, email address, phone number, event date, event type, venue or city, guest count, budget, how you heard about us, and the quote we give you. When you use Find Your DJ, we collect the song you name.
 
 How We Use It
-We use this information only to respond to your inquiry, plan your event, and (for the Vibe Recommender) generate a sample genre and mood suggestion. We do not sell or rent your information to third parties, and we do not use it for advertising.
+We use this information only to respond to your inquiry, plan your event, and (for Find Your DJ) match your song to one of our DJs and suggest similar songs. We do not sell or rent your information to third parties, and we do not use it for advertising.
 
 Third-Party Service Providers
-Contact form messages are delivered using Resend, our email provider. Vibe Recommender submissions are sent to Anthropic's Claude API to generate a suggestion; the details you enter are transmitted to Anthropic for this single purpose. Booking requests, quotes, and reviews are also saved to our customer list in HubSpot so we can follow up. Quotes our team saves may also be kept in our quote tool's database, hosted by Upstash. These providers process your information on our behalf and are not permitted to use it for their own purposes.
+Contact form messages are delivered using Resend, our email provider. Songs entered in Find Your DJ are sent to Anthropic's Claude API to find a match; the song is transmitted to Anthropic for this single purpose. Booking requests, quotes, and reviews are also saved to our customer list in HubSpot so we can follow up. Quotes our team saves may also be kept in our quote tool's database, hosted by Upstash. These providers process your information on our behalf and are not permitted to use it for their own purposes.
 
 Data Retention
-We keep contact form submissions and quote details only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Vibe Recommender submissions are not stored after a response is generated. Reviews submitted through our review form are emailed to us; we only publish a review on this site, with your first name, if you check the box giving us permission.
+We keep contact form submissions and quote details only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Songs entered in Find Your DJ are not stored after a match is made, unless you carry one into a booking request. Reviews submitted through our review form are emailed to us; we only publish a review on this site, with your first name, if you check the box giving us permission.
 
 Cookies & Analytics
 This site does not use analytics or advertising trackers. The only cookie it sets keeps inKey team members signed in to our quote tool. If that changes, this policy will be updated first.
@@ -256,7 +235,7 @@ We may update this policy from time to time. The current version will always be 
 Contact
 Questions about this policy can be sent through the contact form on this site or by calling (512) 522-6023.`,
 
-  termsOfUse: `Last updated: December 5, 2026
+  termsOfUse: `Last updated: December 30, 2026
 
 Eligibility & Events for Minors
 You must be 18 or older to request a quote or book our services. If your event honors a minor (such as a child's birthday, sweet sixteen, graduation, or school event), the booking agreement and retainer must be completed by a parent or legal guardian, who is responsible for the terms of that agreement.
@@ -274,7 +253,7 @@ Substitute DJ
 If your assigned DJ becomes unable to perform due to illness, emergency, or other unforeseen circumstances, we will provide a qualified substitute DJ from the collective. If no substitute can be provided, we will refund all amounts you have paid.
 
 Equipment & Performance
-We provide professional-grade audio equipment and, where noted in your package, backup equipment on-site. We are not liable for performance issues caused by venue restrictions (power, noise ordinances, space), circumstances outside our control, or third-party vendor failures.
+We provide professional-grade audio equipment. We are not liable for performance issues caused by venue restrictions (power, noise ordinances, space), circumstances outside our control, or third-party vendor failures.
 
 Liability
 Our liability for any claim arising from services provided is limited to the amount paid for those services. We are not liable for indirect, incidental, or consequential damages. This site's general terms do not replace the liability and insurance terms in your signed booking agreement.

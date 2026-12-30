@@ -7,7 +7,7 @@ const routes = [
   { path: "/your-night", priority: 0.9 },
   { path: "/moments", priority: 0.7 },
   { path: "/stories/mcrae-wedding", priority: 0.7 },
-  { path: "/vibe-recommender", priority: 0.6 },
+  { path: "/find-your-dj", priority: 0.7 },
   { path: "/contact", priority: 0.9 },
   { path: "/privacy-policy", priority: 0.2 },
   { path: "/terms-of-use", priority: 0.2 },

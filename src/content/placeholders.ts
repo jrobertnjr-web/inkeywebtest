@@ -140,7 +140,7 @@ export const faqs = [
   },
   {
     q: "How do we lock in our date?",
-    a: "A signed agreement and a 50% non-refundable retainer hold your date. The balance is due 14 days before the event.",
+    a: "A signed agreement and a 50% retainer hold your date. The balance is due 14 days before the event. Cancel before then and you'll never owe more than your retainer.",
   },
   {
     q: "Can we send must-plays and do-not-plays?",
@@ -243,26 +243,26 @@ You must be 18 or older to request a quote or book our services. If your event h
 Booking & Quotes
 Pricing shown on this site is a starting range. A final quote is provided after a free consultation and is based on your event's date, duration, location, and requested services. A quote is not a confirmed booking.
 
-Deposit & Payment
-A 50% non-refundable retainer is required to reserve your date. The remaining balance is due no later than 14 days before the event. A date is not held until the signed agreement and retainer are received.
+Retainer & Payment
+A 50% retainer is required to reserve your date. The remaining balance is due 14 days before the event. If you book 14 days or fewer before the event, the full amount is due when you sign. A date is held once you and inKey have both signed the agreement and your first payment has arrived.
 
 Cancellations & Rescheduling
-If you cancel more than 30 days before the event, you forfeit the retainer only — the remaining balance will not be charged. If you cancel 30 days or fewer before the event, you remain responsible for the full remaining balance. Date changes are subject to DJ availability and must be agreed upon in writing.
+If your event is more than 30 days away when you sign, you can cancel within 3 days after signing for a full refund. After that, if you cancel more than 90 days before the event, we refund half of the retainer. If you cancel 15 to 90 days before, we keep the retainer and you owe nothing more. If you cancel 14 days or fewer before, the full amount is due, less anything we earn by rebooking your date after any added costs. You can move your event once at no charge with 30 days' notice if a DJ is available and the new date is within 12 months of the original. After a date change, the half-retainer refund no longer applies.
 
 Substitute DJ
-If your assigned DJ becomes unable to perform due to illness, emergency, or other unforeseen circumstances, we will provide a qualified substitute DJ from the collective. If no substitute can be provided, we will refund all amounts you have paid.
+If your assigned DJ can't perform because of illness or an emergency, we will offer a qualified substitute DJ. You can accept the substitute or get back everything you've paid. If we have no substitute, you get back everything you've paid.
 
 Equipment & Performance
 We provide professional-grade audio equipment. We are not liable for performance issues caused by venue restrictions (power, noise ordinances, space), circumstances outside our control, or third-party vendor failures.
 
 Liability
-Our liability for any claim arising from services provided is limited to the amount paid for those services. We are not liable for indirect, incidental, or consequential damages. This site's general terms do not replace the liability and insurance terms in your signed booking agreement.
+Our liability for any claim arising from services provided is limited to the amount paid for those services. We are not liable for indirect, incidental, or consequential damages. If anything on this site differs from your signed booking agreement, the signed agreement applies.
 
 Force Majeure
-Neither party is liable for failure to perform due to events beyond reasonable control, including severe weather, venue closure, or other emergencies. In such cases we will work in good faith to reschedule or refund according to the circumstances.
+Neither party is at fault if severe weather, venue closure, a government order or another emergency makes the event unsafe or impossible. We will work with you on a new date. If we can't agree on one, we will refund what you've paid, less costs we already spent on your event and can't recover.
 
 Photo & Video
-We may photograph or record portions of an event for portfolio and marketing use unless you tell us in writing beforehand that you'd prefer we not.
+We may take photos or video of our setup and performance. We'll ask you before we share anything that shows recognizable guests.
 
 Governing Law
 These terms are governed by the laws of the State of Texas.

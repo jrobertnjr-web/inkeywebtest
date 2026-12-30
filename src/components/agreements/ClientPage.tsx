@@ -24,7 +24,7 @@ export function ClientPage({ first, demo, team }: { first: ClientView; demo?: bo
     a.status === "closed" ? ["This agreement is closed", "It's no longer open to sign. Please contact us if you still need a DJ, and we'll make you a new one."]
     : expired ? ["This agreement has expired", "We'd still love to play your event. Please contact us, and we'll send you a new one."]
     : open ? ["Your agreement", `Take your time and read it through. If it all looks right, sign at the bottom by ${longDate(a.expires)}.`]
-    : a.status === "signed" ? ["Thank you. We have your signature.", `James at inKey signs next, and then we'll email you the finished copy. ${money(due)} is due now, and we'll send the payment details separately. Your date is held once both are done.`]
+    : a.status === "signed" ? ["Thank you. We have your signature.", `James at inKey signs next, within one business day, and then we'll email you the finished copy. ${money(due)} is due now, and we'll send the payment details separately. Your date is held once both are done.`]
     : a.status === "approved" ? ["Signed by both of us", `Your date is held as soon as we have your payment of ${money(due)}. If you've already sent it, thank you.`]
     : ["You're booked", `${longDate(a.date)} is yours. See you on the dance floor.`];
 
@@ -47,7 +47,7 @@ export function ClientPage({ first, demo, team }: { first: ClientView; demo?: bo
           ) : (
             <SignForm button="Sign agreement" onSign={sign}
               consent={`I'm 18 or older and can sign for ${a.client}. I've read this agreement, I accept it, and I agree to sign and receive it electronically.`}>
-              <p className="mt-3 text-muted">{money(due)} is due when you sign. We&apos;ll send you the payment details, so you don&apos;t pay on this page.</p>
+              <p className="mt-3 text-muted">{money(due)} is due when you sign{due < a.total && `, and ${money(split(a.total, a.date).balance)} is due by ${longDate(split(a.total, a.date).balanceDue)}`}. We&apos;ll send you the payment details, so you don&apos;t pay on this page.</p>
             </SignForm>
           )}
           <p className="mt-4 text-sm text-muted">Something to change, or want a paper copy? Call or text <a href={siteConfig.phoneHref} className="text-foreground underline">{siteConfig.phone}</a> before you sign.</p>

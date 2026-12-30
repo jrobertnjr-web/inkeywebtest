@@ -8,8 +8,9 @@ import { aboutContent, teamMembers } from "@/content/placeholders";
 import { CrateIQLink, CrateIQLogo } from "@/components/ui/CrateIQ";
 
 export const metadata: Metadata = {
-  title: "About",
-  description: aboutContent.heading,
+  title: "The DJs",
+  description:
+    "Meet the wedding and event DJs of inKey DJ Collective in Austin and Tampa: who they are, what they play, and how to book them.",
 };
 
 const roleIcons: Record<string, React.ReactNode> = {
@@ -81,7 +82,7 @@ const atAGlance: { label: string; value: string; icon: React.ReactNode }[] = [
   },
 ];
 
-export default function AboutPage() {
+export default function DjsPage() {
   return (
     <>
       <Section className="border-b border-border">
@@ -128,10 +129,12 @@ export default function AboutPage() {
           id="team"
           className="scroll-mt-28 font-display text-2xl font-semibold sm:text-3xl"
         >
-          The Team
+          Who&apos;s Behind the Decks
         </h2>
         <div className="mt-8 grid gap-6 sm:auto-rows-fr sm:grid-cols-2">
-          {teamMembers.map((member) => (
+          {teamMembers.map((member) => {
+            const [djName, title] = member.role.split(" — ");
+            return (
             <div
               key={member.name}
               className="group relative flex flex-col items-start gap-6 overflow-hidden rounded-2xl border border-border p-7 lg:flex-row"
@@ -151,12 +154,12 @@ export default function AboutPage() {
                 {roleIcons[member.icon]}
               </svg>
               <div className="relative aspect-[4/5] w-32 shrink-0 overflow-hidden rounded-2xl bg-border">
-                <Portrait src={member.photo} alt={member.name} />
+                <Portrait src={member.photo} alt={`${djName}, ${member.name}`} />
               </div>
               <div className="relative flex flex-1 flex-col self-stretch">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-display text-2xl font-light">
-                    {member.name}
+                    {djName}
                   </h3>
                   {member.founder && (
                     <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted">
@@ -165,9 +168,9 @@ export default function AboutPage() {
                   )}
                 </div>
                 <p className="mt-2 text-[11px] uppercase leading-relaxed tracking-[0.25em] text-accent">
-                  {member.role}
+                  {title}
                 </p>
-                <p className="mt-2 text-sm text-muted">Based in {member.city}, available to travel</p>
+                <p className="mt-2 text-sm text-muted">{member.name}. Based in {member.city}, available to travel</p>
                 {"crateiqCreator" in member && member.crateiqCreator && (
                   <div className="mt-4 rounded-2xl bg-gradient-to-r from-[#6ea0ff]/70 via-[#6ea0ff]/10 to-[#6ea0ff]/45 p-px shadow-[0_0_28px_-14px_rgba(42,107,239,0.7)]">
                     <div className="flex items-center justify-between gap-3 rounded-[3px] bg-background bg-[radial-gradient(ellipse_70%_130%_at_85%_50%,rgba(42,107,239,0.22),transparent)] py-1.5 pl-4 pr-1.5">
@@ -198,15 +201,16 @@ export default function AboutPage() {
                 )}
                 <div className="mt-auto pt-5">
                   <Link
-                    href={`/contact?dj=${encodeURIComponent(member.role.split(" — ")[0])}#booking-form`}
+                    href={`/contact?dj=${encodeURIComponent(djName)}#booking-form`}
                     className="flex w-fit border-b border-accent/50 pb-1 text-xs uppercase tracking-[0.18em] text-accent transition-colors hover:border-foreground hover:text-foreground"
                   >
-                    Book {member.role.split(" — ")[0]}
+                    Book {djName}
                   </Link>
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </Section>
 

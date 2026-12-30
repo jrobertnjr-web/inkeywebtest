@@ -4,18 +4,19 @@ import { GalleryGrid } from "@/components/gallery/GalleryGrid";
 import { HighlightVideo } from "@/components/gallery/HighlightVideo";
 
 export const metadata: Metadata = {
-  title: "Gallery",
-  description: "Photos from past events curated by inKey DJ Collective.",
+  title: "Moments: Event Photos and Video",
+  description: "Photos and video from real weddings and receptions played by inKey DJ Collective.",
 };
 
-export default function GalleryPage() {
+export default function MomentsPage() {
   return (
     <Section size="wide">
       <h1 className="font-display text-4xl font-semibold sm:text-5xl">
-        Gallery
+        You had to be there.
       </h1>
       <p className="mt-4 max-w-2xl text-muted">
-        A look at some of the moments we&apos;ve helped create.
+        Good thing somebody brought a camera. Real nights, real guests, no
+        stock photos.
       </p>
       <a
         href="/stories/mcrae-wedding"

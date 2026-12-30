@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { z } from "zod";
 import * as core from "@/lib/agreements/core";
 import * as mail from "@/lib/agreements/email";
+import { crmReady, saveAgreementStep, type AgreementStep } from "@/lib/crm";
 import { checkPrice, gig } from "@/lib/quotes/check";
+import { eventNames } from "@/lib/quotes/pricing";
 import * as store from "@/lib/quotes/store";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
@@ -50,6 +52,25 @@ async function mailed(work: Promise<unknown>, warning: string) {
   }
 }
 
+/** Moves the client's HubSpot booking along. The agreement never waits on it: if HubSpot is down, the team gets a warning. */
+async function track(step: AgreementStep, a: core.Agreement) {
+  if (!crmReady()) return undefined;
+  try {
+    await saveAgreementStep(
+      step,
+      { name: a.client, email: a.email, phone: a.phone, eventType: eventNames[a.event.type], dj: a.event.dj, date: a.date, amount: a.total, sentBy: a.by.name },
+      await store.knownBookings(a.email),
+      (booking) => store.rememberBooking(a.email, booking),
+    );
+    return undefined;
+  } catch (error) {
+    console.error("Could not update the booking in HubSpot", error instanceof Error ? error.message : error);
+    return "HubSpot didn't update, so move this booking there yourself.";
+  }
+}
+/** Emails and HubSpot run side by side, and any warnings come back together. */
+const both = async (...work: Promise<string | undefined>[]) => (await Promise.all(work)).filter(Boolean).join(" ") || undefined;
+
 export async function GET() {
   if (!store.storeReady) return fail("Not set up yet.", 503);
   try {
@@ -83,6 +104,7 @@ export async function POST(request: NextRequest) {
       if (input.print !== found.print) return fail("Please reload the page and read the agreement again.", 409);
       const signed = await store.changeAgreement(found.id, (a) => core.clientSigns(a, { name: input.name, at: Date.now(), ip, device }));
       if (!signed) return fail("We can't find this agreement. Please contact us.", 404);
+      after(() => track("signed", signed));
       await mailed(mail.mailSigned(signed, store.owners()), "");
       return reply({ ok: true, agreement: core.clientView(signed) });
     }
@@ -106,7 +128,7 @@ export async function POST(request: NextRequest) {
       });
       a.print = store.fingerprint(core.contractText(a));
       await store.addAgreement(a);
-      return reply({ agreement: core.teamView(a), warning: await mailed(mail.mailClient(a), "Saved, but the email didn't go out. Copy the client's link and send it yourself.") });
+      return reply({ agreement: core.teamView(a), warning: await both(mailed(mail.mailClient(a), "Saved, but the email didn't go out. Copy the client's link and send it yourself."), track("sent", a)) });
     }
 
     // Salespeople can only touch the agreements they sent.
@@ -123,12 +145,13 @@ export async function POST(request: NextRequest) {
       if (await mailed(mail.mailClient(found), "failed")) return fail("The email didn't go out. Please try again.", 502);
     } else if (input.do === "close") {
       a = await change((x) => core.close(x, owner));
+      warning = await track("closed", a);
     } else if (input.do === "approve") {
       a = await change((x) => core.inkeySigns(x, { name: input.name, at: Date.now(), ip, device }));
-      warning = await mailed(mail.mailApproved(a), "Signed and saved, but the email with the PDF didn't go out. Download the PDF and send it yourself.");
+      warning = await both(mailed(mail.mailApproved(a), "Signed and saved, but the email with the PDF didn't go out. Download the PDF and send it yourself."), track("approved", a));
     } else if (input.do === "paid") {
       a = await change((x) => core.markPaid(x));
-      warning = await mailed(mail.mailPaid(a), "Saved, but the confirmation email didn't go out. Let the client know yourself.");
+      warning = await both(mailed(mail.mailPaid(a), "Saved, but the confirmation email didn't go out. Let the client know yourself."), track("paid", a));
     } else {
       if (found.status !== "paid") return fail("The event sheet goes out once the retainer is in.", 409);
       if (await store.overLimit(`sheet:${found.id}`, 10, 86_400)) return fail("That's been sent several times today.", 429);

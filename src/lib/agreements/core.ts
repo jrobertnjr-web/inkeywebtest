@@ -1,7 +1,7 @@
 // What an agreement is and how it moves from sent to booked. No database or email here, so the
 // live site and the made-up preview follow exactly the same rules. This repo is public: no real clients or prices.
 import { eventNames, type EventType } from "@/lib/quotes/pricing";
-import { terms, termsIntro, type Section } from "./terms";
+import { shortVersion, termsFor, type Section } from "./terms";
 
 export type Details = {
   client: string;
@@ -31,7 +31,9 @@ export type Agreement = Details & {
   by: { email: string; name: string };
   at: number;
   status: Status;
+  /** The first wording opened with formal paragraphs. New agreements open with the short version instead. */
   intro: string[];
+  short?: string[];
   terms: Section[];
   /** Fingerprint of exactly what the client was shown and signed. */
   print?: string;
@@ -87,6 +89,8 @@ export function defaultExpiry(date: string, from: string) {
 }
 export const isExpired = (a: Pick<Agreement, "status" | "expires">, now = Date.now()) => a.status === "sent" && a.expires < today(now);
 
+export const docTitle = (a: Pick<Agreement, "short">) => (a.short ? "Your Booking Agreement" : "Sales Agreement");
+
 /** Page one of the agreement, the same everywhere it appears. */
 export function bookingRows(a: ClientView): [string, string][] {
   return [
@@ -104,21 +108,21 @@ export function priceRows(a: ClientView, on = today()): { label: string; value: 
   const { retainer, balance, balanceDue } = split(a.total, a.date);
   const day = a.clientSign ? today(a.clientSign.at) : on;
   const items = [
-    { label: `DJ services: ${eventNames[a.event.type]}, ${a.event.hours} hours`, value: "Included" },
+    { label: `${a.short ? a.event.dj : "DJ services"}: ${eventNames[a.event.type]}, ${a.event.hours} hours`, value: "Included" },
     ...a.event.upgrades.map((label) => ({ label, value: "Included" })),
-    { label: "Total Fee, plus any sales tax", value: money(a.total), strong: true },
+    { label: a.short ? "Total Fee" : "Total Fee, plus any sales tax", value: money(a.total), strong: true },
   ];
-  if (isLate(a.date, day)) return [...items, { label: "Due when the Client signs (event is 14 days away or fewer)", value: money(a.total) }];
+  if (isLate(a.date, day)) return [...items, { label: "Due when you sign (your event is 14 days away or fewer)", value: money(a.total) }];
   return [
     ...items,
-    { label: "Retainer (50% of the Total Fee, due when the Client signs)", value: money(retainer) },
+    { label: "Retainer (50% of the Total Fee, due when you sign)", value: money(retainer) },
     { label: `Balance (due no later than ${longDate(balanceDue)})`, value: money(balance) },
   ];
 }
 
 /** Everything the client is agreeing to, as one string. Its fingerprint proves nothing changed after signing. */
 export const contractText = (a: ClientView) =>
-  JSON.stringify([bookingRows(a), a.total, a.date, a.event.type, a.event.hours, a.event.upgrades, a.intro, a.terms]);
+  JSON.stringify([bookingRows(a), a.total, a.date, a.event.type, a.event.hours, a.event.upgrades, a.intro, a.terms, ...(a.short ? [a.short, a.event.dj] : [])]);
 
 export class Refused extends Error {}
 
@@ -131,9 +135,9 @@ export function checkDetails(d: Details, now = Date.now()) {
   if (!(d.total > 0)) throw new Refused("Add the total price.");
 }
 
-export function create(input: { ids: { id: string; token: string; sheet: string }; details: Details; event: Event; quoted: number; by: Agreement["by"] }, now = Date.now()): Agreement {
+export function create(input: { ids: { id: string; token: string; sheet: string }; details: Details; event: Event; quoted: number; by: Agreement["by"]; /** Only the server knows it. */ mailingAddress?: string }, now = Date.now()): Agreement {
   checkDetails(input.details, now);
-  return { ...input.details, ...input.ids, event: input.event, quoted: input.quoted, by: input.by, at: now, status: "sent", intro: termsIntro, terms };
+  return { ...input.details, ...input.ids, event: input.event, quoted: input.quoted, by: input.by, at: now, status: "sent", intro: [], short: shortVersion, terms: termsFor(input.mailingAddress ?? "[inKey’s mailing address is added when this is sent]") };
 }
 
 export function clientSigns(a: Agreement, sign: Signature): Agreement {
@@ -185,10 +189,10 @@ export function clientView(a: Agreement): ClientView {
 }
 
 /** The team's list. Leaves out the terms (they're on the client's page) and the signers' network details. */
-export type TeamView = Omit<Agreement, "intro" | "terms">;
+export type TeamView = Omit<Agreement, "intro" | "short" | "terms">;
 export function teamView(a: Agreement): TeamView {
-  const { intro, terms: wording, ...rest } = a;
-  void intro; void wording;
+  const { intro, short, terms: wording, ...rest } = a;
+  void intro; void short; void wording;
   const plain = (s?: Signature) => s && { name: s.name, at: s.at };
   return { ...rest, clientSign: plain(a.clientSign), inkeySign: plain(a.inkeySign) };
 }

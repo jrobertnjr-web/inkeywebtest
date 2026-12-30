@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import { bookingRows, priceRows, stamp, type Agreement } from "./core";
+import { legalName } from "./terms";
+import { bookingRows, docTitle, priceRows, stamp, type Agreement } from "./core";
 
 const W = 612, H = 792, M = 54, INNER = W - M * 2;
 const indigo = rgb(0x23 / 255, 0x2c / 255, 0x65 / 255), blue = rgb(0x0a / 255, 0x68 / 255, 0xb3 / 255), ink = rgb(0.18, 0.19, 0.24), line = rgb(0.8, 0.82, 0.88), tint = rgb(0.94, 0.95, 0.98), white = rgb(1, 1, 1);
@@ -79,7 +80,7 @@ export async function agreementPdf(a: Agreement): Promise<Uint8Array> {
 
   const final = a.clientSign && a.inkeySign;
   newPage();
-  text("SALES AGREEMENT", { size: 18, font: bold, color: indigo, gap: 2 });
+  text(docTitle(a).toUpperCase(), { size: 18, font: bold, color: indigo, gap: 2 });
   if (a.status === "closed") text("CLOSED. This agreement is not in effect.", { font: bold, color: blue });
   else if (!final) text("NOT FINAL. This copy becomes an agreement only when both parties have signed.", { font: bold, color: blue });
   heading("Booking Details");
@@ -89,27 +90,38 @@ export async function agreementPdf(a: Agreement): Promise<Uint8Array> {
   row("ITEM", "PRICE", 380, { head: true });
   for (const p of priceRows(a)) row(p.label, p.value, 380, { strong: p.strong });
 
+  const bullet = (t: string) => {
+    room(14);
+    page.drawText("•", { x: M + 6, y: y - 9, size: 9, font: regular, color: ink });
+    text(t, { x: M + 18, gap: 2 });
+  };
+  if (a.short) {
+    y -= 8;
+    heading("The short version");
+    a.short.forEach(bullet);
+    text("The full terms on the next pages are what count.", { gap: 2 });
+  }
+
   newPage();
   text("Terms and Conditions", { size: 14, font: bold, color: indigo });
   a.intro.forEach((t) => text(t));
   a.terms.forEach((s, i) => {
     heading(`${i + 1}. ${s.title}`, 10.5);
-    for (const p of s.points) {
-      room(14);
-      page.drawText("•", { x: M + 6, y: y - 9, size: 9, font: regular, color: ink });
-      text(p, { x: M + 18, gap: 2 });
-    }
+    s.points.forEach(bullet);
+    if (s.strong) text(s.strong, { font: bold, x: M + 18, gap: 2 });
   });
   y -= 4;
   room(96);
-  row("CLIENT", "INKEY DJ COLLECTIVE", INNER / 2, { head: true });
+  row("CLIENT", a.short ? legalName.toUpperCase() : "INKEY DJ COLLECTIVE", INNER / 2, { head: true });
   const sign = (label: string, c?: string, i?: string) => row(`${label}: ${c ?? ""}`, `${label}: ${i ?? ""}`, INNER / 2);
   sign("Signed electronically by", a.clientSign?.name, a.inkeySign?.name);
   sign("Name", a.client, "James Nelson, Founder");
   sign("Date", a.clientSign && stamp(a.clientSign.at), a.inkeySign && stamp(a.inkeySign.at));
 
   if (a.clientSign) {
-    newPage();
+    // Shares the signature page when there's room for all of it.
+    if (y < 400) newPage();
+    else y -= 28;
     text("Signing record", { size: 14, font: bold, color: indigo });
     const log: [string, string | undefined][] = [
       ["Agreement number", a.id],

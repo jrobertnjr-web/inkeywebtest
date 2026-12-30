@@ -113,6 +113,8 @@ export async function POST(request: NextRequest) {
     const owner = user.role === "owner";
 
     if (input.do === "create") {
+      const mailingAddress = process.env.INKEY_MAILING_ADDRESS?.trim();
+      if (!mailingAddress) return fail("inKey's mailing address isn't set up yet, so this can't be sent. Tell James.", 503);
       if (await store.overLimit(`agreement:${user.email}`, 40, 3600)) return fail("Too many agreements. Please wait a while.", 429);
       const price = await checkPrice(user, input.gig, input.shown);
       if ("error" in price) return fail(price.error, price.status);
@@ -120,6 +122,7 @@ export async function POST(request: NextRequest) {
       if (!owner && total > price.quote) return fail("The total can't be more than the quote.", 400);
       if (!owner && total < (price.low ?? price.quote)) return fail(price.low === null ? "Check with James before going below the quote." : "That's below the lowest price. Check with James.", 400);
       const a = core.create({
+        mailingAddress,
         ids: { id: randomUUID(), token: store.newToken(), sheet: store.newToken() },
         details: input.details,
         event: { type: input.gig.type, dj: input.gig.dj, hours: input.gig.hours, upgrades: price.upgrades },

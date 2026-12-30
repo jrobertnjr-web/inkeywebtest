@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { bookingRows, priceRows, stamp, type ClientView } from "@/lib/agreements/core";
+import { legalName } from "@/lib/agreements/terms";
+import { bookingRows, docTitle, priceRows, stamp, type ClientView } from "@/lib/agreements/core";
 
 const h2 = "mt-8 mb-3 text-lg font-medium text-[#232c65]";
 
@@ -8,7 +9,7 @@ export function AgreementDoc({ a }: { a: ClientView }) {
   return (
     <article className="rounded-sm bg-[#fbfaf6] px-5 py-8 text-[0.9375rem] leading-relaxed text-[#2e303d] sm:px-10 sm:py-10" data-testid="agreement">
       <Image src="/images/logo/logo-primary-color.png" alt="inKey DJ Collective" width={1146} height={434} loading="eager" className="h-auto w-40" />
-      <h1 className="mt-6 text-2xl font-medium text-[#232c65]">Sales Agreement</h1>
+      <h1 className="mt-6 text-2xl font-medium text-[#232c65]">{docTitle(a)}</h1>
       <h2 className={h2}>Booking Details</h2>
       <dl className="border border-[#c9cedd]">
         {bookingRows(a).map(([label, value]) => (
@@ -27,6 +28,13 @@ export function AgreementDoc({ a }: { a: ClientView }) {
           </div>
         ))}
       </dl>
+      {a.short && (
+        <>
+          <h2 className={h2}>The short version</h2>
+          <ul className="list-disc space-y-1.5 pl-5">{a.short.map((t) => <li key={t}>{t}</li>)}</ul>
+          <p className="mt-3 text-sm">The full terms below are what count.</p>
+        </>
+      )}
       <h2 className={h2}>Terms and Conditions</h2>
       {a.intro.map((t) => <p key={t} className="mb-3">{t}</p>)}
       <ol>
@@ -34,12 +42,13 @@ export function AgreementDoc({ a }: { a: ClientView }) {
           <li key={section.title}>
             <h3 className="mt-6 mb-2 font-medium text-[#232c65]">{i + 1}. {section.title}</h3>
             <ul className="list-disc space-y-1.5 pl-5">{section.points.map((t) => <li key={t}>{t}</li>)}</ul>
+            {section.strong && <p className="mt-3 font-semibold">{section.strong}</p>}
           </li>
         ))}
       </ol>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <Signed title="Client" name={a.client} sign={a.clientSign} />
-        <Signed title="inKey DJ Collective" name="James Nelson, Founder" sign={a.inkeySign} />
+        <Signed title={a.short ? legalName : "inKey DJ Collective"} name="James Nelson, Founder" sign={a.inkeySign} />
       </div>
     </article>
   );

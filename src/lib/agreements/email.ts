@@ -44,7 +44,7 @@ export const mailClient = (a: Agreement) =>
     subject: `Your inKey agreement for ${longDate(a.date)}`,
     lines: [
       `Hi ${first(a.client)},`,
-      `Your agreement for ${longDate(a.date)} is ready. You can read it and sign it on your phone or computer.`,
+      `Your agreement for ${longDate(a.date)} with ${a.event.dj} is ready. You can read it and sign it on your phone or computer.`,
       `Please sign by ${longDate(a.expires)}. Your date is held once you've signed, James at inKey has signed, and your payment is in.`,
       "This link is private to you, so please don't forward it. Questions? Just reply to this email.",
     ],
@@ -58,7 +58,7 @@ export const mailSigned = (a: Agreement, owners: string[]) =>
       subject: `Approve and sign: ${a.client}, ${longDate(a.date)}`,
       lines: [
         `${a.client} signed the agreement for ${longDate(a.date)}. The total is ${money(a.total)}, and ${money(a.due ?? 0)} is due now. ${a.by.name} sent it.`,
-        "It isn't final until you approve and sign it.",
+        "It isn't final until you approve and sign it. We promise clients an answer within one business day.",
       ],
       button: ["Review and sign", teamLink],
     }),
@@ -69,7 +69,7 @@ export const mailSigned = (a: Agreement, owners: string[]) =>
       subject: "We have your signature",
       lines: [
         `Hi ${first(a.client)},`,
-        `Thank you for signing. James at inKey signs next, and then we'll email you the finished copy.`,
+        `Thank you for signing. James at inKey signs next, within one business day, and then we'll email you the finished copy.`,
         `${money(a.due ?? 0)} is due now. We'll send you the payment details separately. Your date is held once both signatures and that payment are in.`,
       ],
     }),

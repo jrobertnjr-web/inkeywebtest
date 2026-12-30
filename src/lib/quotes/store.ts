@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
+import type { KnownBooking } from "@/lib/crm";
 import { withNewSettings, type Costs, type Lead, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
 
 // Upstash Redis over REST. Vercel's Upstash integration adds the KV_ names by itself.
@@ -112,6 +113,19 @@ export const saveQuote = (q: SavedQuote) => redis("HSET", `${K}saved`, q.id, JSO
 export const deleteQuote = (id: string) => redis("HDEL", `${K}saved`, id);
 export const addLead = (l: Lead) => redis("HSET", `${K}leads`, l.email, JSON.stringify(l));
 export const removeLead = (email: string) => redis("HDEL", `${K}leads`, email);
+
+export const leadName = async (email: string) => {
+  const raw = await redis<string | null>("HGET", `${K}leads`, email);
+  return raw ? (JSON.parse(raw) as Lead).name : null;
+};
+
+// Which HubSpot booking goes with a client's email. Ids and dates only: client details live in HubSpot.
+const bookingsKey = (email: string) => `bookings:${hash(cleanEmail(email))}`;
+export const knownBookings = async (email: string) => (await read<KnownBooking[]>(bookingsKey(email))) ?? [];
+export async function rememberBooking(email: string, booking: KnownBooking) {
+  const others = (await knownBookings(email)).filter((b) => b.date !== booking.date);
+  await write(bookingsKey(email), [...others, booking]);
+}
 
 export async function getOwnerData(): Promise<OwnerData> {
   const [setup, values, prefs, quotes, leads] = await Promise.all([

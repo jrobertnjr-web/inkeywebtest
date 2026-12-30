@@ -30,13 +30,13 @@ export const Note = ({ children, live }: { children: ReactNode; live?: boolean }
   <p role={live ? "status" : undefined} className="mt-2 text-sm text-muted">{children}</p>
 );
 
-export function Field({ label, note, before, after, ...props }: { label: string; note?: string; before?: string; after?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+export function Field({ label, note, before, after, className = "", ...props }: { label: string; note?: string; before?: string; after?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="block">
       <span className="mb-3 block text-sm font-medium">{label}</span>
       <span className="relative block">
         {before && <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted">{before}</span>}
-        <input type="text" {...props} className={`${inputClass} ${before ? "pl-8" : ""} ${after ? "pr-9" : ""}`} />
+        <input type="text" {...props} className={`${inputClass} ${before ? "pl-8" : ""} ${after ? "pr-9" : ""} ${className}`} />
         {after && <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted">{after}</span>}
       </span>
       {note && <span className="mt-2 block text-sm text-muted">{note}</span>}

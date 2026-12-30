@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
-import { cardIsSound, makeCard, withNewSettings } from "@/lib/quotes/pricing";
+import { crmReady, saveQuoteLead } from "@/lib/crm";
+import { allCosts, cardIsSound, cardPrice, eventNames, fullPrice, heardFromOptions, homes, makeCard, withNewSettings } from "@/lib/quotes/pricing";
 import * as store from "@/lib/quotes/store";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
@@ -35,6 +36,16 @@ const setup = z.object({
   notes: z.record(z.string(), z.string().max(400)),
 });
 
+const client = z.object({
+  name: z.string().trim().min(1).max(200),
+  email,
+  phone: z.string().trim().max(40),
+  date: z.union([z.literal(""), z.iso.date()]),
+  venue: z.string().trim().max(200),
+  guests: z.string().trim().max(20),
+  heardFrom: z.union([z.literal(""), z.enum(heardFromOptions)]),
+});
+
 const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("code"), email }),
   z.object({ do: z.literal("verify"), email, code: z.string().trim().regex(/^\d{6}$/) }),
@@ -47,6 +58,7 @@ const action = z.discriminatedUnion("do", [
     publish: z.boolean(),
   }),
   z.object({ do: z.literal("saveQuote"), name: z.string().trim().min(1).max(200), gig, quote: amount, low: amount }),
+  z.object({ do: z.literal("saveClient"), client, gig, shown: amount }),
   z.object({ do: z.literal("deleteQuote"), id: z.string().max(60) }),
   z.object({ do: z.literal("addLead"), name: z.string().trim().min(1).max(100), email }),
   z.object({ do: z.literal("removeLead"), email }),
@@ -63,6 +75,59 @@ async function sendCode(to: string, code: string) {
     text: `Your inKey quote tool code is ${code}.\n\nIt works once and expires in 10 minutes. If you didn't ask for it, ignore this email.\n\ninKey DJ Collective`,
   });
   if (error) console.error("Resend rejected a sign-in code", error.name);
+}
+
+/** Works out the price again here, so what reaches HubSpot is always a real inKey price. Never sends pay, costs or profit. */
+async function saveClient(user: NonNullable<Awaited<ReturnType<typeof store.currentUser>>>, input: { client: z.infer<typeof client>; gig: z.infer<typeof gig>; shown: number }) {
+  if (!crmReady()) return fail("HubSpot isn't connected yet.", 503);
+  if (await store.overLimit(`crm:${user.email}`, 60, 3600)) return fail("Too many saves. Please wait a while.", 429);
+  const { client: c, gig: g, shown } = input;
+  if (!(g.dj in homes)) return fail("Please pick a DJ.", 400);
+
+  let quote: number;
+  let ups: string[][];
+  if (user.role === "owner") {
+    const base = await store.getSetup();
+    if (!base) return fail("Load your starting numbers first.", 409);
+    quote = fullPrice(g, allCosts(base, await store.getValues()), base.ups).quote;
+    ups = base.ups;
+  } else {
+    const published = await store.getPublished();
+    if (!published) return fail("No prices are published yet. Check with James.", 409);
+    if (g.hours < 2 || g.hours > 10 || !Number.isInteger(g.hours * 2)) return fail("Please check the hours.", 400);
+    quote = cardPrice(g, published.card).quote;
+    ups = published.card.ups.map(([key, label]) => [key, label]);
+  }
+  if (Math.round(quote) !== Math.round(shown)) return fail("Prices just changed. Reload the page and check the new quote before you save.", 409);
+
+  try {
+    await saveQuoteLead(
+      {
+        name: c.name,
+        email: c.email,
+        phone: c.phone || undefined,
+        eventType: eventNames[g.type],
+        eventDate: c.date || undefined,
+        city: g.city === "Other" ? "Somewhere else" : g.city,
+        venue: c.venue,
+        guestCount: c.guests,
+        heardFrom: c.heardFrom,
+        dj: g.dj,
+        hours: g.hours,
+        upgrades: ups.filter(([key]) => g.ups[key]).map(([, label]) => label),
+        quote: Math.round(quote),
+        budget: g.budget,
+        sentBy: user.role === "owner" ? "James" : ((await store.leadName(user.email)) ?? user.email),
+      },
+      await store.knownBookings(c.email),
+      (booking) => store.rememberBooking(c.email, booking),
+    );
+  } catch (error) {
+    console.error("Could not save a quote to the CRM", error instanceof Error ? error.message : error);
+    return fail("HubSpot didn't save it. Please try again.", 502);
+  }
+  // Doesn't say whether the client was already there, since another lead may have added them.
+  return reply({ ok: true });
 }
 
 /** The latest published prices. Finished prices only, for anyone signed in. */
@@ -115,9 +180,12 @@ export async function POST(request: NextRequest) {
       return reply({ ok: true });
     }
 
-    // Everything below is for the owner only.
     const user = await store.currentUser();
     if (!user) return fail("Please sign in.", 401);
+
+    if (input.do === "saveClient") return await saveClient(user, input);
+
+    // Everything below is for the owner only.
     if (user.role !== "owner") return fail("Only James can do that.", 403);
 
     switch (input.do) {

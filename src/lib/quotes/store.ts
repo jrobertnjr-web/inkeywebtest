@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
+import type { Agreement } from "@/lib/agreements/core";
 import type { KnownBooking } from "@/lib/crm";
 import { withNewSettings, type Costs, type Lead, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
 
@@ -45,7 +46,7 @@ export async function overLimit(key: string, limit: number, seconds: number) {
 
 // ---- Who can sign in ----
 export const cleanEmail = (email: string) => email.trim().toLowerCase();
-const owners = () =>
+export const owners = () =>
   (process.env.QUOTE_OWNER_EMAIL || process.env.CONTACT_TO_EMAIL || "").split(",").map(cleanEmail).filter(Boolean);
 export type Role = "owner" | "lead";
 export async function roleFor(email: string): Promise<Role | null> {
@@ -139,3 +140,47 @@ export async function getOwnerData(): Promise<OwnerData> {
     leads: leads.map((l) => l[1]).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }
+
+// ---- Agreements. One record each, plus the private links that open them. ----
+const A = `${K}agreements`;
+const LINKS = `${K}agreement-links`;
+export const newToken = () => randomBytes(24).toString("base64url");
+export const fingerprint = hash;
+export const getAgreement = async (id: string) => {
+  const raw = await redis<string | null>("HGET", A, id);
+  return raw ? (JSON.parse(raw) as Agreement) : null;
+};
+export async function addAgreement(a: Agreement) {
+  await redis("HSET", A, a.id, JSON.stringify(a));
+  await redis("HSET", LINKS, `client:${a.token}`, a.id, `sheet:${a.sheet}`, a.id);
+}
+export async function agreementByLink(kind: "client" | "sheet", token: string) {
+  const id = await redis<string | null>("HGET", LINKS, `${kind}:${token}`);
+  return id ? getAgreement(id) : null;
+}
+export async function listAgreements(user: { email: string; role: Role }) {
+  const all = (await readHash<Agreement>("agreements")).map((row) => row[1]);
+  return all.filter((a) => user.role === "owner" || a.by.email === user.email).sort((a, b) => b.at - a.at);
+}
+/** Changes one agreement at a time, so a client signing and someone closing it can't overwrite each other. */
+export async function changeAgreement(id: string, change: (a: Agreement) => Agreement): Promise<Agreement | null> {
+  const lock = `${K}agreement-lock:${id}`;
+  const mine = randomBytes(8).toString("hex");
+  for (let tries = 0; (await redis<string | null>("SET", lock, mine, "NX", "EX", 10)) !== "OK"; tries++) {
+    if (tries >= 20) throw new Error("Agreement is busy");
+    await new Promise((done) => setTimeout(done, 150));
+  }
+  try {
+    const now = await getAgreement(id);
+    if (!now) return null;
+    const next = change(now);
+    await redis("HSET", A, id, JSON.stringify(next));
+    return next;
+  } finally {
+    if ((await redis<string | null>("GET", lock)) === mine) await redis("DEL", lock);
+  }
+}
+export const markOpened = (id: string) => changeAgreement(id, (a) => (a.opened ? a : { ...a, opened: Date.now() }));
+// Each DJ's email, remembered the first time an event sheet is sent.
+export const djEmails = async () => (await read<Record<string, string>>("dj-emails")) ?? {};
+export const rememberDj = async (dj: string, email: string) => write("dj-emails", { ...(await djEmails()), [dj]: email });

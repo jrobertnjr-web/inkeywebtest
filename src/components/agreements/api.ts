@@ -1,0 +1,74 @@
+import * as core from "@/lib/agreements/core";
+import type { Gig } from "@/lib/quotes/pricing";
+
+type Answer = { agreement: core.TeamView; warning?: string };
+export type Draft = { details: core.Details; gig: Gig; shown: number; upgrades: string[] };
+export type TeamApi = {
+  list: () => Promise<core.TeamView[]>;
+  create: (draft: Draft) => Promise<Answer>;
+  act: (body: { do: "resend" | "close" | "paid"; id: string } | { do: "approve"; id: string; name: string; agree: true } | { do: "sheet"; id: string; to: string }) => Promise<Answer>;
+};
+
+async function call<T>(body?: object): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch("/api/agreements", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+  } catch {
+    throw new Error("No connection. Please try again.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");
+  return data as T;
+}
+
+export const liveApi: TeamApi = {
+  list: async () => (await call<{ agreements: core.TeamView[] }>()).agreements,
+  create: ({ details, gig, shown }) => call({ do: "create", details, gig, shown }),
+  act: (body) => call(body),
+};
+export const signLive = (token: string, print: string, name: string) => call<{ agreement: core.ClientView }>({ do: "sign", token, print, name, agree: true });
+
+// ---- Preview only: the same rules, kept in this browser. Nothing is sent. ----
+const KEY = "inkey-agreement-preview";
+export const demoAll = (): core.Agreement[] => {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? "[]");
+  } catch {
+    return [];
+  }
+};
+const keep = (all: core.Agreement[]) => localStorage.setItem(KEY, JSON.stringify(all));
+export function demoChange(id: string, step: (a: core.Agreement) => core.Agreement) {
+  const all = demoAll();
+  const at = all.findIndex((a) => a.id === id);
+  if (at < 0) throw new Error("We can't find that agreement.");
+  all[at] = step(all[at]);
+  keep(all);
+  return all[at];
+}
+const demoEmail = (what: string) => `Preview: nothing was emailed. The live tool ${what}.`;
+export const demoApi: TeamApi = {
+  list: async () => demoAll().sort((a, b) => b.at - a.at).map(core.teamView),
+  create: async ({ details, gig, shown, upgrades }) => {
+    const id = crypto.randomUUID();
+    const a = core.create({
+      ids: { id, token: `c-${id}`, sheet: `s-${id}` },
+      details,
+      event: { type: gig.type, dj: gig.dj, hours: gig.hours, upgrades },
+      quoted: shown,
+      by: { email: "james@example.com", name: "James" },
+    });
+    keep([...demoAll(), { ...a, print: "preview" }]);
+    return { agreement: core.teamView(a), warning: demoEmail("emails the client their private link. Press “Open client's page” to see it") };
+  },
+  act: async (body) => {
+    const now = Date.now();
+    const [step, what]: [(a: core.Agreement) => core.Agreement, string] =
+      body.do === "approve" ? [(a) => core.inkeySigns(a, { name: body.name, at: now }), "emails the signed PDF to the client and the salesperson"]
+      : body.do === "paid" ? [(a) => core.markPaid(a), "tells the client their date is held"]
+      : body.do === "sheet" ? [(a) => core.sendSheet(a, body.to), "emails the DJ their event sheet"]
+      : body.do === "close" ? [(a) => core.close(a, true), "stops the client's link from being signed"]
+      : [(a) => a, "emails the client their link again"];
+    return { agreement: core.teamView(demoChange(body.id, step)), warning: demoEmail(what) };
+  },
+};

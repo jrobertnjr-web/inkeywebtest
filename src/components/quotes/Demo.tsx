@@ -1,8 +1,10 @@
 "use client";
 
-import { makeCard } from "@/lib/quotes/pricing";
+import { makeCard, withNewSettings } from "@/lib/quotes/pricing";
 import { sampleSetup } from "@/lib/quotes/sample";
 import { QuoteTool } from "./QuoteTool";
+
+const setup = withNewSettings(sampleSetup);
 
 /** The owner's side with made-up numbers. Nothing here is saved or sent. */
 export function Demo() {
@@ -14,8 +16,8 @@ export function Demo() {
       </p>
       <QuoteTool
         demo
-        published={{ card: makeCard(sampleSetup, {}, false), at: 0 }}
-        owner={{ setup: sampleSetup, values: {}, prefs: { showLow: false, auto: false }, quotes: [], leads: [{ name: "Example lead", email: "lead@example.com" }] }}
+        published={{ card: makeCard(setup, {}, false), at: 0 }}
+        owner={{ setup, values: {}, prefs: { showLow: false, auto: false }, quotes: [], leads: [{ name: "Example lead", email: "lead@example.com" }] }}
       />
     </>
   );

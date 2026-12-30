@@ -49,6 +49,18 @@ export const usd = (n: number) => `${n < 0 ? "-" : ""}$${Math.round(Math.abs(n))
 const roundUp = (n: number, step: number) => Math.ceil(n / step - 1e-9) * step;
 
 export const isAway = (gig: Gig) => gig.city !== homes[gig.dj];
+/** Adds settings that came after the owner's starting numbers were loaded. They change nothing until the owner fills them in. */
+export function withNewSettings(setup: Setup): Setup {
+  const costs = [...setup.costs];
+  const add = (after: string, row: CostRow) => {
+    if (!costs.some((c) => c[0] === row[0])) costs.splice(costs.findIndex((c) => c[0] === after) + 1, 0, row);
+  };
+  add("room", ["roomS", "Room to negotiate, private parties", costs.find((c) => c[0] === "room")?.[2] ?? 0, "Starts the same as corporate", "%"]);
+  add("share", ["content", "Content creator, every event", 0, "Added to every price"]);
+  const parts = setup.parts.length === 9 ? [setup.parts[0], "Content", ...setup.parts.slice(1)] : setup.parts;
+  return { ...setup, costs, parts };
+}
+
 export const allCosts = (setup: Setup, values: Costs): Costs => ({
   ...Object.fromEntries(setup.costs.map((c) => [c[0], c[2]])),
   ...values,
@@ -81,10 +93,10 @@ export function fullPrice(gig: Gig, c: Costs, ups: Setup["ups"], budget = 0): Fu
     upPrice += c[`p_${key}`];
     upCost += key === "pv" ? c.photo : c[`c_${key}`];
   }
-  const fixed = dj + photo + gear + travel + plan + c.flat;
+  const fixed = dj + c.content + photo + gear + travel + plan + c.flat;
   const target = roundUp((fixed + month) / Math.max(1 - pct - c.goal / 100, 0.05), 25);
   let low = target;
-  let quote = roundUp(target * (1 + c.room / 100), 50);
+  let quote = roundUp(target * (1 + (small ? c.roomS : c.room) / 100), 50);
   if (gig.type === "wedding") {
     low = Math.max(target, c.start);
     quote = Math.max(low, c.start + Math.max(0, gig.hours - c.incl) * c.extra);
@@ -98,7 +110,7 @@ export function fullPrice(gig: Gig, c: Costs, ups: Setup["ups"], budget = 0): Fu
     even: roundUp((fixed + month + upCost) / Math.max(1 - pct, 0.05), 1),
     at,
     keep: at * (1 - pct) - fixed - month - upCost,
-    parts: [dj, photo, gear, travel, plan, upCost, (at * c.comm) / 100, (at * (c.card + c.res)) / 100 + c.flat, month],
+    parts: [dj, c.content, photo, gear, travel, plan, upCost, (at * c.comm) / 100, (at * (c.card + c.res)) / 100 + c.flat, month],
   };
 }
 

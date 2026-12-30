@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
-import type { Costs, Lead, OwnerData, Prefs, Published, SavedQuote, Setup } from "./pricing";
+import { withNewSettings, type Costs, type Lead, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
 
 // Upstash Redis over REST. Vercel's Upstash integration adds the KV_ names by itself.
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
@@ -99,7 +99,10 @@ export async function signOut() {
 // ---- Data. Everything except `published` is for the owner only. ----
 export const getPublished = () => read<Published>("published");
 export const setPublished = (p: Published) => write("published", p);
-export const getSetup = () => read<Setup>("setup");
+export const getSetup = async () => {
+  const setup = await read<Setup>("setup");
+  return setup && withNewSettings(setup);
+};
 export const setSetup = (s: Setup) => write("setup", s);
 export const getValues = async () => (await read<Costs>("values")) ?? {};
 export const setValues = (v: Costs) => write("values", v);

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
-import { cardIsSound, makeCard } from "@/lib/quotes/pricing";
+import { cardIsSound, makeCard, withNewSettings } from "@/lib/quotes/pricing";
 import * as store from "@/lib/quotes/store";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
     switch (input.do) {
       case "setup":
         if (await store.getSetup()) return fail("Your starting numbers are already loaded.", 409);
-        if (!cardIsSound(makeCard(input.setup, {}, false))) return fail("That file is missing some numbers.", 400);
+        if (!cardIsSound(makeCard(withNewSettings(input.setup), {}, false))) return fail("That file is missing some numbers.", 400);
         await store.setSetup(input.setup);
         return reply({ ok: true });
       case "prices": {

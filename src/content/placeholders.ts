@@ -42,15 +42,15 @@ export const footerLinks = [
 
 // Only weddings carry a public starting price. Everything else is quoted.
 export const pricing = {
-  wedding: 2950,
+  wedding: 3150,
   // The one price line on the home page, shown only after someone meets their DJ.
-  quiet: "Weddings begin at $2,950. Everything else is quoted around your event.",
+  quiet: "Weddings begin at $3,150. Everything else is quoted around your event.",
 };
 
 // Budget ranges offered on the booking form. The first cut is the wedding starting price.
 export const budgetRanges = [
-  "Under $2,950",
-  "$2,950 – $5,000",
+  "Under $3,150",
+  "$3,150 – $5,000",
   "$5,000+",
   "Not sure yet",
 ];
@@ -138,7 +138,7 @@ export const reviews = [
 export const faqs = [
   {
     q: "How much does inKey cost?",
-    a: "Weddings start at $2,950. Corporate events and large celebrations get a custom quote, and private parties are by request. Your final quote is built around your date, hours, venue, and upgrades after a free consultation.",
+    a: "Weddings start at $3,150. Corporate events and large celebrations get a custom quote, and private parties are by request. Your final quote is built around your date, hours, venue, and upgrades after a free consultation.",
   },
   {
     q: "Can we choose our DJ?",

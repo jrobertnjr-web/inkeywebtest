@@ -89,7 +89,7 @@ export const teamMembers = [
     role: "DJ Rosé — Music Sommelier",
     city: "Tampa",
     icon: "wine",
-    bio: "20+ years as a DJ, MC, and lighting engineer, so DJ Rosé hears the night and sees it too. He designs custom light shows that turn a dance floor into the photo everyone keeps. Intimate weddings, corporate events, club nights: he pairs the right track with the right light, every time.",
+    bio: "20+ years as a DJ, MC, and lighting engineer, so DJ Rosé hears the night and sees it too. He designs custom light shows that turn a dance floor into the photo everyone keeps. '90s R&B, hip-hop, club favorites: he pairs the right track with the right light, every time.",
     photo: "/images/team/jay-roseboro.jpg",
     crateiqCreator: true,
   },
@@ -113,7 +113,7 @@ export const djOptions = [
 export const galleryImages = [
   { src: "/images/gallery/mcrae-dancefloor-1.jpg", alt: "Packed dance floor at the McRae wedding reception", caption: "Somebody always ends up in the middle." },
   { src: "/images/gallery/correa-dj-booth.jpg", alt: "DJ booth with purple uplighting at the Correa reception", caption: "Best view in the house." },
-  { src: "/images/gallery/mcrae-dancefloor-2.jpg", alt: "Guests dancing under a chandelier at the McRae wedding", caption: "The lights went blue. Nobody sat down." },
+  { src: "/images/gallery/mcrae-dancefloor-2.jpg", alt: "Guests dancing under a chandelier at the McRae wedding", caption: "The lights went blue. Everybody danced." },
   { src: "/images/gallery/mcrae-reception-wide.jpg", alt: "Wide shot of the McRae wedding reception dance floor", caption: "Dinner's over. Here we go." },
   { src: "/images/gallery/mcrae-atmosphere.jpg", alt: "Guests dancing under string lights at the McRae wedding", caption: "Grab a hand. Any hand." },
 ];
@@ -147,10 +147,6 @@ export const faqs = [
     a: "Please do. Drop them in the booking form or share a Spotify playlist. Your DJ builds the set around your list, then reads the room live.",
   },
   {
-    q: "What happens if gear fails?",
-    a: "It's covered. Every booking runs on professional-grade sound and lighting with backup equipment on-site.",
-  },
-  {
     q: "Do you handle lighting too?",
     a: "Yes. DJ Rosé is a seasoned lighting engineer, and every wedding includes clean dance floor lighting. Uplighting in your colors, a monogram projection, and special effects are available as upgrades.",
   },
@@ -171,7 +167,7 @@ export const press = {
 };
 
 export const aboutContent = {
-  heading: "Blame us for the sore feet.",
+  heading: "We live for your favorite song.",
   body: [
     "inKey started four years ago with a simple idea: bring together the DJs that DJ Musiek already knew and trusted, and put them under one name. Between them, that's over 70 years behind the decks.",
     "Every one of them has a different sound, from jazz to electronic and plenty in between. What they share is the habit of watching the crowd, not the clock. Your set is built around your people, and it moves when the room does.",
@@ -184,7 +180,6 @@ export const weddingIncludes = [
   "A planning call with your DJ",
   "Professional sound and a wireless mic",
   "Clean dance floor lighting",
-  "Backup gear on-site",
 ];
 
 // Quoted per event, so no prices here.
@@ -195,8 +190,8 @@ export const upgrades = [
   { name: "Dancing on a cloud", body: "A low cloud across the floor for your first dance.", venue: true },
   { name: "Cold sparks", body: "A fountain of sparkle for the big moment.", venue: true },
   { name: "Photo and video", body: "The night, captured by people who know where to stand." },
-  { name: "Photo booth", body: "Props, poses, and proof your uncle can dance." },
-  { name: "Extra hours", body: "For when nobody's ready to go home." },
+  { name: "Photo booth", body: "Props, poses, and pictures worth keeping." },
+  { name: "Extra hours", body: "For when the night is too good to end." },
 ];
 
 export const yourNightContent = {
@@ -240,7 +235,7 @@ We may update this policy from time to time. The current version will always be 
 Contact
 Questions about this policy can be sent through the contact form on this site or by calling (512) 522-6023.`,
 
-  termsOfUse: `Last updated: December 5, 2026
+  termsOfUse: `Last updated: December 30, 2026
 
 Eligibility & Events for Minors
 You must be 18 or older to request a quote or book our services. If your event honors a minor (such as a child's birthday, sweet sixteen, graduation, or school event), the booking agreement and retainer must be completed by a parent or legal guardian, who is responsible for the terms of that agreement.
@@ -258,7 +253,7 @@ Substitute DJ
 If your assigned DJ becomes unable to perform due to illness, emergency, or other unforeseen circumstances, we will provide a qualified substitute DJ from the collective. If no substitute can be provided, we will refund all amounts you have paid.
 
 Equipment & Performance
-We provide professional-grade audio equipment and, where noted in your package, backup equipment on-site. We are not liable for performance issues caused by venue restrictions (power, noise ordinances, space), circumstances outside our control, or third-party vendor failures.
+We provide professional-grade audio equipment. We are not liable for performance issues caused by venue restrictions (power, noise ordinances, space), circumstances outside our control, or third-party vendor failures.
 
 Liability
 Our liability for any claim arising from services provided is limited to the amount paid for those services. We are not liable for indirect, incidental, or consequential damages. This site's general terms do not replace the liability and insurance terms in your signed booking agreement.

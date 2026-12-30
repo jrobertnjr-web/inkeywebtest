@@ -16,7 +16,7 @@ const answerSchema = z.object({
 });
 
 const SYSTEM = `You write short copy for inKey DJ Collective, a boutique event DJ company. Someone names a song they love, and you say what kind of music it is so they can meet the DJ who knows it. The voice is dry, warm and playful, like a friend who happens to be a great DJ. Plain words, short sentences, no exclamation marks, no emojis, no em dashes in sentences.
-Always be on the side of the song. Never tease the person or suggest the song is embarrassing.
+Always be on the side of the song. Never tease the person or suggest the song is embarrassing. Every joke has positive energy and is never at anyone's expense.
 Only name real, released, well-known songs by the correct artist, written exactly as "Title — Artist". Suggest songs that are fine to play in front of someone's grandmother and boss. Leave out holiday, religious and political songs. Never mention DJs, prices or promises.`;
 
 // `pickSound` tells the page to offer the list of sounds, so nobody hits a dead end.
@@ -59,7 +59,7 @@ ${soundIds.map((id) => `  ${id}: ${sounds[id].label}`).join("\n")}
     });
     const answer = response.parsed_output;
     if (!answer) throw new Error(`Unusable match (${response.stop_reason})`);
-    if (answer.sound === "not_sure") return pickSound("You've stumped us. What kind of music would you call it?");
+    if (answer.sound === "not_sure") return pickSound("That one's new to us, and we love that. What kind of music would you call it?");
     return NextResponse.json({ match: { ...answer, next: answer.next.slice(0, 3) } });
   } catch (error) {
     console.error("Song match failed", error);

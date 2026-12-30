@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { byArtist, djFor, exampleMatches, exampleSongs, soundIds, sounds, type SongMatch, type SoundId } from "@/content/match";
+import { byArtist, djsFor, exampleMatches, exampleSongs, soundIds, sounds, type SongMatch, type SoundId } from "@/content/match";
 import { teamMembers } from "@/content/placeholders";
 
 // Opens on a finished introduction, so the page never reads as a bare form.
@@ -55,12 +55,13 @@ export function SongMatcher() {
   }
 
   const match = result ?? exampleMatches[exampleSongs[0]];
-  const dj = djFor(match.sound);
-  // Every city with a DJ of its own gets a mention, since the best musical fit may live elsewhere.
-  const elsewhere = teamMembers.filter((member) => member.city !== dj.city);
-  const otherCity = elsewhere[0]?.city;
-  const localDjs = elsewhere.filter((member) => member.city === otherCity).map((member) => member.role.split(" — ")[0]);
-  const locals = new Intl.ListFormat("en", { type: "conjunction" }).format(localDjs);
+  const djs = djsFor(match.sound);
+  const shared = djs.length > 1;
+  // With one match, mention who lives in the other city. With two, each city speaks for itself.
+  const away = teamMembers.filter((member) => member.city !== djs[0].city);
+  const awayCity = away[0]?.city;
+  const locals = away.filter((member) => member.city === awayCity).map((member) => member.role.split(" — ")[0]);
+  const localNames = new Intl.ListFormat("en", { type: "conjunction" }).format(locals);
 
   return (
     <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
@@ -136,21 +137,42 @@ export function SongMatcher() {
         <p className="mt-1 font-display text-xl sm:text-2xl">{byArtist(match.song)}</p>
         {match.reason && <p className="mt-2 text-[#4a4e66]">{match.reason}</p>}
 
-        <div className="mt-7 grid gap-6 border-t border-[#14172b]/20 pt-7 sm:grid-cols-[190px_1fr]">
-          <div className="relative aspect-square overflow-hidden rounded-2xl sm:aspect-[4/5]">
-            <Image src={dj.photo} alt={dj.name} fill sizes="(min-width: 640px) 190px, 90vw" className="object-cover object-[50%_20%]" />
+        <p className="mt-7 border-t border-[#14172b]/20 pt-6 text-[#4a4e66]">
+          {shared ? "Two DJs know this one. Say hi to either." : "Your DJ"}
+        </p>
+        {djs.map((dj) => (
+          <div
+            key={dj.name}
+            className={`mt-5 grid gap-5 ${shared ? "grid-cols-[104px_1fr] sm:grid-cols-[150px_1fr]" : "sm:grid-cols-[190px_1fr] sm:gap-6"}`}
+          >
+            <div className={`relative overflow-hidden rounded-2xl ${shared ? "aspect-[4/5] self-start" : "aspect-square sm:aspect-[4/5]"}`}>
+              <Image
+                src={dj.photo}
+                alt={dj.name}
+                fill
+                sizes={shared ? "150px" : "(min-width: 640px) 190px, 90vw"}
+                className="object-cover object-[50%_20%]"
+              />
+            </div>
+            <div>
+              <h2 className={`font-display leading-tight text-[#232c65] ${shared ? "text-2xl sm:text-3xl" : "text-4xl"}`}>{dj.name}</h2>
+              <p className="mt-1 text-[#4a4e66]">{dj.title}</p>
+              <p className="mt-3">{dj.why}</p>
+              <p className="mt-3 text-sm text-[#4a4e66]">
+                Based in {dj.city}, and happy to travel.
+                {!shared && awayCity && ` Party in ${awayCity}? ${localNames} ${locals.length > 1 ? "are" : "is"} already there.`}
+              </p>
+              <Link
+                href={`/contact?dj=${encodeURIComponent(dj.name)}${result ? `&song=${encodeURIComponent(match.song)}` : ""}#booking-form`}
+                className="mt-5 inline-flex min-h-12 items-center justify-center rounded-sm bg-[#232c65] px-5 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#18204e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a68b3]"
+              >
+                <span>
+                  Say hi<span className={shared ? "sr-only sm:not-sr-only" : ""}> to {dj.name}</span>
+                </span>
+              </Link>
+            </div>
           </div>
-          <div>
-            <p className="text-[#4a4e66]">Your DJ</p>
-            <h2 className="mt-1 font-display text-4xl leading-tight text-[#232c65]">{dj.name}</h2>
-            <p className="mt-1 text-[#4a4e66]">{dj.title}</p>
-            <p className="mt-4">{sounds[match.sound].why}</p>
-            <p className="mt-3 text-sm text-[#4a4e66]">
-              Based in {dj.city}, and happy to travel.
-              {otherCity && ` Party in ${otherCity}? ${locals} ${localDjs.length > 1 ? "are" : "is"} already there.`}
-            </p>
-          </div>
-        </div>
+        ))}
 
         <h3 className="mt-7 border-t border-[#14172b]/20 pt-6 text-[#4a4e66]">What could come on next</h3>
         <ol className="mt-2">
@@ -163,12 +185,6 @@ export function SongMatcher() {
             );
           })}
         </ol>
-        <Link
-          href={`/contact?dj=${encodeURIComponent(dj.name)}${result ? `&song=${encodeURIComponent(match.song)}` : ""}#booking-form`}
-          className="mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-[#232c65] px-6 text-xs font-medium uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#18204e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a68b3] sm:w-auto"
-        >
-          Say hi to {dj.name}
-        </Link>
       </div>
     </div>
   );

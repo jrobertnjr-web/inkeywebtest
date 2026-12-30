@@ -76,7 +76,7 @@ export default function YourNightPage() {
             </h2>
             <p className="mt-3 text-muted">
               Custom quote, built around your venue, guest count, and program.
-              Yes, even accounting will dance.
+              There&apos;s a song for every department.
             </p>
           </div>
           <div className="rounded-2xl border border-border p-8">

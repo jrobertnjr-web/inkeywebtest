@@ -187,7 +187,7 @@ export function clientText(gig: Gig, quote: number, ups: Card["ups"]) {
     `${what}${gig.city === "Other" ? "" : ` in ${gig.city}`}, ${gig.hours} hours with ${gig.dj}`,
     `Total: ${usd(quote)}, plus any sales tax`,
     "",
-    "Includes your DJ and host, a planning call, sound, a wireless mic, dance floor lighting and backup gear.",
+    "Includes your DJ and host, a planning call, sound, a wireless mic and dance floor lighting.",
     ...(picked.length ? [`Upgrades: ${picked.join("; ")}.`] : []),
     "",
     "inkeydjcollective.com",

@@ -73,7 +73,7 @@ export function ContactForm({
       <div role="status" className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <h2 className="font-display text-2xl font-semibold">Request received. Check your inbox.</h2>
         <p className="mt-3 text-muted">
-          We just emailed you a confirmation from <span className="text-foreground">{siteConfig.email}</span>.
+          We just emailed you a confirmation from <span className="text-foreground">noreply@inkeydjcollective.com</span>.
           Don&apos;t see it in a few minutes? Check your spam or promotions folder.
         </p>
         <h3 className="mt-6 text-sm font-semibold uppercase tracking-widest text-accent">What happens next</h3>

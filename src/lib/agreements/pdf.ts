@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { legalName } from "./terms";
 import { bookingRows, docTitle, priceRows, stamp, type Agreement } from "./core";
 
 const W = 612, H = 792, M = 54, INNER = W - M * 2;
@@ -111,7 +112,7 @@ export async function agreementPdf(a: Agreement): Promise<Uint8Array> {
   });
   y -= 4;
   room(96);
-  row("CLIENT", "INKEY DJ COLLECTIVE", INNER / 2, { head: true });
+  row("CLIENT", a.short ? legalName.toUpperCase() : "INKEY DJ COLLECTIVE", INNER / 2, { head: true });
   const sign = (label: string, c?: string, i?: string) => row(`${label}: ${c ?? ""}`, `${label}: ${i ?? ""}`, INNER / 2);
   sign("Signed electronically by", a.clientSign?.name, a.inkeySign?.name);
   sign("Name", a.client, "James Nelson, Founder");

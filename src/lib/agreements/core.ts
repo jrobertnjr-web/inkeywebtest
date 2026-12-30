@@ -1,7 +1,7 @@
 // What an agreement is and how it moves from sent to booked. No database or email here, so the
 // live site and the made-up preview follow exactly the same rules. This repo is public: no real clients or prices.
 import { eventNames, type EventType } from "@/lib/quotes/pricing";
-import { shortVersion, terms, type Section } from "./terms";
+import { shortVersion, termsFor, type Section } from "./terms";
 
 export type Details = {
   client: string;
@@ -135,9 +135,9 @@ export function checkDetails(d: Details, now = Date.now()) {
   if (!(d.total > 0)) throw new Refused("Add the total price.");
 }
 
-export function create(input: { ids: { id: string; token: string; sheet: string }; details: Details; event: Event; quoted: number; by: Agreement["by"] }, now = Date.now()): Agreement {
+export function create(input: { ids: { id: string; token: string; sheet: string }; details: Details; event: Event; quoted: number; by: Agreement["by"]; /** Only the server knows it. */ mailingAddress?: string }, now = Date.now()): Agreement {
   checkDetails(input.details, now);
-  return { ...input.details, ...input.ids, event: input.event, quoted: input.quoted, by: input.by, at: now, status: "sent", intro: [], short: shortVersion, terms };
+  return { ...input.details, ...input.ids, event: input.event, quoted: input.quoted, by: input.by, at: now, status: "sent", intro: [], short: shortVersion, terms: termsFor(input.mailingAddress ?? "[inKey’s mailing address is added when this is sent]") };
 }
 
 export function clientSigns(a: Agreement, sign: Signature): Agreement {

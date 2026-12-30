@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { legalName } from "@/lib/agreements/terms";
 import { bookingRows, docTitle, priceRows, stamp, type ClientView } from "@/lib/agreements/core";
 
 const h2 = "mt-8 mb-3 text-lg font-medium text-[#232c65]";
@@ -47,7 +48,7 @@ export function AgreementDoc({ a }: { a: ClientView }) {
       </ol>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <Signed title="Client" name={a.client} sign={a.clientSign} />
-        <Signed title="inKey DJ Collective" name="James Nelson, Founder" sign={a.inkeySign} />
+        <Signed title={a.short ? legalName : "inKey DJ Collective"} name="James Nelson, Founder" sign={a.inkeySign} />
       </div>
     </article>
   );

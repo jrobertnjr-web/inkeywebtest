@@ -2,8 +2,8 @@
 // Agreements already sent keep the wording they were sent with.
 export type Section = { title: string; points: string[]; /** Shown in bold, so nobody misses it. */ strong?: string };
 
-/** Who is making the promise. Needs the exact legal business name and mailing address before this goes live. */
-const inKey = "inKey DJ Collective";
+/** The legal name on every agreement. The mailing address is private: this repo is public, so it lives in the server's settings. */
+export const legalName = "inKey DJ Collective, LLC";
 
 /** Sits above the terms. The full terms are what count. */
 export const shortVersion = [
@@ -15,8 +15,8 @@ export const shortVersion = [
   "If we can’t be there, you get a DJ you approve or all your money back.",
 ];
 
-export const terms: Section[] = [
-  { title: "Who this is between", points: [`“We” and “inKey” mean ${inKey}. “You” means the client named in Booking Details. You confirm that you are 18 or older and can sign for that client.`] },
+export const termsFor = (mailingAddress: string): Section[] => [
+  { title: "Who this is between", points: [`“We” and “inKey” mean ${legalName}, ${mailingAddress}. “You” means the client named in Booking Details. You confirm that you are 18 or older and can sign for that client.`] },
   { title: "What you get", points: ["We will provide the DJ, hours and extras listed above. We bring the DJ and sound equipment needed for those services, set it up and take it down. Setup and takedown don’t count toward your hours."] },
   {
     title: "Price and payment",

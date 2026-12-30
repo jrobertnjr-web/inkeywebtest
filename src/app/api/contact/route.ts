@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { contactSchema } from "@/lib/validation";
 import { isRateLimited } from "@/lib/ratelimit";
 import { saveBookingInquiry } from "@/lib/crm";
+import { buildBookingEmail, cityLead } from "@/lib/bookingEmail";
 import { buildConfirmationEmail } from "@/lib/confirmationEmail";
 
 const FIELD_LABELS: Record<string, string> = {
@@ -87,13 +88,19 @@ export async function POST(request: NextRequest) {
     .filter(Boolean)
     .join("\n");
 
+  // The city's lead owns the client until they're booked, with James copied. Everything else goes to James.
+  const lead = cityLead(location);
+  const bookingEmail = buildBookingEmail(parsed.data, submissionSummary, lead);
+
   try {
     const { data, error } = await resend.emails.send({
       from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
-      to: toEmail,
+      to: lead?.email ?? toEmail,
+      cc: lead ? toEmail : undefined,
       replyTo: email,
       subject: `New consultation request from ${name}${preferredDj && preferredDj !== "No preference" ? ` for ${preferredDj}` : ""}`,
-      text: submissionSummary,
+      text: bookingEmail.text,
+      html: bookingEmail.html,
     });
 
     if (error) {
@@ -112,7 +119,7 @@ export async function POST(request: NextRequest) {
     const { error: autoReplyError } = await resend.emails.send({
       from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
       to: email,
-      replyTo: toEmail,
+      replyTo: lead ? [lead.email, toEmail] : toEmail,
       subject: confirmation.subject,
       text: confirmation.text,
       html: confirmation.html,

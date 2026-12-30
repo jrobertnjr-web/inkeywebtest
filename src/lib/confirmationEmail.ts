@@ -16,14 +16,14 @@ const methods = new Intl.ListFormat("en", { style: "long", type: "disjunction" }
   consultationMethods.map((m) => (m === "Phone" ? "a phone call" : m === "In-person" ? "in person" : m))
 );
 
-function formatDate(value?: string) {
+export function formatDate(value?: string) {
   if (!value) return null;
   const date = new Date(`${value}T12:00:00`);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
 
-function escapeHtml(value: string) {
+export function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -39,7 +39,8 @@ export function buildConfirmationEmail({ name, eventType, eventDate, preferredDj
 
   const paragraphs = [
     `Thanks for thinking of us for your ${what}${when ? ` on ${when}` : ""}. Your request is in, and we'd love to be part of it.`,
-    `Here's what happens next: within 24 hours, ${dj ?? "one of our DJs"} will email you personally from our inKey address to set up your free consultation. You pick the format: ${methods}.`,
+    `Here's what happens next: within 24 hours, we'll email you from our inKey address to set up your free consultation. You pick the format: ${methods}.`,
+    `After we talk, we'll check that ${dj ?? "the right DJ for you"} is available and send your custom quote. Want to meet your DJ before you sign? Just ask. Once you're booked, you two plan the music together.`,
     `Want to speed things up? Just reply to this email with a few times that work for you, or call or text us at ${siteConfig.phone}.`,
     `Can't find our emails later? Check your spam or promotions folder and mark us as "not spam" so nothing gets lost.`,
   ];

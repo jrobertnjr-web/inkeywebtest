@@ -34,6 +34,8 @@ const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("close"), id }),
   z.object({ do: z.literal("approve"), id, name, agree: z.literal(true) }),
   z.object({ do: z.literal("paid"), id }),
+  z.object({ do: z.literal("balance"), id }),
+  z.object({ do: z.literal("paylink"), id, payment: z.enum(["first", "balance"]), url: z.string().trim().max(2000) }),
   z.object({ do: z.literal("sheet"), id, to: email }),
   z.object({ do: z.literal("sign"), token: link, name, print: z.string().max(80), agree: z.literal(true) }),
 ]);
@@ -137,7 +139,7 @@ export async function POST(request: NextRequest) {
     // Salespeople can only touch the agreements they sent.
     const found = await store.getAgreement(input.id);
     if (!found || (!owner && found.by.email !== user.email)) return fail("We can't find that agreement.", 404);
-    if ((input.do === "approve" || input.do === "paid") && !owner) return fail("Only James can do that.", 403);
+    if (["approve", "paid", "balance", "paylink"].includes(input.do) && !owner) return fail("Only James can do that.", 403);
     const change = (step: (a: core.Agreement) => core.Agreement) => store.changeAgreement(found.id, step).then((a) => a!);
 
     let a = found;
@@ -155,6 +157,13 @@ export async function POST(request: NextRequest) {
     } else if (input.do === "paid") {
       a = await change((x) => core.markPaid(x));
       warning = await both(mailed(mail.mailPaid(a), "Saved, but the confirmation email didn't go out. Let the client know yourself."), track("paid", a));
+    } else if (input.do === "balance") {
+      a = await change((x) => core.markBalancePaid(x));
+      warning = await mailed(mail.mailBalancePaid(a), "Saved, but the confirmation email didn't go out. Let the client know yourself.");
+    } else if (input.do === "paylink") {
+      if (await store.overLimit(`paylink:${found.id}`, 10, 86_400)) return fail("That's been sent several times today. Try calling the client.", 429);
+      a = await change((x) => core.addPayLink(x, input.payment, input.url));
+      warning = await mailed(mail.mailPayLink(a), "The Pay button is on the client's page, but the email didn't go out. Press send to try again.");
     } else {
       if (found.status !== "paid") return fail("The event sheet goes out once the retainer is in.", 409);
       if (await store.overLimit(`sheet:${found.id}`, 10, 86_400)) return fail("That's been sent several times today.", 429);

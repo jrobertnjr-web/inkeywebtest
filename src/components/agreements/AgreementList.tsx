@@ -4,7 +4,7 @@ import { FormEvent, ReactNode, useState } from "react";
 import { smallButton, inputClass } from "@/components/quotes/parts";
 import { messageOf } from "@/components/quotes/api";
 import { Button } from "@/components/ui/Button";
-import { isExpired, longDate, money, stamp, statusNames, type TeamView } from "@/lib/agreements/core";
+import { isExpired, longDate, money, owed, stamp, statusNames, type TeamView } from "@/lib/agreements/core";
 import { PdfButton } from "./ClientPage";
 import { SignForm } from "./SignForm";
 import type { TeamApi } from "./api";
@@ -26,8 +26,10 @@ function Item({ a, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | 
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [signing, setSigning] = useState(false);
+  const [url, setUrl] = useState("");
   const [to, setTo] = useState(djEmails[a.event.dj] ?? "");
   const expired = isExpired(a);
+  const bill = owed(a);
   const mine = a.status === "signed" && owner;
 
   async function act(body: Parameters<TeamApi["act"]>[0], done: string) {
@@ -40,6 +42,7 @@ function Item({ a, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | 
     setNote("One moment…");
     try {
       await act(body, done);
+      if (body.do === "paylink" || body.do === "paid") setUrl("");
     } catch (e) {
       setNote(messageOf(e));
     }
@@ -59,7 +62,10 @@ function Item({ a, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | 
     a.opened && !a.clientSign && `Link first opened ${stamp(a.opened)}`,
     a.clientSign && `Client signed ${stamp(a.clientSign.at)}`,
     a.inkeySign && `James signed ${stamp(a.inkeySign.at)}`,
+    a.payLinks?.first && `Payment link sent ${stamp(a.payLinks.first.at)}`,
     a.paidAt && `Payment in ${stamp(a.paidAt)}`,
+    a.payLinks?.balance && `Balance link sent ${stamp(a.payLinks.balance.at)}`,
+    a.balancePaidAt && `Balance in ${stamp(a.balancePaidAt)}`,
     a.sheetSent && `Event sheet sent to ${a.sheetSent.to} ${stamp(a.sheetSent.at)}`,
     a.closedAt && `Closed ${stamp(a.closedAt)}`,
   ].filter(Boolean);
@@ -75,12 +81,13 @@ function Item({ a, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | 
           {expired ? "Expired" : mine ? "Needs your signature" : statusNames[a.status]}
         </span>
       </div>
-      <p className="mt-3">{money(a.total)}{a.total !== a.quoted && <span className="text-muted"> (quoted {money(a.quoted)})</span>}{a.status === "approved" && <>. Due now: {money(a.due ?? 0)}</>}</p>
+      <p className="mt-3">{money(a.total)}{a.total !== a.quoted && <span className="text-muted"> (quoted {money(a.quoted)})</span>}{a.status === "approved" && <>. Due now: {money(a.due ?? 0)}</>}{bill?.by && <>. Balance: {money(bill.amount)} by {longDate(bill.by)}</>}</p>
       <ul className="mt-2 text-sm text-muted">{history.map((h) => <li key={String(h)}>{h}</li>)}</ul>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {mine && !signing && <Button type="button" onClick={() => setSigning(true)}>Review and sign</Button>}
         {a.status === "approved" && owner && <Sure label={`Mark ${money(a.due ?? 0)} received`} disabled={busy} onSure={() => press({ do: "paid", id: a.id }, "Booked. The client has been told their date is held.")} />}
+        {bill?.payment === "balance" && owner && <Sure label={`Mark ${money(bill.amount)} balance received`} disabled={busy} onSure={() => press({ do: "balance", id: a.id }, "Paid in full. The client has been told.")} />}
         <a className={`${smallButton} inline-flex items-center`} href={`/agreement/${a.token}`} target="_blank" rel="noreferrer">{a.status === "sent" ? "Open client's page" : "Open agreement"}</a>
         <PdfButton a={a} demo={demo} />
         {a.status === "sent" && !expired && (
@@ -98,6 +105,16 @@ function Item({ a, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | 
           <SignForm button="Approve and sign" consent="I'm James Nelson. I approve this agreement and sign it electronically for inKey DJ Collective."
             onSign={(name) => act({ do: "approve", id: a.id, name, agree: true }, "Signed. The finished copy is on its way to the client.")} />
         </div>
+      )}
+      {bill && owner && (
+        <form className="mt-5 border-t border-border pt-5" onSubmit={async (e: FormEvent) => { e.preventDefault(); await press({ do: "paylink", id: a.id, payment: bill.payment, url: url.trim() }, `Payment link sent to ${a.email}.`); }}>
+          <label>
+            <span className="mb-2 block text-sm font-medium">QuickBooks link for the {money(bill.amount)} {bill.name}</span>
+            <input required type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://connect.intuit.com/…" className={inputClass} />
+          </label>
+          <p className="mt-2 text-sm text-muted">Open the link first and check that it asks for {money(bill.amount)}. The client gets a Pay button by email and on their agreement page. For cash, skip this and mark it received.</p>
+          <div className="mt-4"><Button type="submit" disabled={busy}>{a.payLinks?.[bill.payment] ? "Send a new link" : "Send payment link"}</Button></div>
+        </form>
       )}
       {a.status === "paid" && (
         <form className="mt-5 border-t border-border pt-5" onSubmit={(e: FormEvent) => { e.preventDefault(); press({ do: "sheet", id: a.id, to }, `Event sheet sent to ${to}.`); }}>

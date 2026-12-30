@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
+import { siteConfig } from "@/content/placeholders";
 import { reviewSchema } from "@/lib/validation";
 import { isRateLimited } from "@/lib/ratelimit";
 import { saveReview } from "@/lib/crm";
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-      from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
+      from: `inKey DJ Collective <${siteConfig.email}>`,
       to: toEmail,
       replyTo: email,
       subject: `New ${rating}-star review from ${name}`,

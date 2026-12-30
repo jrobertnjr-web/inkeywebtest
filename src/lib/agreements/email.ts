@@ -5,7 +5,7 @@ import { escapeHtml } from "@/lib/confirmationEmail";
 import { clock, longDate, money, split, type Agreement } from "./core";
 import { agreementPdf, pdfName } from "./pdf";
 
-const OFFICE = "noreply@inkeydjcollective.com";
+const OFFICE = siteConfig.email;
 /**
  * Client emails come from the person who sent the agreement. Resend is verified for inkeydjcollective.com only,
  * so anyone signed in with another address shows by name on the office address. Replies reach them either way.

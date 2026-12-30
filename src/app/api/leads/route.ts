@@ -3,24 +3,12 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { crmReady, saveQuoteLead } from "@/lib/crm";
-import { allCosts, cardIsSound, cardPrice, eventNames, fullPrice, heardFromOptions, homes, makeCard, withNewSettings } from "@/lib/quotes/pricing";
+import { checkPrice, gig } from "@/lib/quotes/check";
+import { cardIsSound, eventNames, heardFromOptions, makeCard, withNewSettings } from "@/lib/quotes/pricing";
 import * as store from "@/lib/quotes/store";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
 const amount = z.number().min(0).max(1_000_000);
-const gig = z.object({
-  type: z.enum(["wedding", "corp", "party"]),
-  city: z.string().max(40),
-  dj: z.string().max(40),
-  hours: z.number().min(1).max(14),
-  gear: z.enum(["dj", "inkey", "rent"]),
-  travel: z.string().max(20),
-  rent: z.string().max(20),
-  photo: z.enum(["share", "pay", "none"]),
-  ups: z.record(z.string().max(20), z.boolean()),
-  budget: z.string().max(20),
-  client: z.string().max(200),
-});
 const setup = z.object({
   costs: z
     .array(
@@ -82,23 +70,8 @@ async function saveClient(user: NonNullable<Awaited<ReturnType<typeof store.curr
   if (!crmReady()) return fail("HubSpot isn't connected yet.", 503);
   if (await store.overLimit(`crm:${user.email}`, 60, 3600)) return fail("Too many saves. Please wait a while.", 429);
   const { client: c, gig: g, shown } = input;
-  if (!(g.dj in homes)) return fail("Please pick a DJ.", 400);
-
-  let quote: number;
-  let ups: string[][];
-  if (user.role === "owner") {
-    const base = await store.getSetup();
-    if (!base) return fail("Load your starting numbers first.", 409);
-    quote = fullPrice(g, allCosts(base, await store.getValues()), base.ups).quote;
-    ups = base.ups;
-  } else {
-    const published = await store.getPublished();
-    if (!published) return fail("No prices are published yet. Check with James.", 409);
-    if (g.hours < 2 || g.hours > 10 || !Number.isInteger(g.hours * 2)) return fail("Please check the hours.", 400);
-    quote = cardPrice(g, published.card).quote;
-    ups = published.card.ups.map(([key, label]) => [key, label]);
-  }
-  if (Math.round(quote) !== Math.round(shown)) return fail("Prices just changed. Reload the page and check the new quote before you save.", 409);
+  const price = await checkPrice(user, g, shown);
+  if ("error" in price) return fail(price.error, price.status);
 
   try {
     await saveQuoteLead(
@@ -114,8 +87,8 @@ async function saveClient(user: NonNullable<Awaited<ReturnType<typeof store.curr
         heardFrom: c.heardFrom,
         dj: g.dj,
         hours: g.hours,
-        upgrades: ups.filter(([key]) => g.ups[key]).map(([, label]) => label),
-        quote: Math.round(quote),
+        upgrades: price.upgrades,
+        quote: price.quote,
         budget: g.budget,
         sentBy: user.role === "owner" ? "James" : ((await store.leadName(user.email)) ?? user.email),
       },

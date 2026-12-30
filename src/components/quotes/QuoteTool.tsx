@@ -6,6 +6,10 @@ import {
   allCosts, cardIsSound, cardPrice, clientText, defaultHours, extras, fullPrice, heardFromOptions, homes, isAway, makeCard, newClient, newGig, num, usd, verdict, withDefaults,
   type Card, type Costs, type EventType, type Gig, type OwnerData, type Published, type SavedQuote, type Setup,
 } from "@/lib/quotes/pricing";
+import { AgreementList } from "@/components/agreements/AgreementList";
+import { NewAgreement } from "@/components/agreements/NewAgreement";
+import { demoApi, liveApi } from "@/components/agreements/api";
+import type { TeamView } from "@/lib/agreements/core";
 import { messageOf, send } from "./api";
 import { Choices, Field, Note, Panel, Switch, inputClass, smallButton } from "./parts";
 
@@ -16,7 +20,7 @@ const gears = [["dj", "DJ brings it"], ["inkey", "inKey owns it"], ["rent", "Ren
 const photos = [["share", "Average it in"], ["pay", "inKey pays"], ["none", "None"]] as const;
 const tones = { go: "bg-primary text-primary-foreground", careful: "bg-[#f2cf7a] text-[#1d1500]", pass: "bg-[#ffb4a8] text-[#2b0500]" };
 
-type Props = { published: Published | null; owner?: OwnerData; demo?: boolean };
+type Props = { published: Published | null; owner?: OwnerData; demo?: boolean; agreements?: TeamView[]; djEmails?: Record<string, string> };
 
 export function QuoteTool(props: Props) {
   if (props.owner && !props.owner.setup) return <FirstSetup />;
@@ -47,7 +51,11 @@ function FirstSetup() {
   );
 }
 
-function Tool({ published: firstPublished, owner, demo }: Props) {
+function Tool({ published: firstPublished, owner, demo, agreements = [], djEmails = {} }: Props) {
+  const api = demo ? demoApi : liveApi;
+  const [view, setView] = useState<"quote" | "new" | "agreements">("quote");
+  const [deals, setDeals] = useState(agreements);
+  const [dealNote, setDealNote] = useState("");
   const setup = owner?.setup ?? null;
   const [published, setPublished] = useState(firstPublished);
   const [values, setValues] = useState<Costs>(owner?.values ?? {});
@@ -62,6 +70,30 @@ function Tool({ published: firstPublished, owner, demo }: Props) {
   const [crm, setCrm] = useState({ busy: false, note: "" });
   const costs = setup && !peek ? allCosts(setup, values) : null;
   const [gig, setGig] = useState<Gig>(() => (costs ? withDefaults(newGig(), costs) : newGig()));
+
+  // Emails link straight to the list. It refreshes when someone comes back to the page.
+  useEffect(() => {
+    const load = () => {
+      if (!document.hidden) api.list().then(setDeals).catch(() => {});
+    };
+    const follow = () => location.hash === "#agreements" && setView("agreements");
+    follow();
+    if (demo) load();
+    window.addEventListener("hashchange", follow);
+    document.addEventListener("visibilitychange", load);
+    window.addEventListener("focus", load);
+    return () => {
+      window.removeEventListener("hashchange", follow);
+      document.removeEventListener("visibilitychange", load);
+      window.removeEventListener("focus", load);
+    };
+  }, [api, demo]);
+  function show(next: typeof view) {
+    setView(next);
+    if (next !== "agreements") setDealNote("");
+    history.replaceState(null, "", next === "agreements" ? "#agreements" : location.pathname);
+    scrollTo(0, 0);
+  }
 
   // Leads pick up new prices about once a minute, and when they come back to the page.
   const isLead = !owner;
@@ -141,7 +173,25 @@ function Tool({ published: firstPublished, owner, demo }: Props) {
       )}
     </div>
   );
-  if (!costs && !card) return <>{header}<p className="text-lg text-muted">No prices are published yet. Check with James.</p></>;
+  const waiting = deals.filter((a) => owner && a.status === "signed").length;
+  const tabs = !peek && (
+    <nav aria-label="Quote tool" className="mb-8 flex gap-2">
+      {([["quote", "Quote"], ["agreements", `Agreements${waiting ? ` (${waiting} to sign)` : deals.length ? ` (${deals.length})` : ""}`]] as const).map(([key, label]) => (
+        <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => show(key)}
+          className={`min-h-11 rounded-sm border px-5 py-2 ${view === key ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>{label}</button>
+      ))}
+    </nav>
+  );
+  if (view === "agreements" && !peek)
+    return (
+      <>
+        {header}
+        {tabs}
+        <AgreementList list={deals} owner={!!owner} demo={demo} djEmails={djEmails} api={api} note={dealNote}
+          onChange={(a) => { setDealNote(""); setDeals((all) => all.map((x) => (x.id === a.id ? a : x))); }} />
+      </>
+    );
+  if (!costs && !card) return <>{header}{tabs}<p className="text-lg text-muted">No prices are published yet. Check with James.</p></>;
 
   const hours = costs ? gig.hours : Math.min(10, Math.max(2, gig.hours));
   const g = { ...gig, hours };
@@ -200,9 +250,21 @@ function Tool({ published: firstPublished, owner, demo }: Props) {
   }
   const setField = (key: keyof typeof client) => (e: { target: { value: string } }) => setClient((c) => ({ ...c, [key]: e.target.value }));
 
+  if (view === "new" && !peek)
+    return (
+      <>
+        {header}
+        {tabs}
+        <NewAgreement gig={g} quote={price.quote} low={price.low} upgrades={ups.filter(([key]) => g.ups[key]).map(([, label]) => label)} client={client} owner={!!owner} api={api}
+          onBack={() => show("quote")}
+          onSent={(a, text) => { setDeals((all) => [a, ...all]); setDealNote(text); show("agreements"); }} />
+      </>
+    );
+
   return (
     <>
       {header}
+      {tabs}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-12">
         <aside className="sticky top-[73px] z-10 -mx-6 mb-8 border-y border-border bg-[#11152f] px-6 py-4 lg:order-2 lg:mx-0 lg:mb-0 lg:rounded-sm lg:border lg:p-6">
           <div className="flex items-end justify-between gap-4 lg:block" aria-live="polite">
@@ -311,6 +373,14 @@ function Tool({ published: firstPublished, owner, demo }: Props) {
             <div className="mt-6"><Button type="submit" disabled={crm.busy}>Save to HubSpot</Button></div>
             <Note live>{crm.note}</Note>
           </form>
+
+          {!peek && (
+            <section className="rounded-sm border border-border p-5">
+              <h2 className="text-lg">Ready to book?</h2>
+              <Note>This quote and the client details above carry over. You check the agreement before anything is sent.</Note>
+              <div className="mt-6"><Button type="button" onClick={() => show("new")}>Create agreement</Button></div>
+            </section>
+          )}
 
           {costs && full && (
             <div className="border-b border-border">

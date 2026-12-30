@@ -24,6 +24,9 @@ export type Gig = {
   budget: string;
   client: string;
 };
+export type Client = { email: string; phone: string; date: string; venue: string; guests: string; heardFrom: string };
+export const newClient = (): Client => ({ email: "", phone: "", date: "", venue: "", guests: "", heardFrom: "" });
+export const heardFromOptions = ["Referral or word of mouth", "Saw us at an event", "Google", "Instagram", "TikTok", "Facebook", "Twitch", "Venue or planner", "Other"] as const;
 export type Price = { quote: number; low: number | null };
 export type FullPrice = Price & { low: number; even: number; at: number; keep: number; parts: number[] };
 export type SavedQuote = { id: string; name: string; at: number; gig: Gig; quote: number; low: number };
@@ -162,8 +165,10 @@ export function verdict(gig: Gig, p: Price, lowAt: ((hours: number) => number) |
   return { tone: "pass", text: `Pass at ${usd(b)}. ${tip || `You need ${usd(p.low - b)} more.`}` };
 }
 
+export const eventNames = { wedding: "Wedding", corp: "Corporate event", party: "Private party" } as const;
+
 export function clientText(gig: Gig, quote: number, ups: Card["ups"]) {
-  const what = { wedding: "Wedding", corp: "Corporate event", party: "Private party" }[gig.type];
+  const what = eventNames[gig.type];
   const picked = ups.filter((u) => gig.ups[u[0]]).map((u) => u[1]);
   return [
     "inKey DJ Collective",

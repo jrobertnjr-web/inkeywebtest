@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import {
-  allCosts, cardIsSound, cardPrice, clientText, defaultHours, extras, fullPrice, homes, isAway, makeCard, newGig, num, usd, verdict, withDefaults,
+  allCosts, cardIsSound, cardPrice, clientText, defaultHours, extras, fullPrice, heardFromOptions, homes, isAway, makeCard, newClient, newGig, num, usd, verdict, withDefaults,
   type Card, type Costs, type EventType, type Gig, type OwnerData, type Published, type SavedQuote, type Setup,
 } from "@/lib/quotes/pricing";
 import { messageOf, send } from "./api";
@@ -58,6 +58,8 @@ function Tool({ published: firstPublished, owner, demo }: Props) {
   const [resets, setResets] = useState(0);
   const [status, setStatus] = useState("");
   const [note, setNote] = useState("");
+  const [client, setClient] = useState(newClient);
+  const [crm, setCrm] = useState({ busy: false, note: "" });
   const costs = setup && !peek ? allCosts(setup, values) : null;
   const [gig, setGig] = useState<Gig>(() => (costs ? withDefaults(newGig(), costs) : newGig()));
 
@@ -185,6 +187,19 @@ function Tool({ published: firstPublished, owner, demo }: Props) {
     }
   }
 
+  async function saveClient(event: FormEvent) {
+    event.preventDefault();
+    if (demo) return setCrm({ busy: false, note: "This is a preview, so nothing was saved. The live tool saves this to HubSpot." });
+    setCrm({ busy: true, note: "Saving…" });
+    try {
+      await send({ do: "saveClient", client: { ...client, name: g.client }, gig: g, shown: price.quote });
+      setCrm({ busy: false, note: `Saved to HubSpot at ${usd(price.quote)}. Save again if the quote changes.` });
+    } catch (e) {
+      setCrm({ busy: false, note: messageOf(e) });
+    }
+  }
+  const setField = (key: keyof typeof client) => (e: { target: { value: string } }) => setClient((c) => ({ ...c, [key]: e.target.value }));
+
   return (
     <>
       {header}
@@ -270,10 +285,32 @@ function Tool({ published: firstPublished, owner, demo }: Props) {
             <div className="flex flex-wrap gap-3">
               <Button type="button" onClick={copy}>Copy for client</Button>
               {costs && <Button type="button" variant="secondary" onClick={save}>Save quote</Button>}
-              <Button type="button" variant="secondary" onClick={() => { setGig(costs ? withDefaults(newGig(), costs) : newGig()); setNote(""); scrollTo(0, 0); }}>Start over</Button>
+              <Button type="button" variant="secondary" onClick={() => { setGig(costs ? withDefaults(newGig(), costs) : newGig()); setClient(newClient()); setCrm({ busy: false, note: "" }); setNote(""); scrollTo(0, 0); }}>Start over</Button>
             </div>
             <Note live>{note}</Note>
           </div>
+
+          <form onSubmit={saveClient} className="rounded-sm border border-border p-5">
+            <h2 className="text-lg">Save this client to HubSpot</h2>
+            <Note>Only fill this in for a real client. You don&apos;t need it to get a price.</Note>
+            <div className="mt-5 grid gap-6 sm:grid-cols-2">
+              <Field label="Client's name" required maxLength={200} autoComplete="off" value={gig.client} onChange={(e) => change({ client: e.target.value })} />
+              <Field label="Email" type="email" required maxLength={200} autoComplete="off" value={client.email} onChange={setField("email")} />
+              <Field label="Phone (optional)" type="tel" maxLength={40} autoComplete="off" value={client.phone} onChange={setField("phone")} />
+              <Field label="Event date (if they know it)" type="date" className="scheme-dark" value={client.date} onChange={setField("date")} />
+              <Field label="Venue (optional)" maxLength={200} autoComplete="off" value={client.venue} onChange={setField("venue")} />
+              <Field label="Guest count (optional)" inputMode="numeric" maxLength={20} autoComplete="off" value={client.guests} onChange={setField("guests")} />
+              <label className="block">
+                <span className="mb-3 block text-sm font-medium">How they heard about inKey (optional)</span>
+                <select value={client.heardFrom} onChange={setField("heardFrom")} className={inputClass}>
+                  <option value="">Choose one</option>
+                  {heardFromOptions.map((option) => <option key={option}>{option}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="mt-6"><Button type="submit" disabled={crm.busy}>Save to HubSpot</Button></div>
+            <Note live>{crm.note}</Note>
+          </form>
 
           {costs && full && (
             <div className="border-b border-border">

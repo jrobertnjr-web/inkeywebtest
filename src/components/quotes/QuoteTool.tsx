@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import {
@@ -176,11 +177,12 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
   );
   const waiting = deals.filter((a) => owner && a.status === "signed").length;
   const tabs = !peek && (
-    <nav aria-label="Quote tool" className="mb-8 flex gap-2">
+    <nav aria-label="Quote tool" className="mb-8 flex flex-wrap gap-2">
       {([["quote", "Quote"], ["agreements", `Agreements${waiting ? ` (${waiting} to sign)` : deals.length ? ` (${deals.length})` : ""}`]] as const).map(([key, label]) => (
         <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => show(key)}
-          className={`min-h-11 rounded-sm border px-5 py-2 ${view === key ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>{label}</button>
+          className={`min-h-11 rounded-sm border px-3 py-2 sm:px-5 ${view === key ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}>{label}</button>
       ))}
+      <Link href="/leads/hub" className="flex min-h-11 items-center rounded-sm border border-border px-3 py-2 hover:border-primary sm:px-5">Team Hub</Link>
     </nav>
   );
   if (view === "agreements" && !peek)

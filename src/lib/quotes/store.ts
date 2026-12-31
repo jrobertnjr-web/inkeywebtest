@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
 import type { Agreement } from "@/lib/agreements/core";
 import type { KnownBooking } from "@/lib/crm";
+import type { Hub } from "@/lib/hub";
 import { withNewSettings, type Costs, type Lead, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
 
 // Upstash Redis over REST. Vercel's Upstash integration adds the KV_ names by itself.
@@ -110,6 +111,9 @@ export const getValues = async () => (await read<Costs>("values")) ?? {};
 export const setValues = (v: Costs) => write("values", v);
 export const getPrefs = async (): Promise<Prefs> => (await read<Prefs>("prefs")) ?? { showLow: false, auto: false };
 export const setPrefs = (p: Prefs) => write("prefs", p);
+// The Team Hub guide, for anyone signed in.
+export const getHub = () => read<Hub>("hub");
+export const setHub = (hub: Hub) => write("hub", hub);
 export const getQuote = async (id: string) => {
   const raw = await redis<string | null>("HGET", `${K}saved`, id);
   return raw ? (JSON.parse(raw) as SavedQuote) : null;

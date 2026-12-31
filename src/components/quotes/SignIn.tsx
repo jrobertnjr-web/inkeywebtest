@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { messageOf, send } from "./api";
 import { inputClass } from "./parts";
 
-export function SignIn() {
+export function SignIn({ title = "Team quotes" }: { title?: string }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
@@ -33,7 +33,7 @@ export function SignIn() {
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-md">
-      <h1 className="font-display text-4xl">Team quotes</h1>
+      <h1 className="font-display text-4xl">{title}</h1>
       <p className="mt-4 text-muted">
         {sent ? `If ${email} is on the team list, a 6-digit code is on its way. Check spam if you don't see it.` : "Enter your email and we'll send you a sign-in code. No password needed."}
       </p>

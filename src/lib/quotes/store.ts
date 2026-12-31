@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import type { Agreement } from "@/lib/agreements/core";
 import type { KnownBooking } from "@/lib/crm";
 import type { Hub } from "@/lib/hub";
-import { withNewSettings, type Costs, type Lead, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
+import { withNewSettings, type Costs, type Lead, type Level, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
 
 // Upstash Redis over REST. Vercel's Upstash integration adds the KV_ names by itself.
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
@@ -50,9 +50,11 @@ export const cleanEmail = (email: string) => email.trim().toLowerCase();
 export const owners = () =>
   (process.env.QUOTE_OWNER_EMAIL || process.env.CONTACT_TO_EMAIL || "").split(",").map(cleanEmail).filter(Boolean);
 export type Role = "owner" | "lead";
-export async function roleFor(email: string): Promise<Role | null> {
+/** Anyone who can sign in. Training levels ("dj" and "sales") only get the Team Hub. */
+export async function memberRole(email: string): Promise<"owner" | Level | null> {
   if (owners().includes(email)) return "owner";
-  return (await redis<number>("HEXISTS", `${K}leads`, email)) ? "lead" : null;
+  const raw = await redis<string | null>("HGET", `${K}leads`, email);
+  return raw ? ((JSON.parse(raw) as Lead).level ?? "lead") : null;
 }
 
 // ---- Emailed codes ----
@@ -84,13 +86,18 @@ export async function signIn(email: string) {
   await redis("SET", `${K}session:${hash(id)}`, email, "EX", DAYS * 86400);
   (await cookies()).set(COOKIE, id, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: DAYS * 86400 });
 }
-/** Checks the list on every request, so removing a lead locks them out at once. */
-export async function currentUser(): Promise<{ email: string; role: Role } | null> {
+/** Anyone signed in, training levels included: only for the Team Hub. Checks the list on every request, so a removal or a new level counts at once. */
+export async function currentMember(): Promise<{ email: string; role: "owner" | Level } | null> {
   const id = (await cookies()).get(COOKIE)?.value;
   if (!id || !storeReady) return null;
   const email = await redis<string | null>("GET", `${K}session:${hash(id)}`);
-  const role = email ? await roleFor(email) : null;
+  const role = email ? await memberRole(email) : null;
   return email && role ? { email, role } : null;
+}
+/** James and leads only. Anything with prices, quotes or agreements must use this one. */
+export async function currentUser(): Promise<{ email: string; role: Role } | null> {
+  const member = await currentMember();
+  return member?.role === "owner" || member?.role === "lead" ? { email: member.email, role: member.role } : null;
 }
 export async function signOut() {
   const jar = await cookies();
@@ -111,7 +118,7 @@ export const getValues = async () => (await read<Costs>("values")) ?? {};
 export const setValues = (v: Costs) => write("values", v);
 export const getPrefs = async (): Promise<Prefs> => (await read<Prefs>("prefs")) ?? { showLow: false, auto: false };
 export const setPrefs = (p: Prefs) => write("prefs", p);
-// The Team Hub guide, for anyone signed in.
+// The whole Team Hub guide. Training levels only get their part: see hubFor.
 export const getHub = () => read<Hub>("hub");
 export const setHub = (hub: Hub) => write("hub", hub);
 export const getQuote = async (id: string) => {

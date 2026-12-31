@@ -1,31 +1,49 @@
 import Link from "next/link";
 import { ReactNode } from "react";
 import type { Hub, HubBlock } from "@/lib/hub";
+import type { Level } from "@/lib/quotes/pricing";
 import { Checklist } from "./Checklist";
+import { SignOut } from "./SignOut";
 import { rich } from "./rich";
 
 const tab = "flex min-h-11 items-center rounded-sm border px-3 py-2 sm:px-5";
 
-export function TeamHub({ hub, children }: { hub: Hub | null; children?: ReactNode }) {
+const views = [[undefined, "Everything"], ["dj", "New DJ"], ["sales", "New salesperson"]] as const;
+
+/** The hub passed in is already cut down to what this person may read. `peek` is James looking at someone else's view. */
+export function TeamHub({ hub, role, peek, children }: { hub: Hub | null; role: "owner" | Level; peek?: "dj" | "sales"; children?: ReactNode }) {
+  const full = !peek && (role === "owner" || role === "lead");
   return (
     <>
-      <nav aria-label="Team pages" className="mb-10 flex flex-wrap gap-2">
+      {role === "owner" && (
+        <nav aria-label="See the page as" className="mb-8 flex flex-wrap items-center gap-2 text-sm">
+          <span className="mr-2 text-muted">James, see it as:</span>
+          {views.map(([as, label]) => (
+            <Link key={label} href={as ? `/leads/hub?as=${as}` : "/leads/hub"} aria-current={as === peek ? "true" : undefined}
+              className={`flex min-h-11 items-center rounded-sm border px-4 ${as === peek ? "border-accent text-foreground" : "border-border text-muted hover:border-primary"}`}>{label}</Link>
+          ))}
+        </nav>
+      )}
+      {full && <nav aria-label="Team pages" className="mb-10 flex flex-wrap gap-2">
         <Link href="/leads" className={`${tab} border-border hover:border-primary`}>Quote</Link>
         <Link href="/leads#agreements" className={`${tab} border-border hover:border-primary`}>Agreements</Link>
         <Link href="/leads/hub" aria-current="page" className={`${tab} border-primary bg-primary text-primary-foreground`}>Team Hub</Link>
-      </nav>
-      <h1 className="font-display text-4xl md:text-5xl">Team Hub</h1>
-      {hub ? <Sections hub={hub} /> : <p className="mt-4 text-lg text-muted">The guide isn&apos;t loaded yet. Check with James.</p>}
+      </nav>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-4xl md:text-5xl">Team Hub</h1>
+        {!full && !peek && <SignOut />}
+      </div>
+      {hub?.sections.length ? <Sections hub={hub} full={full} /> : <p className="mt-4 text-lg text-muted">The guide isn&apos;t loaded yet. Check with James.</p>}
       {children}
     </>
   );
 }
 
-function Sections({ hub }: { hub: Hub }) {
+function Sections({ hub, full }: { hub: Hub; full: boolean }) {
   const updated = new Date(`${hub.updated}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   return (
     <>
-      <p className="mt-4 max-w-2xl text-lg text-muted">Everything you need to take a client from hello to booked. For the inKey team only.</p>
+      <p className="mt-4 max-w-2xl text-lg text-muted">{full ? "Everything you need to take a client from hello to booked." : "Everything you need to get started with inKey."} For the inKey team only.</p>
       <p className="mt-2 text-sm text-muted">Updated {updated}</p>
       <div className="mt-10 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
         <nav aria-label="On this page" className="mb-12 lg:sticky lg:top-28 lg:mb-0 lg:self-start">

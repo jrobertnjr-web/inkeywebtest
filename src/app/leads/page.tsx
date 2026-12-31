@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import { Demo } from "@/components/quotes/Demo";
 import { QuoteTool } from "@/components/quotes/QuoteTool";
 import { SignIn } from "@/components/quotes/SignIn";
 import { teamView } from "@/lib/agreements/core";
-import { currentUser, djEmails, getOwnerData, getPublished, listAgreements, listQuotes, storeReady } from "@/lib/quotes/store";
+import { currentMember, djEmails, getOwnerData, getPublished, listAgreements, listQuotes, storeReady } from "@/lib/quotes/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -25,7 +25,7 @@ export default async function LeadsPage() {
     );
   }
 
-  const user = await currentUser();
+  const user = await currentMember();
   if (!user) {
     return (
       <Container className="py-16 md:py-24">
@@ -34,7 +34,11 @@ export default async function LeadsPage() {
     );
   }
 
-  const [published, agreements, quotes, emails] = await Promise.all([getPublished(), listAgreements(user), listQuotes(user), djEmails()]);
+  // Training levels only get the Team Hub, never prices.
+  if (user.role !== "owner" && user.role !== "lead") redirect("/leads/hub");
+  const team = { email: user.email, role: user.role };
+
+  const [published, agreements, quotes, emails] = await Promise.all([getPublished(), listAgreements(team), listQuotes(team), djEmails()]);
   return (
     <Container className="py-8 md:py-12">
       <QuoteTool published={published} quotes={quotes} agreements={agreements.map(teamView)} djEmails={emails} owner={user.role === "owner" ? await getOwnerData() : undefined} />

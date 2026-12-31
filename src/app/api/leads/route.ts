@@ -5,7 +5,7 @@ import { z } from "zod";
 import { crmReady, saveQuoteLead } from "@/lib/crm";
 import { hubSchema } from "@/lib/hub";
 import { checkPrice, gig } from "@/lib/quotes/check";
-import { cardIsSound, eventNames, heardFromOptions, makeCard, withNewSettings } from "@/lib/quotes/pricing";
+import { cardIsSound, eventNames, heardFromOptions, levels, makeCard, withNewSettings } from "@/lib/quotes/pricing";
 import * as store from "@/lib/quotes/store";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
@@ -53,7 +53,7 @@ const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("saveQuote"), id: z.string().max(60).optional(), name: z.string().trim().min(1).max(200), gig, client: draftClient, shown: amount }),
   z.object({ do: z.literal("saveClient"), client, gig, shown: amount }),
   z.object({ do: z.literal("deleteQuote"), id: z.string().max(60) }),
-  z.object({ do: z.literal("addLead"), name: z.string().trim().min(1).max(100), email }),
+  z.object({ do: z.literal("addLead"), name: z.string().trim().min(1).max(100), email, level: z.enum(levels) }),
   z.object({ do: z.literal("removeLead"), email }),
   z.object({ do: z.literal("hub"), hub: hubSchema }),
 ]);
@@ -66,7 +66,7 @@ async function sendCode(to: string, code: string) {
     from: "inKey DJ Collective <noreply@inkeydjcollective.com>",
     to,
     subject: `${code} is your inKey sign-in code`,
-    text: `Your inKey quote tool code is ${code}.\n\nIt works once and expires in 10 minutes. If you didn't ask for it, ignore this email.\n\ninKey DJ Collective`,
+    text: `Your inKey team code is ${code}.\n\nIt works once and expires in 10 minutes. If you didn't ask for it, ignore this email.\n\ninKey DJ Collective`,
   });
   if (error) console.error("Resend rejected a sign-in code", error.name);
 }
@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
       // Same answer either way, so nobody can use this form to find out who is on the list.
       after(async () => {
         try {
-          if (!(await store.roleFor(input.email)) || (await store.overLimit(`code:${input.email}`, 6, 3600))) return;
+          if (!(await store.memberRole(input.email)) || (await store.overLimit(`code:${input.email}`, 6, 3600))) return;
           await sendCode(input.email, await store.createCode(input.email));
         } catch (error) {
           console.error("Sign-in code failed", error);
@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (input.do === "verify") {
-      if (!(await store.useCode(input.email, input.code)) || !(await store.roleFor(input.email)))
+      if (!(await store.useCode(input.email, input.code)) || !(await store.memberRole(input.email)))
         return fail("That code didn't work. Check it, or ask for a new one.", 401);
       await store.signIn(input.email);
       return reply({ ok: true });
@@ -211,8 +211,8 @@ export async function POST(request: NextRequest) {
         return reply({ ok: true, published });
       }
       case "addLead":
-        await store.addLead({ email: input.email, name: input.name });
-        return reply({ ok: true, lead: { email: input.email, name: input.name } });
+        await store.addLead({ email: input.email, name: input.name, level: input.level });
+        return reply({ ok: true, lead: { email: input.email, name: input.name, level: input.level } });
       case "removeLead":
         await store.removeLead(input.email);
         return reply({ ok: true });

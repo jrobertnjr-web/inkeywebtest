@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import {
   allCosts, cardIsSound, cardPrice, clientText, defaultHours, extras, fullPrice, heardFromOptions, homes, isAway, makeCard, newClient, newGig, num, usd, verdict, withDefaults,
-  type Card, type Costs, type EventType, type Gig, type OwnerData, type Published, type SavedQuote, type Setup,
+  type Card, type Costs, type EventType, type Gig, type Lead, type Level, type OwnerData, type Published, type SavedQuote, type Setup,
 } from "@/lib/quotes/pricing";
 import { AgreementList } from "@/components/agreements/AgreementList";
 import { NewAgreement } from "@/components/agreements/NewAgreement";
@@ -17,6 +17,11 @@ import { Choices, Field, Note, Panel, Switch, inputClass, smallButton } from "./
 const types = [["wedding", "Wedding"], ["corp", "Corporate"], ["party", "Private party"]] as const;
 const cities = [["Austin", "Austin"], ["Tampa", "Tampa"], ["Other", "Somewhere else"]] as const;
 const djs = Object.keys(homes).map((dj) => [dj, dj] as const);
+const access = [
+  ["dj", "New DJ: training only"],
+  ["sales", "New salesperson: training only"],
+  ["lead", "Leads: full access"],
+] as const satisfies readonly (readonly [Level, string])[];
 const gears = [["dj", "DJ brings it"], ["inkey", "inKey owns it"], ["rent", "Rent it"]] as const;
 const photos = [["share", "Average it in"], ["pay", "inKey pays"], ["none", "None"]] as const;
 const tones = { go: "bg-primary text-primary-foreground", careful: "bg-[#f2cf7a] text-[#1d1500]", pass: "bg-[#ffb4a8] text-[#2b0500]" };
@@ -418,10 +423,11 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
           {costs && full && (
             <div className="border-b border-border">
               <div className="lg:hidden"><Panel title={`Where the ${usd(full.at)} goes`}><Split full={full} parts={setup!.parts} /></Panel></div>
-              <Panel title={`City leads (${leads.length})`}>
-                <LeadForm demo={demo} onAdd={(lead) => setLeads((all) => [...all.filter((x) => x.email !== lead.email), lead])} />
+              <Panel title={`Team access (${leads.length})`}>
+                <LeadForm demo={demo} taken={leads.map((x) => x.email)} onAdd={(lead) => setLeads((all) => [...all.filter((x) => x.email !== lead.email), lead])} />
                 {leads.map((lead) => (
                   <Row key={lead.email} title={lead.name} detail={lead.email} remove="Remove"
+                    extra={<LevelPick demo={demo} lead={lead} onChange={(level) => setLeads((all) => all.map((x) => (x.email === lead.email ? { ...x, level } : x)))} />}
                     onRemove={async () => { if (!demo) await send({ do: "removeLead", email: lead.email }); setLeads((all) => all.filter((x) => x.email !== lead.email)); }} />
                 ))}
               </Panel>
@@ -466,11 +472,12 @@ function Split({ full, parts }: { full: NonNullable<ReturnType<typeof fullPrice>
   );
 }
 
-function Row({ title, detail, remove, onRemove, onOpen }: { title: string; detail: string; remove: string; onRemove: () => Promise<void>; onOpen?: () => void }) {
+function Row({ title, detail, extra, remove, onRemove, onOpen }: { title: string; detail: string; extra?: ReactNode; remove: string; onRemove: () => Promise<void>; onOpen?: () => void }) {
   const [state, setState] = useState<"" | "sure" | "failed">("");
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-border py-3">
       <div className="min-w-0 grow"><p className="break-words">{title}</p><p className="break-words text-sm text-muted">{detail}</p></div>
+      {extra}
       {onOpen && <button type="button" className={smallButton} onClick={onOpen}>Open</button>}
       <button type="button" className={smallButton} onClick={() => (state === "sure" ? onRemove().catch(() => setState("failed")) : setState("sure"))}>
         {state === "sure" ? `Tap again to ${remove.toLowerCase()}` : state === "failed" ? "Didn't work, try again" : remove}
@@ -479,27 +486,56 @@ function Row({ title, detail, remove, onRemove, onOpen }: { title: string; detai
   );
 }
 
-function LeadForm({ demo, onAdd }: { demo?: boolean; onAdd: (lead: { name: string; email: string }) => void }) {
+/** Changes what someone can open. It counts from their next click, with no need to sign in again. */
+function LevelPick({ demo, lead, onChange }: { demo?: boolean; lead: Lead; onChange: (level: Level) => void }) {
+  const [state, setState] = useState<"" | "saving" | "saved" | "failed">("");
+  return (
+    <div className="w-full sm:w-auto">
+      <select aria-label={`What ${lead.name} can open`} value={lead.level ?? "lead"} disabled={state === "saving"} className={inputClass}
+        onChange={async (e) => {
+          const level = e.target.value as Level;
+          setState("saving");
+          try {
+            if (!demo) await send({ do: "addLead", name: lead.name, email: lead.email, level });
+            onChange(level);
+            setState("saved");
+          } catch {
+            setState("failed");
+          }
+        }}>
+        {access.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
+      <span role="status" className="text-sm text-muted">{state === "failed" ? "That didn't save. Try again." : state === "saved" ? "Saved." : ""}</span>
+    </div>
+  );
+}
+
+function LeadForm({ demo, taken, onAdd }: { demo?: boolean; taken: string[]; onAdd: (lead: Lead) => void }) {
+  const [level, setLevel] = useState<Level>("dj");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
   return (
     <form className="mb-4" onSubmit={async (e) => {
       e.preventDefault();
+      if (taken.includes(email.trim().toLowerCase())) return setNote("They're already on the list. Change what they can open below.");
       try {
-        const lead = demo ? { name, email } : (await send<{ lead: { name: string; email: string } }>({ do: "addLead", name, email })).lead;
+        const lead = demo ? { name, email, level } : (await send<{ lead: Lead }>({ do: "addLead", name, email, level })).lead;
         onAdd(lead);
         setName("");
         setEmail("");
-        setNote(`${lead.name} can sign in now. Send them this page's link.`);
+        setNote(`${lead.name} can sign in now. Send them inkeydjcollective.com/leads.`);
       } catch (err) {
         setNote(messageOf(err));
       }
     }}>
-      <p className="mb-4 text-sm text-muted">They sign in with a code sent to their email. Remove someone and they&apos;re locked out right away.</p>
-      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-        <input required aria-label="Lead's name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
-        <input required type="email" aria-label="Lead's email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+      <p className="mb-4 text-sm text-muted">They sign in with a code sent to their email. Training only means the Team Hub: no prices, quotes or agreements. Full access adds all three. When a new salesperson is ready, switch them to Leads. Remove someone and they&apos;re locked out right away.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input required aria-label="Their name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+        <input required type="email" aria-label="Their email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+        <select aria-label="What they can open" value={level} onChange={(e) => setLevel(e.target.value as Level)} className={inputClass}>
+          {access.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
         <Button type="submit">Add</Button>
       </div>
       <Note live>{note}</Note>

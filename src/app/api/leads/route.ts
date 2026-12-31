@@ -3,6 +3,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { crmReady, saveQuoteLead } from "@/lib/crm";
+import { hubSchema } from "@/lib/hub";
 import { checkPrice, gig } from "@/lib/quotes/check";
 import { cardIsSound, eventNames, heardFromOptions, makeCard, withNewSettings } from "@/lib/quotes/pricing";
 import * as store from "@/lib/quotes/store";
@@ -54,6 +55,7 @@ const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("deleteQuote"), id: z.string().max(60) }),
   z.object({ do: z.literal("addLead"), name: z.string().trim().min(1).max(100), email }),
   z.object({ do: z.literal("removeLead"), email }),
+  z.object({ do: z.literal("hub"), hub: hubSchema }),
 ]);
 
 const reply = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -213,6 +215,9 @@ export async function POST(request: NextRequest) {
         return reply({ ok: true, lead: { email: input.email, name: input.name } });
       case "removeLead":
         await store.removeLead(input.email);
+        return reply({ ok: true });
+      case "hub":
+        await store.setHub(input.hub);
         return reply({ ok: true });
     }
   } catch (error) {

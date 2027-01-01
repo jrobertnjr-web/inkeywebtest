@@ -31,7 +31,7 @@ const sales = [
   ["video", "Training video shared with their personal email", "before"],
   ["training", "Sales training finished", "before"],
   ["email", "inKey email set up (about $8.40 a month)", "after"],
-  ["switch", "Sign-in moved to it with Change email below", "after"],
+  ["switch", "Sign-in moved to it with Change email", "after"],
   ["drive", "Added to the shared drive", "after"],
   ["requests", "Their city's website requests sent to them (ask Claude)", "after"],
 ] as const;

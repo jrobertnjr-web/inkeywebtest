@@ -88,13 +88,13 @@ export function welcome(level: Level, name: string, as: LeadRole = "City lead"):
       return { role: "New DJ", subject: "You're in. Welcome to inKey 🎧", button: hub, lines: [
         hi, "We listened. We nodded. Then we turned it up.",
         "Congratulations, you've been accepted to inKey DJ Collective as a **New DJ**.",
-        "Think of onboarding as your soundcheck. Get the inKey feel, then take care of your contract, tax form and pay setup. Once the levels are right, I'll approve you for events.",
+        "Think of onboarding as your soundcheck. Get the inKey feel, then take care of your contract, tax form and pay setup. Once the levels are right, you're an inKey DJ and ready for events.",
         "**Your next track:** onboarding is cued up in your Team Hub. Play it straight through or take a break between songs. It saves your place.",
         signIn, "One house rule: never email or text us tax or bank details. The Team Hub shows you the safe way.", end] };
     case "approved":
-      return { role: "Approved DJ", subject: "You're officially inKey 🎧", button: hub, lines: [
+      return { role: "inKey DJ", subject: "You're officially an inKey DJ 🎧", button: hub, lines: [
         hi, "We listened. We nodded. Somebody may have danced in the kitchen.",
-        "You're in. As of today, you're an **Approved DJ** with inKey DJ Collective.",
+        "You're in. As of today, you're officially an **inKey DJ**.",
         "You know that moment when the right song drops and the whole room yells \"Ooh, that's my song!\"? That's our whole job, and now it's yours too.",
         "**Your next track:** the DJ guide is cued up in your Team Hub.", signIn,
         "When an event fits your sound, we'll reach out and ask if you're free. Keep your headphones close.", end] };

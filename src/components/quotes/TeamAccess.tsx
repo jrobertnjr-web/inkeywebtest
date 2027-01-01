@@ -12,7 +12,7 @@ import { Note, Panel, inputClass, smallButton } from "./parts";
 
 const access = [
   ["dj", "New DJ: onboarding only"],
-  ["approved", "Approved DJ: Team Hub only"],
+  ["approved", "inKey DJ: Team Hub only"],
   ["sales", "Sales trainee: Team Hub only"],
   ["lead", "City lead or sales: full access"],
 ] as const satisfies readonly (readonly [Level, string])[];
@@ -171,7 +171,7 @@ function Setup({ lead, profile, done, demo, onDone }: { lead: Lead; profile?: Sa
           </div>
         ))}
         <p className="mt-2 text-sm text-muted">
-          {level === "dj" ? "All done? Switch them to Approved DJ." : level === "sales" ? "All done? Switch them to full access." : ""}
+          {level === "dj" ? "All done? Switch them to inKey DJ." : level === "sales" ? "All done? Switch them to full access." : ""}
           {isDj && " They only need an inKey email if they'll deal with clients."}
         </p>
         {profile && (

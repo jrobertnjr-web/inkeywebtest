@@ -12,7 +12,7 @@ const jump = "flex min-h-11 items-center rounded-sm border border-border px-4 te
 const tab = "flex min-h-11 items-center rounded-sm border px-3 py-2 sm:px-5";
 
 export type Peek = Exclude<Level, "lead">;
-const views = [[undefined, "Everything"], ["dj", "New DJ"], ["approved", "Approved DJ"], ["sales", "Sales trainee"]] as const;
+const views = [[undefined, "Everything"], ["dj", "New DJ"], ["approved", "inKey DJ"], ["sales", "Sales trainee"]] as const;
 
 /** The hub passed in is already cut down to what this person may read. `peek` is James looking at someone else's view. */
 export function TeamHub({ hub, role, peek, details, ticks, agreedAt, children }: { hub: Hub | null; role: "owner" | Level; peek?: Peek; details?: ReactNode; ticks?: Ticks; agreedAt?: number; children?: ReactNode }) {

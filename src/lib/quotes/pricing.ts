@@ -33,7 +33,7 @@ export type Price = { quote: number; low: number | null };
 export type FullPrice = Price & { low: number; even: number; at: number; keep: number; parts: number[] };
 /** Quotes saved before leads could save them have no `by`: those are James's. */
 export type SavedQuote = { id: string; name: string; at: number; gig: Gig; quote: number; low: number | null; client?: Client; by?: { email: string; name: string }; /** Who made it, if they've left and it's James's now. */ from?: string; left?: number };
-/** "lead" is a city lead or salesperson, who can quote and see prices. "dj" (onboarding), "approved" (a DJ who's ready for events) and "sales" (a trainee) only get their part of the Team Hub. No level means "lead": that's everyone added before levels. */
+/** "lead" is a city lead or salesperson, who can quote and see prices. "dj" (onboarding), "approved" (shown as inKey DJ: ready for events) and "sales" (a trainee) only get their part of the Team Hub. No level means "lead": that's everyone added before levels. */
 export const levels = ["dj", "approved", "sales", "lead"] as const;
 export type Level = (typeof levels)[number];
 export type Lead = { email: string; name: string; level?: Level };

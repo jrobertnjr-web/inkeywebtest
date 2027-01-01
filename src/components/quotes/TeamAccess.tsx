@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import type { Lead, Level, SavedQuote } from "@/lib/quotes/pricing";
 import { longDate, playing, today, type TeamView } from "@/lib/agreements/core";
 import type { Progress } from "@/lib/hub";
-import { leavingSteps, profileText, stepsFor, leadRoles, welcome, type Agreed, type LeadRole, type Welcomed, type Leaver, type LeavingId, type SavedProfile, type StepId } from "@/lib/team";
+import { leavingSteps, profileText, stepsFor, leadRoles, moved, welcome, type Agreed, type LeadRole, type Welcomed, type Leaver, type LeavingId, type SavedProfile, type StepId } from "@/lib/team";
 import { Row } from "./Row";
 import { messageOf, send } from "./api";
 import { Note, Panel, inputClass, smallButton } from "./parts";
@@ -48,6 +48,7 @@ export function TeamAccess({ people, onChange, profiles: firstProfiles, about: f
   const [profiles, onProfiles] = useState(firstProfiles);
   const [about, setAbout] = useState(firstAbout);
   const [greet, setGreet] = useState("");
+  const [told, setTold] = useState<Record<string, string>>({});
   /** What James takes on if this person goes. */
   const work = (email: string) => {
     const q = quotes.filter((x) => x.by?.email === email).length;
@@ -73,7 +74,8 @@ export function TeamAccess({ people, onChange, profiles: firstProfiles, about: f
               if (leaver) onLeavers((all) => [leaver, ...all.filter((x) => x.email !== leaver.email)]);
               onChange((all) => all.filter((x) => x.email !== lead.email));
             }} />
-          <ChangeEmail demo={demo} lead={lead} taken={people.map((x) => x.email)} onChange={(to) => {
+          <ChangeEmail demo={demo} lead={lead} taken={people.map((x) => x.email)} told={told[lead.email]} onChange={(to, note) => {
+            setTold((all) => ({ ...all, [to]: note }));
             onSteps((all) => ({ ...all, [to]: all[lead.email] ?? [] }));
             onProfiles((all) => (all[lead.email] ? { ...all, [to]: all[lead.email] } : all));
             setAbout(({ progress, agreed, welcomed }) => {
@@ -189,13 +191,24 @@ function Setup({ lead, profile, done, demo, onDone }: { lead: Lead; profile?: Sa
   );
 }
 
+/** How an email to someone on the team will read. */
+function Letter({ mail }: { mail: ReturnType<typeof moved> }) {
+  return (
+    <div className="mt-3 max-w-xl space-y-3 break-words rounded-sm bg-[#f5f5f2] p-5 text-sm text-[#232c65]">
+      <p className="font-medium">{mail.subject}</p>
+      {mail.lines.map((l) => <p key={l} className="whitespace-pre-line">{l.split("**").map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</p>)}
+      <p><span className="inline-block rounded-full bg-[#0a68b3] px-4 py-2 font-medium text-white">{mail.button[0]}</span></p>
+    </div>
+  );
+}
+
 /** The congratulations email for their level. It never goes by itself: James reads it, then sends it. */
 function Welcome({ lead, sent, open, demo, onSent }: { lead: Lead; sent?: Welcomed; open: boolean; demo?: boolean; onSent: (w: Welcomed) => void }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const level = lead.level ?? "lead";
   const [as, setAs] = useState<LeadRole>("City lead");
-  const mail = welcome(level, lead.name, as);
+  const mail = welcome(level, lead.name, lead.email, as);
   const done = sent?.level === level;
   return (
     <details open={open} className="border-b border-border pl-4" data-testid="welcome">
@@ -207,11 +220,7 @@ function Welcome({ lead, sent, open, demo, onSent }: { lead: Lead; sent?: Welcom
             {leadRoles.map((r) => <option key={r}>{r}</option>)}
           </select>
         )}
-        <div className="mt-3 max-w-xl space-y-3 rounded-sm bg-[#f5f5f2] p-5 text-sm text-[#232c65]">
-          <p className="font-medium">{mail.subject}</p>
-          {mail.lines.map((l) => <p key={l} className="whitespace-pre-line">{l.split("**").map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</p>)}
-          <p><span className="inline-block rounded-full bg-[#0a68b3] px-4 py-2 font-medium text-white">{mail.button[0]}</span></p>
-        </div>
+        <Letter mail={mail} />
         <button type="button" disabled={busy} className={`${smallButton} mt-4`} onClick={async () => {
           setBusy(true);
           setNote("");
@@ -230,12 +239,12 @@ function Welcome({ lead, sent, open, demo, onSent }: { lead: Lead; sent?: Welcom
 }
 
 /** Their quotes, agreements and checklist move with them. The old email can't sign in after this. */
-function ChangeEmail({ demo, lead, taken, onChange }: { demo?: boolean; lead: Lead; taken: string[]; onChange: (to: string) => void }) {
+function ChangeEmail({ demo, lead, taken, told, onChange }: { demo?: boolean; lead: Lead; taken: string[]; told?: string; onChange: (to: string, note: string) => void }) {
   const [to, setTo] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <details className="border-b border-border pl-4">
+    <details open={Boolean(told)} className="border-b border-border pl-4" data-testid="change-email">
       <summary className="cursor-pointer py-3 text-sm">Change email</summary>
       <form className="pb-5" onSubmit={async (e) => {
         e.preventDefault();
@@ -244,19 +253,20 @@ function ChangeEmail({ demo, lead, taken, onChange }: { demo?: boolean; lead: Le
         setBusy(true);
         setNote("Moving everything over…");
         try {
-          if (!demo) await send({ do: "changeEmail", email: lead.email, to: email });
-          onChange(email);
+          const ok = demo || (await send<{ told: boolean }>({ do: "changeEmail", email: lead.email, to: email })).told;
+          onChange(email, demo ? "Changed. This is a preview, so no email was sent." : ok ? "Changed, and we've emailed them about it." : "Changed, but the email telling them didn't send. Please let them know yourself.");
         } catch (err) {
           setNote(messageOf(err));
           setBusy(false);
         }
       }}>
-        <p className="mb-3 text-sm text-muted">Everything of theirs moves with them. They sign in with the new email from now on, and the old one stops working.</p>
+        <p className="mb-3 text-sm text-muted">Everything of theirs moves with them. They sign in with the new email from now on, and the old one stops working. We email both addresses to tell them.</p>
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <input required type="email" aria-label={`New email for ${lead.name}`} placeholder="New email" value={to} onChange={(e) => setTo(e.target.value)} className={inputClass} />
-          <button type="submit" disabled={busy} className={smallButton}>Change email</button>
+          <button type="submit" disabled={busy} className={smallButton}>Change and email them</button>
         </div>
-        <Note live>{note}</Note>
+        {to.includes("@") && <Letter mail={moved(lead.level ?? "lead", lead.name, lead.email, to.trim().toLowerCase())} />}
+        <Note live>{note || told}</Note>
       </form>
     </details>
   );

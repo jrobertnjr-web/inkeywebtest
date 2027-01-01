@@ -76,13 +76,35 @@ export type Welcomed = { level: Level; at: number };
 /** Full access covers two jobs, so James picks which one the email names. */
 export const leadRoles = ["City lead", "Salesperson"] as const;
 export type LeadRole = (typeof leadRoles)[number];
-/** What each welcome email says, with **bold**. James reads it before it goes. Nothing about pay or terms here: those are in their own agreement. */
-export function welcome(level: Level, name: string, as: LeadRole = "City lead"): { role: string; subject: string; lines: string[]; button: [label: string, path: string] } {
+type TeamMail = { subject: string; lines: string[]; button: [label: string, path: string] };
+const hub: [string, string] = ["Open the Team Hub", "/leads/hub"];
+const tool: [string, string] = ["Open the quote tool", "/leads"];
+const signed = "**DJ Musiek**\nMusic Experience Architect, inKey DJ Collective";
+const isInKey = (email: string) => email.endsWith("@inkeydjcollective.com");
+const hello = (name: string) => {
   const words = name.trim().split(/\s+/);
-  const hi = `${words[0] === "DJ" ? name.trim() : words[0]},`;
-  const signIn = "Sign in with this email address. We'll send you a 6-digit code, so there's no password to remember.";
-  const end = "Welcome to the collective,\n**DJ Musiek**\nMusic Experience Architect, inKey DJ Collective";
-  const hub: [string, string] = ["Open the Team Hub", "/leads/hub"];
+  return `${words[0] === "DJ" ? name.trim() : words[0]},`;
+};
+
+/** Goes to the new and the old address when James changes someone's sign-in email. */
+export const moved = (level: Level, name: string, from: string, to: string): TeamMail => ({
+  subject: isInKey(to) ? "You've got an inKey email. Sign in with it from now on." : "Your inKey sign-in email has changed",
+  button: level === "lead" ? tool : hub,
+  lines: [
+    hello(name), isInKey(to) ? "Look at you, official inbox and everything." : "New inbox, same groove.",
+    `**Your new sign-in email:** ${to}. Use it from now on, and your 6-digit codes will land there.`,
+    `Your old one, ${from}, won't get codes any more.`,
+    "Everything you saved came with you. You'll just need to sign in again, then pick up where you left off.",
+    "Weren't expecting this? Call me.", `Talk soon,\n${signed}`,
+  ],
+});
+
+/** What each welcome email says, with **bold**. James reads it before it goes. Nothing about pay or terms here: those are in their own agreement. */
+export function welcome(level: Level, name: string, email: string, as: LeadRole = "City lead"): TeamMail & { role: string } {
+  const hi = hello(name);
+  // Someone once tried their other email and got no code, so this names the exact one.
+  const signIn = `**Your sign-in email:** ${email}. Use that one, not another you own. We'll send it a 6-digit code, so there's no password to remember.${isInKey(email) || level === "sales" ? "" : " If you get an inKey email later, we'll tell you when to switch."}`;
+  const end = `Welcome to the collective,\n${signed}`;
   switch (level) {
     case "dj":
       return { role: "New DJ", subject: "You're in. Welcome to inKey 🎧", button: hub, lines: [
@@ -104,9 +126,9 @@ export function welcome(level: Level, name: string, as: LeadRole = "City lead"):
         "Congratulations, you've been accepted to inKey DJ Collective as a **Sales trainee**.",
         "Before you meet our clients, come meet us. You'll learn how inKey feels, how a great first call goes, and how a hello turns into a full dance floor.",
         "**Your next track:** your training is cued up in the Team Hub. Play it straight through or take a break between songs. It saves your place.",
-        signIn, "When you're ready for the live set, tell me. Once I approve you to sell, you'll get your inKey email and the quote tool.", end] };
+        signIn, "When you're ready for the live set, tell me. Once I approve you to sell, you'll get your inKey email and the quote tool. We'll tell you when to start signing in with it.", end] };
     case "lead":
-      return { role: as, subject: "You're officially inKey. Let's fill some dance floors.", button: ["Open the quote tool", "/leads"], lines: [
+      return { role: as, subject: "You're officially inKey. Let's fill some dance floors.", button: tool, lines: [
         hi, "Every great party starts before the first song. It starts with someone who picks up the phone and gets it.",
         as === "City lead" ? "That's you. You're now a **City lead** with inKey DJ Collective." : "That's you. You're now a **Salesperson** on the inKey sales team.",
         "You listen for what the client really wants, match them with the right DJ, and get the date locked in. We'll handle the bass.",

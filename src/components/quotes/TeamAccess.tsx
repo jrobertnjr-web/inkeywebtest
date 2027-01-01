@@ -209,7 +209,7 @@ function Welcome({ lead, sent, open, demo, onSent }: { lead: Lead; sent?: Welcom
         )}
         <div className="mt-3 max-w-xl space-y-3 rounded-sm bg-[#f5f5f2] p-5 text-sm text-[#232c65]">
           <p className="font-medium">{mail.subject}</p>
-          {mail.lines.map((l) => <p key={l} className="whitespace-pre-line">{l}</p>)}
+          {mail.lines.map((l) => <p key={l} className="whitespace-pre-line">{l.split("**").map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</p>)}
           <p><span className="inline-block rounded-full bg-[#0a68b3] px-4 py-2 font-medium text-white">{mail.button[0]}</span></p>
         </div>
         <button type="button" disabled={busy} className={`${smallButton} mt-4`} onClick={async () => {

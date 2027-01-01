@@ -17,7 +17,7 @@ export const profileSchema = z.object({
 export type Profile = z.infer<typeof profileSchema>;
 export type SavedProfile = Profile & { at: number };
 
-// James's setup reminders. `when` is the level they have to be done for.
+// James's setup reminders. For DJs "after" means once they're approved. For trainees it means once James approves them to sell.
 const dj = [
   ["contract", "DJ contract signed by both of you", "before"],
   ["w9", "W-9 received in QuickBooks", "before"],
@@ -27,12 +27,15 @@ const dj = [
   ["website", "Website profile approved by you and live", "after"],
 ] as const;
 const sales = [
-  ["email", "inKey email set up, because clients will hear from them", "before"],
-  ["drive", "Added to the shared drive", "before"],
   ["paperwork", "Paperwork and pay sorted with you", "before"],
+  ["video", "Training video shared with their personal email", "before"],
   ["training", "Sales training finished", "before"],
+  ["email", "inKey email set up (about $8.40 a month)", "after"],
+  ["switch", "Sign-in moved to it with Change email below", "after"],
+  ["drive", "Added to the shared drive", "after"],
+  ["requests", "Their city's website requests sent to them (ask Claude)", "after"],
 ] as const;
-export const stepIds = ["contract", "w9", "pay", "details", "insurance", "website", "email", "drive", "paperwork", "training"] as const;
+export const stepIds = ["contract", "w9", "pay", "details", "insurance", "website", "paperwork", "video", "training", "email", "switch", "drive", "requests"] as const;
 export type StepId = (typeof stepIds)[number];
 export type Step = { id: StepId; label: string; when: "before" | "after" };
 

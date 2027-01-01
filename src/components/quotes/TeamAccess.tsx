@@ -25,9 +25,10 @@ export function SetupLeft({ people, steps }: { people: Lead[]; steps: Steps }) {
   return <p className="mb-8 rounded-sm border border-accent/50 px-4 py-3 text-sm"><strong>Setup steps left:</strong> {open.map(([name, n]) => `${name} (${n})`).join(", ")}. See Team access below the quote.</p>;
 }
 
-export function TeamAccess({ people, onChange, profiles, steps, onSteps, demo }: {
+export function TeamAccess({ people, onChange, profiles: firstProfiles, steps, onSteps, demo }: {
   people: Lead[]; onChange: (update: (all: Lead[]) => Lead[]) => void; profiles: Record<string, SavedProfile>; steps: Steps; onSteps: (update: (all: Steps) => Steps) => void; demo?: boolean;
 }) {
+  const [profiles, onProfiles] = useState(firstProfiles);
   return (
     <Panel title={`Team access (${people.length})`}>
       <LeadForm demo={demo} taken={people.map((x) => x.email)} onAdd={(lead) => onChange((all) => [...all.filter((x) => x.email !== lead.email), lead])} />
@@ -36,6 +37,11 @@ export function TeamAccess({ people, onChange, profiles, steps, onSteps, demo }:
           <Row title={lead.name} detail={lead.email} remove="Remove"
             extra={<LevelPick demo={demo} lead={lead} onChange={(level) => onChange((all) => all.map((x) => (x.email === lead.email ? { ...x, level } : x)))} />}
             onRemove={async () => { if (!demo) await send({ do: "removeLead", email: lead.email }); onChange((all) => all.filter((x) => x.email !== lead.email)); }} />
+          <ChangeEmail demo={demo} lead={lead} taken={people.map((x) => x.email)} onChange={(to) => {
+            onSteps((all) => ({ ...all, [to]: all[lead.email] ?? [] }));
+            onProfiles((all) => (all[lead.email] ? { ...all, [to]: all[lead.email] } : all));
+            onChange((all) => all.map((x) => (x.email === lead.email ? { ...x, email: to } : x)));
+          }} />
           <Setup lead={lead} profile={profiles[lead.email]} done={steps[lead.email] ?? []} demo={demo} onDone={(done) => onSteps((all) => ({ ...all, [lead.email]: done }))} />
         </div>
       ))}
@@ -68,11 +74,14 @@ function Setup({ lead, profile, done, demo, onDone }: { lead: Lead; profile?: Sa
     <details className="border-b border-border pl-4">
       <summary className="cursor-pointer py-3 text-sm">{open ? `${open} setup ${open === 1 ? "step" : "steps"} left` : "Setup finished"}{isDj && (profile ? ", details received" : ", no details yet")}</summary>
       <div className="pb-5">
-        {steps.map((s) => (
-          <label key={s.id} className="flex cursor-pointer gap-3 py-2">
-            <input type="checkbox" checked={done.includes(s.id)} disabled={busy} onChange={() => toggle(s.id)} className="mt-0.5 h-5 w-5 flex-none accent-[#9fb4d8]" />
-            <span>{s.label}</span>
-          </label>
+        {steps.map((s, i) => (
+          <div key={s.id}>
+            {level === "sales" && s.when !== steps[i - 1]?.when && <p className="pb-1 pt-3 text-sm font-medium">{s.when === "before" ? "While they train" : "When you approve them to sell"}</p>}
+            <label className="flex cursor-pointer gap-3 py-2">
+              <input type="checkbox" checked={done.includes(s.id)} disabled={busy} onChange={() => toggle(s.id)} className="mt-0.5 h-5 w-5 flex-none accent-[#9fb4d8]" />
+              <span>{s.label}</span>
+            </label>
+          </div>
         ))}
         <p className="mt-2 text-sm text-muted">
           {level === "dj" ? "All done? Switch them to Approved DJ." : level === "sales" ? "All done? Switch them to full access." : ""}
@@ -89,6 +98,39 @@ function Setup({ lead, profile, done, demo, onDone }: { lead: Lead; profile?: Sa
         )}
         <Note live>{note}</Note>
       </div>
+    </details>
+  );
+}
+
+/** Their quotes, agreements and checklist move with them. The old email can't sign in after this. */
+function ChangeEmail({ demo, lead, taken, onChange }: { demo?: boolean; lead: Lead; taken: string[]; onChange: (to: string) => void }) {
+  const [to, setTo] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <details className="border-b border-border pl-4">
+      <summary className="cursor-pointer py-3 text-sm">Change email</summary>
+      <form className="pb-5" onSubmit={async (e) => {
+        e.preventDefault();
+        const email = to.trim().toLowerCase();
+        if (taken.includes(email)) return setNote("That email is already on the list.");
+        setBusy(true);
+        setNote("Moving everything over…");
+        try {
+          if (!demo) await send({ do: "changeEmail", email: lead.email, to: email });
+          onChange(email);
+        } catch (err) {
+          setNote(messageOf(err));
+          setBusy(false);
+        }
+      }}>
+        <p className="mb-3 text-sm text-muted">Everything of theirs moves with them. They sign in with the new email from now on, and the old one stops working.</p>
+        <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+          <input required type="email" aria-label={`New email for ${lead.name}`} placeholder="New email" value={to} onChange={(e) => setTo(e.target.value)} className={inputClass} />
+          <button type="submit" disabled={busy} className={smallButton}>Change email</button>
+        </div>
+        <Note live>{note}</Note>
+      </form>
     </details>
   );
 }

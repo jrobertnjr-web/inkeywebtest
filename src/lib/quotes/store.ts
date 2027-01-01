@@ -140,6 +140,24 @@ export async function removeLead(email: string) {
   await redis("HDEL", `${K}leads`, email);
   await Promise.all([redis("HDEL", `${K}profiles`, email), redis("HDEL", `${K}steps`, email)]);
 }
+/** Moves someone to a new sign-in email with everything that's theirs. The old email stops working last, so a failure part way can be tried again. */
+export async function changeEmail(lead: Lead, to: string) {
+  const from = lead.email;
+  const [profile, steps, quotes, agreements, djs] = await Promise.all([
+    getProfile(from), redis<string | null>("HGET", `${K}steps`, from), readHash<SavedQuote>("saved"), readHash<Agreement>("agreements"), djEmails(),
+  ]);
+  if (profile) await saveProfile(to, profile);
+  if (steps) await redis("HSET", `${K}steps`, to, steps);
+  for (const [, q] of quotes) if (q.by?.email === from) await saveQuote({ ...q, by: { ...q.by, email: to } });
+  for (const [id, a] of agreements) if (a.by.email === from) await changeAgreement(id, (now) => ({ ...now, by: { ...now.by, email: to } }));
+  for (const [dj, email] of Object.entries(djs)) if (email === from) await rememberDj(dj, to);
+  await addLead({ ...lead, email: to });
+  await removeLead(from);
+}
+export const getLead = async (email: string) => {
+  const raw = await redis<string | null>("HGET", `${K}leads`, email);
+  return raw ? (JSON.parse(raw) as Lead) : null;
+};
 export const getProfile = async (email: string) => {
   const raw = await redis<string | null>("HGET", `${K}profiles`, email);
   return raw ? (JSON.parse(raw) as SavedProfile) : null;
@@ -147,10 +165,7 @@ export const getProfile = async (email: string) => {
 export const saveProfile = (email: string, p: SavedProfile) => redis("HSET", `${K}profiles`, email, JSON.stringify(p));
 export const saveSteps = (email: string, done: StepId[]) => redis("HSET", `${K}steps`, email, JSON.stringify(done));
 
-export const leadName = async (email: string) => {
-  const raw = await redis<string | null>("HGET", `${K}leads`, email);
-  return raw ? (JSON.parse(raw) as Lead).name : null;
-};
+export const leadName = async (email: string) => (await getLead(email))?.name ?? null;
 
 // Which HubSpot booking goes with a client's email. Ids and dates only: client details live in HubSpot.
 const bookingsKey = (email: string) => `bookings:${hash(cleanEmail(email))}`;

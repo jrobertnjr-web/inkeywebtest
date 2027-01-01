@@ -56,6 +56,7 @@ const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("deleteQuote"), id: z.string().max(60) }),
   z.object({ do: z.literal("addLead"), name: z.string().trim().min(1).max(100), email, level: z.enum(levels) }),
   z.object({ do: z.literal("removeLead"), email }),
+  z.object({ do: z.literal("changeEmail"), email, to: email }),
   z.object({ do: z.literal("saveProfile"), profile: profileSchema }),
   z.object({ do: z.literal("steps"), email, done: z.array(z.enum(stepIds)).max(stepIds.length) }),
   z.object({ do: z.literal("hub"), hub: hubSchema }),
@@ -227,6 +228,13 @@ export async function POST(request: NextRequest) {
       case "removeLead":
         await store.removeLead(input.email);
         return reply({ ok: true });
+      case "changeEmail": {
+        const lead = await store.getLead(input.email);
+        if (!lead) return fail("They're not on the list any more.", 404);
+        if (await store.memberRole(input.to)) return fail("That email is already in use here.", 409);
+        await store.changeEmail(lead, input.to);
+        return reply({ ok: true, email: input.to });
+      }
       case "steps":
         if (!(await store.leadName(input.email))) return fail("They're not on the list any more.", 404);
         await store.saveSteps(input.email, input.done);

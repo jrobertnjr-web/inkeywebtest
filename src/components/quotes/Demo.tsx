@@ -18,7 +18,7 @@ export function Demo() {
         demo
         published={{ card: makeCard(setup, {}, false), at: 0 }}
         owner={{ setup, values: {}, prefs: { showLow: false, auto: false }, leads: [{ name: "Example city lead", email: "lead@example.com" }, { name: "Example new DJ", email: "dj@example.com", level: "dj" }, { name: "Example approved DJ", email: "approved@example.com", level: "approved" }, { name: "Example trainee", email: "sales@example.com", level: "sales" }],
-          steps: { "dj@example.com": ["w9", "details"], "approved@example.com": ["contract", "w9", "pay", "details", "insurance"] },
+          steps: { "dj@example.com": ["w9", "details"], "approved@example.com": ["contract", "w9", "pay", "details", "insurance"], "sales@example.com": ["paperwork", "video", "training"] },
           profiles: { "approved@example.com": { djName: "DJ Example", title: "Groove Keeper", city: "Austin", music: "Soul, funk and house", bio: "A made-up DJ for this preview.", gear: "Controller, two speakers, a spare laptop", shirt: "L", website: true, at: 0 } } }}
       />
     </>

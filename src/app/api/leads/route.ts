@@ -3,10 +3,12 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { crmReady, saveQuoteLead } from "@/lib/crm";
-import { hubSchema } from "@/lib/hub";
+import { mailWelcome } from "@/lib/agreements/email";
+import { hubFor, hubSchema, tickable } from "@/lib/hub";
+import { privacy } from "@/lib/privacy";
 import { checkPrice, gig } from "@/lib/quotes/check";
 import { cardIsSound, eventNames, heardFromOptions, levels, makeCard, withNewSettings } from "@/lib/quotes/pricing";
-import { leavingIds, profileSchema, stepIds } from "@/lib/team";
+import { leadRoles, leavingIds, profileSchema, stepIds } from "@/lib/team";
 import * as store from "@/lib/quotes/store";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
@@ -57,6 +59,9 @@ const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("addLead"), name: z.string().trim().min(1).max(100), email, level: z.enum(levels) }),
   z.object({ do: z.literal("removeLead"), email }),
   z.object({ do: z.literal("changeEmail"), email, to: email }),
+  z.object({ do: z.literal("tick"), key: z.string().max(1300), done: z.boolean() }),
+  z.object({ do: z.literal("agree"), version: z.string().max(20) }),
+  z.object({ do: z.literal("welcome"), email, level: z.enum(levels), as: z.enum(leadRoles).optional() }),
   z.object({ do: z.literal("saveProfile"), profile: profileSchema }),
   z.object({ do: z.literal("steps"), email, done: z.array(z.enum(stepIds)).max(stepIds.length) }),
   z.object({ do: z.literal("leaving"), email, done: z.array(z.enum(leavingIds)).max(leavingIds.length) }),
@@ -182,6 +187,21 @@ export async function POST(request: NextRequest) {
       return reply({ ok: true });
     }
 
+    // Anyone signed in can save their own ticks and their own yes to the privacy page.
+    if (input.do === "tick" || input.do === "agree") {
+      const member = await store.currentMember();
+      if (!member) return fail("Please sign in.", 401);
+      if (input.do === "agree") {
+        if (input.version !== privacy.version) return fail("This page has changed. Please reload and read it again.", 409);
+        await store.agree(member.email);
+        return reply({ ok: true });
+      }
+      const hub = await store.getHub();
+      if (!hub || !tickable(hubFor(hub, member.role)).some((t) => t.key === input.key)) return fail("This step has changed. Please reload the page.", 409);
+      await store.setTick(member.email, input.key, input.done);
+      return reply({ ok: true });
+    }
+
     // DJs can save their own details and nothing else.
     if (input.do === "saveProfile") {
       const member = await store.currentMember();
@@ -251,6 +271,22 @@ export async function POST(request: NextRequest) {
         if (await store.memberRole(input.to)) return fail("That email is already in use here.", 409);
         await store.changeEmail(lead, input.to);
         return reply({ ok: true, email: input.to });
+      }
+      case "welcome": {
+        const lead = await store.getLead(input.email);
+        if (!lead) return fail("They're not on the list any more.", 404);
+        // James read the email for one level, so never send the one for another.
+        if ((lead.level ?? "lead") !== input.level) return fail("Their access changed. Please reload and read the email again.", 409);
+        if (await store.overLimit(`welcome:${input.email}`, 5, 3600)) return fail("That's a lot of emails. Please wait an hour.", 429);
+        try {
+          await mailWelcome(lead.email, lead.name, input.level, input.as);
+        } catch (error) {
+          console.error("Welcome email failed", error instanceof Error ? error.message : error);
+          return fail("The email didn't send. Please try again.", 502);
+        }
+        const welcomed = { level: input.level, at: Date.now() };
+        await store.saveWelcomed(lead.email, welcomed);
+        return reply({ ok: true, welcomed });
       }
       case "steps":
         if (!(await store.leadName(input.email))) return fail("They're not on the list any more.", 404);

@@ -206,16 +206,19 @@ export const yourNightContent = {
 // inKey booking agreement (Velasco/Alejandro proposal, Jul 2026). Recommend an attorney
 // review before relying on this in an actual dispute.
 export const legal = {
-  privacyPolicy: `Last updated: December 30, 2026
+  privacyPolicy: `Last updated: January 1, 2027
 
 Information We Collect
 When you submit our contact form, we collect the name, email address, event date, event type, venue or city, guest count, preferred DJ, budget range, music notes, and message you provide. When you leave a review, we collect your name, email address, event details, star rating, and the review you write. When you ask our team for a quote, we collect your name, email address, phone number, event date, event type, venue or city, guest count, budget, how you heard about us, and the quote we give you. When we send you an agreement, we also collect your address, and when you sign it online we record your typed name, the time, and your device and network address as proof of signing. When you use Find Your DJ, we collect the song you name.
 
 How We Use It
-We use this information only to respond to your inquiry, plan your event, and (for Find Your DJ) match your song to one of our DJs and suggest similar songs. We do not sell or rent your information to third parties, and we do not use it for advertising.
+We use this information only to respond to your inquiry, plan your event, ask how it went afterward, and (for Find Your DJ) match your song to one of our DJs and suggest similar songs. We do not sell or rent your information to third parties, and we do not use it for advertising.
+
+Who On Our Team Sees It
+The inKey team member handling your booking and our founder see your details. We don't share your name or contact details with a DJ while we check whether they're free, unless that DJ is the one handling your request. Once you're booked, your DJ gets your contact details and music notes so you can plan together. Everyone on our team agrees to keep client details private.
 
 Third-Party Service Providers
-Contact form messages are delivered using Resend, our email provider. Songs entered in Find Your DJ are sent to Anthropic's Claude API to find a match; the song is transmitted to Anthropic for this single purpose. Booking requests, quotes, and reviews are also saved to our customer list in HubSpot so we can follow up. Quotes our team saves and the agreements you sign are kept in our quote tool's database, hosted by Upstash. These providers process your information on our behalf and are not permitted to use it for their own purposes.
+Contact form messages, agreements and booking updates are delivered using Resend, our email provider. Songs entered in Find Your DJ are sent to Anthropic's Claude API to find a match; the song is transmitted to Anthropic for this single purpose. Booking requests, quotes, and reviews are also saved to our customer list in HubSpot so we can follow up. Quotes our team saves and the agreements you sign are kept in our quote tool's database, hosted by Upstash. Online payments are made on QuickBooks' secure page, so we never see your card or bank details. These providers process your information on our behalf and are not permitted to use it for their own purposes.
 
 Data Retention
 We keep contact form submissions and quote details only as long as needed to respond to you and coordinate your event, plus a reasonable period afterward for business records. Songs entered in Find Your DJ are not stored after a match is made, unless you carry one into a booking request. Reviews submitted through our review form are emailed to us; we only publish a review on this site, with your first name, if you check the box giving us permission.
@@ -225,6 +228,9 @@ This site does not use analytics or advertising trackers. The only cookie it set
 
 Your Rights
 You can request access to, correction of, or deletion of the information we hold about you at any time by using the contact form on this site or calling (512) 522-6023.
+
+If You Work With inKey
+Our DJs and sales team sign in to a private team area. For them we keep a name, email address, access level, training progress and, for DJs, the profile details they give us. We delete these after they leave, except for names on bookings they worked on. The team area has the full notice.
 
 Children's Privacy
 This site is not directed at children under 13, and we do not knowingly collect information from them.

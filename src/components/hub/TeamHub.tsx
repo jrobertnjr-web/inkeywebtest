@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ReactNode } from "react";
-import type { Hub, HubBlock } from "@/lib/hub";
+import { tickable, type Hub, type HubBlock, type Ticks } from "@/lib/hub";
 import type { Level } from "@/lib/quotes/pricing";
 import { Checklist } from "./Checklist";
+import { PrivacyNotice } from "./Privacy";
+import { Steps } from "./Steps";
 import { SignOut } from "./SignOut";
 import { rich } from "./rich";
 
@@ -13,7 +15,7 @@ export type Peek = Exclude<Level, "lead">;
 const views = [[undefined, "Everything"], ["dj", "New DJ"], ["approved", "Approved DJ"], ["sales", "Sales trainee"]] as const;
 
 /** The hub passed in is already cut down to what this person may read. `peek` is James looking at someone else's view. */
-export function TeamHub({ hub, role, peek, details, children }: { hub: Hub | null; role: "owner" | Level; peek?: Peek; details?: ReactNode; children?: ReactNode }) {
+export function TeamHub({ hub, role, peek, details, ticks, agreedAt, children }: { hub: Hub | null; role: "owner" | Level; peek?: Peek; details?: ReactNode; ticks?: Ticks; agreedAt?: number; children?: ReactNode }) {
   const full = !peek && (role === "owner" || role === "lead");
   return (
     <>
@@ -35,18 +37,19 @@ export function TeamHub({ hub, role, peek, details, children }: { hub: Hub | nul
         <h1 className="font-display text-4xl md:text-5xl">Team Hub</h1>
         {!full && !peek && <SignOut />}
       </div>
-      {hub?.sections.length ? <Sections hub={hub} full={full} details={details} /> : <p className="mt-4 text-lg text-muted">The guide isn&apos;t loaded yet. Check with James.</p>}
+      {hub?.sections.length ? <Sections hub={hub} full={full} details={details} ticks={ticks} agreedAt={agreedAt} /> : <p className="mt-4 text-lg text-muted">The guide isn&apos;t loaded yet. Check with James.</p>}
       {children}
     </>
   );
 }
 
-function Sections({ hub, full, details }: { hub: Hub; full: boolean; details?: ReactNode }) {
+function Sections({ hub, full, details, ticks, agreedAt }: { hub: Hub; full: boolean; details?: ReactNode; ticks?: Ticks; agreedAt?: number }) {
   const updated = new Date(`${hub.updated}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   return (
     <>
       <p className="mt-4 max-w-2xl text-lg text-muted">{full ? "Everything you need to take a client from hello to booked." : "Everything you need to get started with inKey."} For the inKey team only.</p>
       <p className="mt-2 text-sm text-muted">Updated {updated}</p>
+      {!full && <Saved hub={hub} ticks={ticks ?? {}} />}
       <div className="mt-10 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
         <nav aria-label="On this page" className="mb-12 lg:sticky lg:top-28 lg:mb-0 lg:self-start">
           <ul className="flex flex-wrap gap-2 lg:block">
@@ -56,6 +59,7 @@ function Sections({ hub, full, details }: { hub: Hub; full: boolean; details?: R
               </li>
             ))}
             {details && <li><a href="#your-details" className={jump}>Your details</a></li>}
+            <li><a href="#privacy" className={jump}>Privacy</a></li>
           </ul>
         </nav>
         <div className="space-y-20">
@@ -63,13 +67,33 @@ function Sections({ hub, full, details }: { hub: Hub; full: boolean; details?: R
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="scroll-mt-28">
               <h2 id={`${s.id}-title`} className="font-display text-3xl">{s.title}</h2>
               {s.intro && <p className="mt-3 max-w-2xl text-muted">{rich(s.intro)}</p>}
-              <div className="mt-7 space-y-9">{s.blocks.map((b, i) => <Block key={i} block={b} id={s.id} />)}</div>
+              <div className="mt-7 space-y-9">{s.blocks.map((b, i) => <Block key={i} block={b} id={s.id} ticks={ticks} />)}</div>
             </section>
           ))}
           {details}
+          <section id="privacy" aria-labelledby="privacy-title" className="scroll-mt-28">
+            <h2 id="privacy-title" className="font-display text-3xl">Privacy</h2>
+            {agreedAt && <p className="mt-3 text-muted">You agreed to this on {new Date(agreedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" })}.</p>}
+            <PrivacyNotice />
+          </section>
         </div>
       </div>
     </>
+  );
+}
+
+/** How far someone in training is, and where to pick up. */
+function Saved({ hub, ticks }: { hub: Hub; ticks: Ticks }) {
+  const all = tickable(hub);
+  if (!all.length) return null;
+  const next = all.find((x) => !ticks[x.key]);
+  const done = all.filter((x) => ticks[x.key]).length;
+  return (
+    <div className="mt-8 max-w-3xl rounded-sm border border-border px-5 py-4" data-testid="progress">
+      <p className="font-medium">{done ? `${done} of ${all.length} done` : `${all.length} things to do`}</p>
+      <div aria-hidden className="mt-3 h-1.5 overflow-hidden rounded-full bg-border"><div className="h-full bg-primary" style={{ width: `${(done / all.length) * 100}%` }} /></div>
+      <p className="mt-3 text-sm text-muted">{next ? <>Your ticks save as you go, so you can stop and come back on any phone or computer. {done ? "Pick up at" : "Start with"} <a href={`#${next.section}`} className="text-foreground underline underline-offset-4">{next.title}</a>.</> : "That's everything. Tell James you're done."}</p>
+    </div>
   );
 }
 
@@ -80,7 +104,7 @@ function Go({ href, className, children }: { href: string; className: string; ch
   return href.startsWith("/") ? <Link href={href} className={className}>{children}</Link> : <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>;
 }
 
-function Block({ block: b, id }: { block: HubBlock; id: string }) {
+function Block({ block: b, id, ticks }: { block: HubBlock; id: string; ticks?: Ticks }) {
   switch (b.kind) {
     case "video":
       return (
@@ -92,7 +116,7 @@ function Block({ block: b, id }: { block: HubBlock; id: string }) {
         </Go>
       );
     case "checklist":
-      return <Checklist id={id} items={b.items} />;
+      return <Checklist id={id} items={b.items} ticks={ticks} />;
     case "note":
       return <p className="max-w-3xl rounded-sm border border-accent/50 bg-[#11152f] px-5 py-4">{rich(b.text)}</p>;
     case "list":
@@ -103,23 +127,7 @@ function Block({ block: b, id }: { block: HubBlock; id: string }) {
         </div>
       );
     case "steps":
-      return (
-        <ol className="border-b border-border">
-          {b.items.map((s, i) => (
-            <li key={s.title} className="border-t border-border">
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-4 py-4 [&::-webkit-details-marker]:hidden">
-                  <span className="w-6 flex-none text-xl font-light tabular-nums text-accent">{i + 1}</span>
-                  <span className="grow text-lg">{s.title}</span>
-                  {s.who && <span className="flex-none text-sm text-muted">{s.who}</span>}
-                  <span aria-hidden className="flex-none text-xl text-muted transition-transform group-open:rotate-45 motion-reduce:transition-none">+</span>
-                </summary>
-                <ul className="max-w-3xl list-disc space-y-2 pb-6 pl-14 marker:text-accent">{s.body.map((t) => <li key={t}>{rich(t)}</li>)}</ul>
-              </details>
-            </li>
-          ))}
-        </ol>
-      );
+      return <Steps id={id} items={b.items} track={b.track} ticks={ticks} />;
     case "table":
       return (
         <div>

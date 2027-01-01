@@ -3,8 +3,9 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
 import type { Agreement } from "@/lib/agreements/core";
 import type { KnownBooking } from "@/lib/crm";
-import type { Hub } from "@/lib/hub";
-import { handOver, type Leaver, type SavedProfile, type StepId } from "@/lib/team";
+import { progressOf, type Hub, type Ticks } from "@/lib/hub";
+import { privacy } from "@/lib/privacy";
+import { handOver, type Agreed, type Leaver, type SavedProfile, type StepId, type Welcomed } from "@/lib/team";
 import { allCosts, withNewSettings, type Costs, type Lead, type Level, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
 
 // Upstash Redis over REST. Vercel's Upstash integration adds the KV_ names by itself.
@@ -161,22 +162,27 @@ export async function letGo(email: string, to: Person): Promise<Leaver | null> {
   if (lead) await saveLeaver(leaver!);
   await redis("HDEL", `${K}leads`, email);
   await handOverWork(email, to);
+  const kept = Object.entries(djs).filter(([, e]) => e !== email);
+  if (kept.length < Object.keys(djs).length) await write("dj-emails", Object.fromEntries(kept));
   await removeLead(email);
   return leaver;
 }
+// Everything we keep by email about someone on the team. It moves with a new email and goes when they leave.
+const aboutThem = ["profiles", "steps", "agreed", "welcomed"] as const;
 /** Takes away access first, then deletes what we kept about them. */
 async function removeLead(email: string) {
   await redis("HDEL", `${K}leads`, email);
-  await Promise.all([redis("HDEL", `${K}profiles`, email), redis("HDEL", `${K}steps`, email)]);
+  await Promise.all([...aboutThem.map((key) => redis("HDEL", K + key, email)), redis("DEL", ticksKey(email))]);
 }
 /** Moves someone to a new sign-in email with everything that's theirs. The old email stops working last, so a failure part way can be tried again. */
 export async function changeEmail(lead: Lead, to: string) {
   const from = lead.email;
-  const [profile, steps, quotes, agreements, djs] = await Promise.all([
-    getProfile(from), redis<string | null>("HGET", `${K}steps`, from), readHash<SavedQuote>("saved"), readHash<Agreement>("agreements"), djEmails(),
-  ]);
-  if (profile) await saveProfile(to, profile);
-  if (steps) await redis("HSET", `${K}steps`, to, steps);
+  const [ticks, quotes, agreements, djs] = await Promise.all([getTicks(from), readHash<SavedQuote>("saved"), readHash<Agreement>("agreements"), djEmails()]);
+  for (const key of aboutThem) {
+    const kept = await redis<string | null>("HGET", K + key, from);
+    if (kept) await redis("HSET", K + key, to, kept);
+  }
+  if (Object.keys(ticks).length) await redis("HSET", ticksKey(to), ...Object.entries(ticks).flat());
   for (const [, q] of quotes) if (q.by?.email === from) await saveQuote({ ...q, by: { ...q.by, email: to } });
   for (const [id, a] of agreements) if (a.by.email === from) await changeAgreement(id, (now) => ({ ...now, by: { ...now.by, email: to } }));
   for (const [dj, email] of Object.entries(djs)) if (email === from) await rememberDj(dj, to);
@@ -194,6 +200,20 @@ export const getProfile = async (email: string) => {
 export const saveProfile = (email: string, p: SavedProfile) => redis("HSET", `${K}profiles`, email, JSON.stringify(p));
 export const saveSteps = (email: string, done: StepId[]) => redis("HSET", `${K}steps`, email, JSON.stringify(done));
 
+// ---- Training ticks, one small record per person. Each tick is its own field, so two quick taps can't undo each other. ----
+const ticksKey = (email: string) => `${K}ticks:${email}`;
+export const getTicks = async (email: string): Promise<Ticks> => Object.fromEntries(await readHash<number>(`ticks:${email}`));
+export const setTick = (email: string, key: string, done: boolean) => (done ? redis("HSET", ticksKey(email), key, Date.now()) : redis("HDEL", ticksKey(email), key));
+
+/** The privacy page. Someone who agreed to older words is asked again. */
+export async function agreedTo(email: string): Promise<Agreed | null> {
+  const raw = await redis<string | null>("HGET", `${K}agreed`, email);
+  const agreed = raw ? (JSON.parse(raw) as Agreed) : null;
+  return agreed?.version === privacy.version ? agreed : null;
+}
+export const agree = (email: string) => redis("HSET", `${K}agreed`, email, JSON.stringify({ version: privacy.version, at: Date.now() } satisfies Agreed));
+export const saveWelcomed = (email: string, w: Welcomed) => redis("HSET", `${K}welcomed`, email, JSON.stringify(w));
+
 export const leadName = async (email: string) => (await getLead(email))?.name ?? null;
 
 // Which HubSpot booking goes with a client's email. Ids and dates only: client details live in HubSpot.
@@ -205,9 +225,13 @@ export async function rememberBooking(email: string, booking: KnownBooking) {
 }
 
 export async function getOwnerData(): Promise<OwnerData> {
-  const [setup, values, prefs, leads, profiles, steps, leavers] = await Promise.all([
+  const [setup, values, prefs, leads, profiles, steps, leavers, agreed, welcomed, hub] = await Promise.all([
     getSetup(), getValues(), getPrefs(), readHash<Lead>("leads"), readHash<SavedProfile>("profiles"), readHash<StepId[]>("steps"), readHash<Leaver>("leavers"),
+    readHash<Agreed>("agreed"), readHash<Welcomed>("welcomed"), getHub(),
   ]);
+  // Full access means training is behind them, so there's nothing to follow.
+  const training = hub ? leads.map((l) => l[1]).filter((l) => l.level && l.level !== "lead") : [];
+  const progress = await Promise.all(training.map(async (l) => [l.email, progressOf(hub!, l.level!, await getTicks(l.email))] as const));
   return {
     setup,
     values,
@@ -216,6 +240,9 @@ export async function getOwnerData(): Promise<OwnerData> {
     profiles: Object.fromEntries(profiles),
     steps: Object.fromEntries(steps),
     leavers: leavers.map((l) => l[1]).sort((a, b) => b.at - a.at),
+    progress: Object.fromEntries(progress),
+    agreed: Object.fromEntries(agreed.filter((a) => a[1].version === privacy.version)),
+    welcomed: Object.fromEntries(welcomed),
   };
 }
 

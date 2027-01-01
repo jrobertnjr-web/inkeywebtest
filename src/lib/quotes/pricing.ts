@@ -1,6 +1,7 @@
 // Quote maths for the leads' tool. This repo is public: no real prices, pay or costs belong here.
 // The owner's numbers live in the database and only reach the owner's own page.
-import type { Leaver, SavedProfile, StepId } from "@/lib/team";
+import type { Progress } from "@/lib/hub";
+import type { Agreed, Leaver, SavedProfile, StepId, Welcomed } from "@/lib/team";
 import { teamMembers } from "@/content/placeholders";
 
 export type EventType = "wedding" | "corp" | "party";
@@ -37,7 +38,7 @@ export const levels = ["dj", "approved", "sales", "lead"] as const;
 export type Level = (typeof levels)[number];
 export type Lead = { email: string; name: string; level?: Level };
 export type Prefs = { showLow: boolean; auto: boolean };
-export type OwnerData = { setup: Setup | null; values: Costs; prefs: Prefs; leads: Lead[]; profiles?: Record<string, SavedProfile>; steps?: Record<string, StepId[]>; leavers?: Leaver[] };
+export type OwnerData = { setup: Setup | null; values: Costs; prefs: Prefs; leads: Lead[]; profiles?: Record<string, SavedProfile>; steps?: Record<string, StepId[]>; leavers?: Leaver[]; progress?: Record<string, Progress>; agreed?: Record<string, Agreed>; welcomed?: Record<string, Welcomed> };
 export type Published = { card: Card; at: number };
 
 export const homes: Record<string, string> = Object.fromEntries(teamMembers.map((dj) => [dj.role.split(" — ")[0], dj.city]));

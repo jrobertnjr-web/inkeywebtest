@@ -4,8 +4,9 @@ import { Container } from "@/components/ui/Container";
 import { Demo } from "@/components/quotes/Demo";
 import { QuoteTool } from "@/components/quotes/QuoteTool";
 import { SignIn } from "@/components/quotes/SignIn";
+import { PrivacyGate } from "@/components/hub/Privacy";
 import { teamView } from "@/lib/agreements/core";
-import { currentMember, djEmails, getOwnerData, getPublished, listAgreements, listQuotes, storeReady } from "@/lib/quotes/store";
+import { agreedTo, currentMember, djEmails, getOwnerData, getPublished, listAgreements, listQuotes, storeReady } from "@/lib/quotes/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ export default async function LeadsPage() {
 
   // Training levels only get the Team Hub, never prices.
   if (user.role !== "owner" && user.role !== "lead") redirect("/leads/hub");
+  if (user.role !== "owner" && !(await agreedTo(user.email))) return <Container className="py-8 md:py-12"><PrivacyGate /></Container>;
   const team = { email: user.email, role: user.role };
 
   const [published, agreements, quotes, emails] = await Promise.all([getPublished(), listAgreements(team), listQuotes(team), djEmails()]);

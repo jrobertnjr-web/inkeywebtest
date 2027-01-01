@@ -4,6 +4,8 @@ import { siteConfig } from "@/content/placeholders";
 import { escapeHtml } from "@/lib/confirmationEmail";
 import { clock, longDate, money, owed, playing, split, type Agreement } from "./core";
 import { agreementPdf, pdfName } from "./pdf";
+import type { Level } from "@/lib/quotes/pricing";
+import { welcome, type LeadRole } from "@/lib/team";
 
 const OFFICE = siteConfig.email;
 /**
@@ -24,13 +26,19 @@ async function send({ to, from = `inKey DJ Collective <${OFFICE}>`, replyTo, sub
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f5f5f2;"><div style="max-width:560px;margin:0 auto;padding:32px 20px;font-family:Poppins,Helvetica,Arial,sans-serif;"><div style="background:#ffffff;border-radius:16px;padding:28px 24px;">
 <p style="margin:0 0 20px;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#0a68b3;">inKey DJ Collective</p>
-${lines.map((l) => p(escapeHtml(l))).join("\n")}
+${lines.map((l) => p(escapeHtml(l).replace(/\n/g, "<br>"))).join("\n")}
 ${button ? `<p style="margin:24px 0;"><a href="${escapeHtml(button[1])}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#0a68b3;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">${escapeHtml(button[0])}</a></p>` : ""}
 <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#3b4270;">inKey DJ Collective, ${siteConfig.phone}</p></div></div></body></html>`;
   const text = [...lines, ...(button ? [`${button[0]}: ${button[1]}`] : []), `inKey DJ Collective, ${siteConfig.phone}`].join("\n\n");
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from, to, replyTo, subject, html, text, attachments });
   if (error) throw new Error(`Resend: ${error.name}`);
 }
+
+/** Only ever sent when James presses Send. Replies go to the office inbox. */
+export const mailWelcome = (to: string, name: string, level: Level, as?: LeadRole) => {
+  const { subject, lines, button } = welcome(level, name, as);
+  return send({ to, subject, lines, button: [button[0], siteConfig.url + button[1]] });
+};
 
 const first = (name: string) => name.trim().split(/\s+/)[0];
 const clientLink = (a: Agreement) => `${siteConfig.url}/agreement/${a.token}`;

@@ -4,8 +4,8 @@ import { LoadHub } from "@/components/hub/LoadHub";
 import { TeamHub } from "@/components/hub/TeamHub";
 import { SignIn } from "@/components/quotes/SignIn";
 import { Container } from "@/components/ui/Container";
-import { sampleHub } from "@/lib/hub";
-import { currentUser, getHub, storeReady } from "@/lib/quotes/store";
+import { hubFor, sampleHub } from "@/lib/hub";
+import { currentMember, getHub, storeReady } from "@/lib/quotes/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -14,20 +14,28 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function HubPage() {
+export default async function HubPage({ searchParams }: { searchParams: Promise<{ as?: string }> }) {
+  // James can look at the page the way a new DJ or salesperson gets it.
+  const { as } = await searchParams;
+  const peek = as === "dj" || as === "sales" ? as : undefined;
+
   if (!storeReady) {
     // Same as the quote tool: previews show sample text, the live site shows nothing.
     if (process.env.VERCEL_ENV === "production") notFound();
-    return <Container className="py-8 md:py-12"><TeamHub hub={sampleHub} /></Container>;
+    return <Container className="py-8 md:py-12"><TeamHub hub={hubFor(sampleHub, peek ?? "owner")} role="owner" peek={peek} /></Container>;
   }
 
-  const user = await currentUser();
+  const user = await currentMember();
   if (!user) return <Container className="py-16 md:py-24"><SignIn title="Team Hub" /></Container>;
 
+  const owner = user.role === "owner";
   const hub = await getHub();
+  const view = owner && peek ? peek : user.role;
   return (
     <Container className="py-8 md:py-12">
-      <TeamHub hub={hub}>{user.role === "owner" && <LoadHub open={!hub} />}</TeamHub>
+      <TeamHub hub={hub && hubFor(hub, view)} role={user.role} peek={owner ? peek : undefined}>
+        {owner && !peek && <LoadHub open={!hub} />}
+      </TeamHub>
     </Container>
   );
 }

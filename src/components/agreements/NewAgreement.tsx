@@ -7,6 +7,7 @@ import { messageOf } from "@/components/quotes/api";
 import { addHours, checkDetails, clientView, create, defaultExpiry, isLate, longDate, money, split, today, type Details, type TeamView } from "@/lib/agreements/core";
 import { eventNames, num, usd, type Client, type Gig } from "@/lib/quotes/pricing";
 import { AgreementDoc } from "./AgreementDoc";
+import { DayCheck, useBusy } from "./DayCheck";
 import type { TeamApi } from "./api";
 
 type Props = {
@@ -20,6 +21,11 @@ export function NewAgreement({ gig, quote, low, upgrades, client, owner, api, on
     client: gig.client, email: client.email, phone: client.phone, address: "", date: client.date, start: "", end: "",
     location: client.venue, notes: "", total: String(Math.round(quote)), expires: defaultExpiry(client.date, today()),
   });
+  const busyDay = useBusy(api, gig.dj, d.date);
+  const taken = Array.isArray(busyDay) && busyDay.length > 0;
+  // Saying a DJ can do both only counts for that day.
+  const [okDay, setOkDay] = useState("");
+  const both = okDay === d.date;
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -44,7 +50,7 @@ export function NewAgreement({ gig, quote, low, upgrades, client, owner, api, on
     setBusy(true);
     setError("");
     try {
-      const { agreement, warning } = await api.create({ details, gig, shown: quote, upgrades });
+      const { agreement, warning } = await api.create({ details, gig, shown: quote, upgrades, both });
       onSent(agreement, warning ?? `Sent to ${agreement.email}.`);
     } catch (e) {
       setError(messageOf(e));
@@ -60,8 +66,14 @@ export function NewAgreement({ gig, quote, low, upgrades, client, owner, api, on
         <p className="mt-3 text-muted">This is what {d.client} will read and sign. It goes to {d.email}.</p>
         <div className="my-6"><AgreementDoc a={clientView(preview)} /></div>
         <div className="sticky bottom-0 -mx-6 border-t border-border bg-[#11152f] px-6 py-4">
+          {taken && (
+            <label className="mb-4 flex cursor-pointer gap-3 text-sm">
+              <input type="checkbox" checked={both} onChange={(e) => setOkDay(e.target.checked ? d.date : "")} className="h-5 w-5 flex-none accent-[#9fb4d8]" />
+              <span>{gig.dj} already has an event that day. I checked, and they can do both.</span>
+            </label>
+          )}
           <div className="flex flex-wrap gap-3">
-            <Button type="button" onClick={send} disabled={busy}>{busy ? "Sending" : "Send to client"}</Button>
+            <Button type="button" onClick={send} disabled={busy || (taken && !both)}>{busy ? "Sending" : "Send to client"}</Button>
             <Button type="button" variant="secondary" disabled={busy} onClick={() => { setChecking(false); scrollTo(0, 0); }}>Change something</Button>
           </div>
           <p role="alert" className="mt-2 text-sm text-red-300">{error}</p>
@@ -91,6 +103,7 @@ export function NewAgreement({ gig, quote, low, upgrades, client, owner, api, on
           note={parts ? (isLate(d.date, today()) ? `The event is within 14 days, so all ${money(total)} is due at signing.` : `Retainer ${money(parts.retainer)} at signing. Balance ${money(parts.balance)} by ${longDate(parts.balanceDue)}.`) : "The retainer and balance work themselves out."} />
         <Field label="Client has to sign by" type="date" required min={today()} max={d.date || undefined} className="scheme-dark" value={d.expires} onChange={set("expires")} />
       </div>
+      <div className="mt-6"><DayCheck busy={busyDay} dj={gig.dj} date={d.date} /></div>
       <label className="mt-6 block">
         <span className="mb-3 block text-sm font-medium">Music and event notes for the DJ (optional)</span>
         <textarea rows={4} maxLength={2000} value={d.notes} onChange={set("notes")} className={inputClass} />

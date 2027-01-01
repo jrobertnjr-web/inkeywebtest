@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import type { Agreement } from "@/lib/agreements/core";
 import type { KnownBooking } from "@/lib/crm";
 import type { Hub } from "@/lib/hub";
-import type { SavedProfile, StepId } from "@/lib/team";
+import { handOver, type Leaver, type SavedProfile, type StepId } from "@/lib/team";
 import { withNewSettings, type Costs, type Lead, type Level, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
 
 // Upstash Redis over REST. Vercel's Upstash integration adds the KV_ names by itself.
@@ -135,8 +135,32 @@ export async function listQuotes(user: { email: string; role: Role }) {
 export const saveQuote = (q: SavedQuote) => redis("HSET", `${K}saved`, q.id, JSON.stringify(q));
 export const deleteQuote = (id: string) => redis("HDEL", `${K}saved`, id);
 export const addLead = (l: Lead) => redis("HSET", `${K}leads`, l.email, JSON.stringify(l));
+type Person = { email: string; name: string };
+/** Their quotes, agreements and client emails go to James. Nothing is lost, and each keeps the name of who did it. */
+export async function handOverWork(email: string, to: Person) {
+  const [quotes, agreements] = await Promise.all([readHash<SavedQuote>("saved"), readHash<Agreement>("agreements")]);
+  for (const [, q] of quotes) if (q.by?.email === email) await saveQuote(handOver(q, to));
+  for (const [id, a] of agreements) if (a.by.email === email) await changeAgreement(id, (now) => handOver(now, to));
+}
+export const saveLeaver = (l: Leaver) => redis("HSET", `${K}leavers`, l.email, JSON.stringify(l));
+export const getLeaver = async (email: string) => {
+  const raw = await redis<string | null>("HGET", `${K}leavers`, email);
+  return raw ? (JSON.parse(raw) as Leaver) : null;
+};
+export const forgetLeaver = (email: string) => redis("HDEL", `${K}leavers`, email);
+/** Someone leaves: access stops, their work goes to James, then what we kept about them is deleted. Safe to run again if it stops part way. */
+export async function letGo(email: string, to: Person): Promise<Leaver | null> {
+  const [lead, profile, djs] = await Promise.all([getLead(email), getProfile(email), djEmails()]);
+  const names = [profile?.djName, lead?.name, ...Object.keys(djs).filter((dj) => djs[dj] === email)].filter((n): n is string => !!n);
+  const leaver: Leaver | null = lead ? { email, name: lead.name, level: lead.level ?? "lead", at: Date.now(), done: [], djs: [...new Set(names)] } : await getLeaver(email);
+  if (lead) await saveLeaver(leaver!);
+  await redis("HDEL", `${K}leads`, email);
+  await handOverWork(email, to);
+  await removeLead(email);
+  return leaver;
+}
 /** Takes away access first, then deletes what we kept about them. */
-export async function removeLead(email: string) {
+async function removeLead(email: string) {
   await redis("HDEL", `${K}leads`, email);
   await Promise.all([redis("HDEL", `${K}profiles`, email), redis("HDEL", `${K}steps`, email)]);
 }
@@ -176,8 +200,8 @@ export async function rememberBooking(email: string, booking: KnownBooking) {
 }
 
 export async function getOwnerData(): Promise<OwnerData> {
-  const [setup, values, prefs, leads, profiles, steps] = await Promise.all([
-    getSetup(), getValues(), getPrefs(), readHash<Lead>("leads"), readHash<SavedProfile>("profiles"), readHash<StepId[]>("steps"),
+  const [setup, values, prefs, leads, profiles, steps, leavers] = await Promise.all([
+    getSetup(), getValues(), getPrefs(), readHash<Lead>("leads"), readHash<SavedProfile>("profiles"), readHash<StepId[]>("steps"), readHash<Leaver>("leavers"),
   ]);
   return {
     setup,
@@ -186,6 +210,7 @@ export async function getOwnerData(): Promise<OwnerData> {
     leads: leads.map((l) => l[1]).sort((a, b) => a.name.localeCompare(b.name)),
     profiles: Object.fromEntries(profiles),
     steps: Object.fromEntries(steps),
+    leavers: leavers.map((l) => l[1]).sort((a, b) => b.at - a.at),
   };
 }
 
@@ -206,9 +231,10 @@ export async function agreementByLink(kind: "client" | "sheet", token: string) {
   const id = await redis<string | null>("HGET", LINKS, `${kind}:${token}`);
   return id ? getAgreement(id) : null;
 }
+/** Every agreement, whoever sent it. Only for checking a DJ's day: never send these to the browser. */
+export const everyAgreement = async () => (await readHash<Agreement>("agreements")).map((row) => row[1]);
 export async function listAgreements(user: { email: string; role: Role }) {
-  const all = (await readHash<Agreement>("agreements")).map((row) => row[1]);
-  return all.filter((a) => user.role === "owner" || a.by.email === user.email).sort((a, b) => b.at - a.at);
+  return (await everyAgreement()).filter((a) => user.role === "owner" || a.by.email === user.email).sort((a, b) => b.at - a.at);
 }
 /** Changes one agreement at a time, so a client signing and someone closing it can't overwrite each other. */
 export async function changeAgreement(id: string, change: (a: Agreement) => Agreement): Promise<Agreement | null> {

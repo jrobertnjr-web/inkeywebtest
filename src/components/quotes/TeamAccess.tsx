@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import type { Lead, Level } from "@/lib/quotes/pricing";
-import { profileText, stepsFor, type SavedProfile, type StepId } from "@/lib/team";
+import type { Lead, Level, SavedQuote } from "@/lib/quotes/pricing";
+import { longDate, today, type TeamView } from "@/lib/agreements/core";
+import { leavingSteps, profileText, stepsFor, type Leaver, type LeavingId, type SavedProfile, type StepId } from "@/lib/team";
 import { Row } from "./Row";
 import { messageOf, send } from "./api";
 import { Note, Panel, inputClass, smallButton } from "./parts";
@@ -15,28 +16,53 @@ const access = [
   ["lead", "City lead or sales: full access"],
 ] as const satisfies readonly (readonly [Level, string])[];
 
+type Person = { email: string; name: string };
+const me: Person = { email: "james@example.com", name: "James" };
 type Steps = Record<string, StepId[]>;
 const left = (lead: Lead, steps: Steps) => stepsFor(lead.level ?? "lead").filter((s) => !steps[lead.email]?.includes(s.id)).length;
 
 /** James's reminder at the top of the page, until everyone's setup is finished. */
-export function SetupLeft({ people, steps }: { people: Lead[]; steps: Steps }) {
+export function SetupLeft({ people, steps, leavers }: { people: Lead[]; steps: Steps; leavers: Leaver[] }) {
   const open = people.map((lead) => [lead.name, left(lead, steps)] as const).filter((x) => x[1]);
-  if (!open.length) return null;
-  return <p className="mb-8 rounded-sm border border-accent/50 px-4 py-3 text-sm"><strong>Setup steps left:</strong> {open.map(([name, n]) => `${name} (${n})`).join(", ")}. See Team access below the quote.</p>;
+  const going = leavers.map((l) => [l.name, leavingSteps(l.level).filter((s) => !l.done.includes(s.id)).length] as const);
+  if (!open.length && !going.length) return null;
+  const names = (all: (readonly [string, number])[]) => all.map(([name, n]) => `${name} (${n})`).join(", ");
+  return (
+    <div className="mb-8 rounded-sm border border-accent/50 px-4 py-3 text-sm">
+      {open.length > 0 && <p><strong>Setup steps left:</strong> {names(open)}.</p>}
+      {going.length > 0 && <p><strong>Leaving steps left:</strong> {names(going)}.</p>}
+      <p>See Team access below the quote.</p>
+    </div>
+  );
 }
 
-export function TeamAccess({ people, onChange, profiles: firstProfiles, steps, onSteps, demo }: {
+export function TeamAccess({ people, onChange, profiles: firstProfiles, steps, onSteps, demo, leavers, onLeavers, deals, quotes, onHandOver }: {
   people: Lead[]; onChange: (update: (all: Lead[]) => Lead[]) => void; profiles: Record<string, SavedProfile>; steps: Steps; onSteps: (update: (all: Steps) => Steps) => void; demo?: boolean;
+  leavers: Leaver[]; onLeavers: (update: (all: Leaver[]) => Leaver[]) => void; deals: TeamView[]; quotes: SavedQuote[]; onHandOver: (email: string, to: Person) => void;
 }) {
   const [profiles, onProfiles] = useState(firstProfiles);
+  /** What James takes on if this person goes. */
+  const work = (email: string) => {
+    const q = quotes.filter((x) => x.by?.email === email).length;
+    const a = deals.filter((x) => x.by.email === email && x.status !== "closed").length;
+    return q + a ? `${[q && `${q} saved ${q === 1 ? "quote" : "quotes"}`, a && `${a} ${a === 1 ? "agreement" : "agreements"}`].filter(Boolean).join(" and ")}` : "";
+  };
   return (
     <Panel title={`Team access (${people.length})`}>
       <LeadForm demo={demo} taken={people.map((x) => x.email)} onAdd={(lead) => onChange((all) => [...all.filter((x) => x.email !== lead.email), lead])} />
       {people.map((lead) => (
         <div key={lead.email}>
           <Row title={lead.name} detail={lead.email} remove="Remove"
-            extra={<LevelPick demo={demo} lead={lead} onChange={(level) => onChange((all) => all.map((x) => (x.email === lead.email ? { ...x, level } : x)))} />}
-            onRemove={async () => { if (!demo) await send({ do: "removeLead", email: lead.email }); onChange((all) => all.filter((x) => x.email !== lead.email)); }} />
+            extra={<LevelPick demo={demo} lead={lead} work={work(lead.email)} onChange={(level, to) => { onChange((all) => all.map((x) => (x.email === lead.email ? { ...x, level } : x))); if (level !== "lead") onHandOver(lead.email, to); }} />}
+            sure={`They're locked out right away and their details are deleted.${work(lead.email) ? ` Their ${work(lead.email)} and all client emails come to you.` : ""} You'll get a short leaving checklist here.`}
+            onRemove={async () => {
+              const { leaver, to } = demo
+                ? { leaver: { email: lead.email, name: lead.name, level: lead.level ?? "lead", at: Date.now(), done: [], djs: [lead.name] } as Leaver, to: me }
+                : await send<{ leaver: Leaver | null; to: Person }>({ do: "removeLead", email: lead.email });
+              onHandOver(lead.email, to);
+              if (leaver) onLeavers((all) => [leaver, ...all.filter((x) => x.email !== leaver.email)]);
+              onChange((all) => all.filter((x) => x.email !== lead.email));
+            }} />
           <ChangeEmail demo={demo} lead={lead} taken={people.map((x) => x.email)} onChange={(to) => {
             onSteps((all) => ({ ...all, [to]: all[lead.email] ?? [] }));
             onProfiles((all) => (all[lead.email] ? { ...all, [to]: all[lead.email] } : all));
@@ -45,7 +71,48 @@ export function TeamAccess({ people, onChange, profiles: firstProfiles, steps, o
           <Setup lead={lead} profile={profiles[lead.email]} done={steps[lead.email] ?? []} demo={demo} onDone={(done) => onSteps((all) => ({ ...all, [lead.email]: done }))} />
         </div>
       ))}
+      {leavers.map((l) => <Leaving key={l.email} leaver={l} deals={deals} demo={demo} onChange={(next) => onLeavers((all) => all.flatMap((x) => (x.email !== l.email ? [x] : next ? [next] : [])))} />)}
     </Panel>
+  );
+}
+
+/** Someone who left. Their access is already gone; this is what's left for James to tidy up. */
+function Leaving({ leaver, deals, demo, onChange }: { leaver: Leaver; deals: TeamView[]; demo?: boolean; onChange: (next: Leaver | null) => void }) {
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const steps = leavingSteps(leaver.level);
+  const open = steps.filter((s) => !leaver.done.includes(s.id)).length;
+  const gigs = deals.filter((a) => leaver.djs.includes(a.event.dj) && a.date >= today() && a.status !== "closed").sort((a, b) => a.date.localeCompare(b.date));
+  const clients = deals.filter((a) => a.from === leaver.name && a.date >= today() && a.status !== "closed");
+  async function run(body: Parameters<typeof send>[0], next: Leaver | null) {
+    setBusy(true);
+    setNote("");
+    try {
+      if (!demo) await send(body);
+      onChange(next);
+    } catch (e) {
+      setNote(messageOf(e));
+    }
+    setBusy(false);
+  }
+  return (
+    <section className="mt-6 rounded-sm border border-border p-5" data-testid="leaving">
+      <h3 className="text-lg">{leaver.name} has left</h3>
+      <p className="mt-1 text-sm text-muted">They can&apos;t sign in any more, and their clients&apos; emails come to you.</p>
+      {clients.length > 0 && <p className="mt-3 text-sm"><strong>Clients you&apos;ve picked up:</strong> {clients.map((a) => `${a.client} (${longDate(a.date)})`).join("; ")}.</p>}
+      {gigs.length > 0 && <p className="mt-3 rounded-sm bg-[#f2cf7a] px-4 py-3 text-sm text-[#1d1500]"><strong>These events need another DJ:</strong> {gigs.map((a) => `${a.client} (${longDate(a.date)})`).join("; ")}.</p>}
+      <div className="mt-3">
+        {steps.map((s) => (
+          <label key={s.id} className="flex cursor-pointer gap-3 py-2">
+            <input type="checkbox" checked={leaver.done.includes(s.id)} disabled={busy} className="mt-0.5 h-5 w-5 flex-none accent-[#9fb4d8]"
+              onChange={() => { const done: LeavingId[] = leaver.done.includes(s.id) ? leaver.done.filter((x) => x !== s.id) : [...leaver.done, s.id]; run({ do: "leaving", email: leaver.email, done }, { ...leaver, done }); }} />
+            <span>{s.label}</span>
+          </label>
+        ))}
+      </div>
+      <button type="button" disabled={busy || open > 0} className={`${smallButton} mt-3`} onClick={() => run({ do: "leavingDone", email: leaver.email }, null)}>{open ? `${open} ${open === 1 ? "step" : "steps"} left` : "All done, clear this"}</button>
+      <Note live>{note}</Note>
+    </section>
   );
 }
 
@@ -136,24 +203,40 @@ function ChangeEmail({ demo, lead, taken, onChange }: { demo?: boolean; lead: Le
 }
 
 /** Changes what someone can open. It counts from their next click, with no need to sign in again. */
-function LevelPick({ demo, lead, onChange }: { demo?: boolean; lead: Lead; onChange: (level: Level) => void }) {
+function LevelPick({ demo, lead, work, onChange }: { demo?: boolean; lead: Lead; work: string; onChange: (level: Level, to: Person) => void }) {
   const [state, setState] = useState<"" | "saving" | "saved" | "failed">("");
+  const [asking, setAsking] = useState<Level | null>(null);
+  async function save(level: Level) {
+    setAsking(null);
+    setState("saving");
+    try {
+      const { to } = demo ? { to: me } : await send<{ to: Person }>({ do: "addLead", name: lead.name, email: lead.email, level });
+      onChange(level, to);
+      setState("saved");
+    } catch {
+      setState("failed");
+    }
+  }
   return (
     <div className="w-full sm:w-auto">
-      <select aria-label={`What ${lead.name} can open`} value={lead.level ?? "lead"} disabled={state === "saving"} className={inputClass}
-        onChange={async (e) => {
+      <select aria-label={`What ${lead.name} can open`} value={asking ?? lead.level ?? "lead"} disabled={state === "saving"} className={inputClass}
+        onChange={(e) => {
           const level = e.target.value as Level;
-          setState("saving");
-          try {
-            if (!demo) await send({ do: "addLead", name: lead.name, email: lead.email, level });
-            onChange(level);
-            setState("saved");
-          } catch {
-            setState("failed");
-          }
+          // Losing full access means losing their clients too, so check first.
+          if (level !== "lead" && work) setAsking(level);
+          else save(level);
         }}>
         {access.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
+      {asking && (
+        <div role="status" className="mt-2 max-w-sm text-sm">
+          <p>They won&apos;t see prices or clients any more. Their {work} will come to you.</p>
+          <div className="mt-2 flex gap-2">
+            <button type="button" className={smallButton} onClick={() => save(asking)}>Switch them</button>
+            <button type="button" className={smallButton} onClick={() => setAsking(null)}>Keep full access</button>
+          </div>
+        </div>
+      )}
       <span role="status" className="text-sm text-muted">{state === "failed" ? "That didn't save. Try again." : state === "saved" ? "Saved." : ""}</span>
     </div>
   );
@@ -178,7 +261,7 @@ function LeadForm({ demo, taken, onAdd }: { demo?: boolean; taken: string[]; onA
         setNote(messageOf(err));
       }
     }}>
-      <p className="mb-4 text-sm text-muted">They sign in with a code sent to their email. City leads and salespeople do the quotes, so they get full access. Everyone else only sees the Team Hub: no prices, quotes or agreements. Remove someone and they&apos;re locked out right away, and their details are deleted.</p>
+      <p className="mb-4 text-sm text-muted">They sign in with a code sent to their email. City leads and salespeople do the quotes, so they get full access. Everyone else only sees the Team Hub: no prices, quotes or agreements. Remove someone and they&apos;re locked out right away, their details are deleted, and their clients come to you.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <input required aria-label="Their name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
         <input required type="email" aria-label="Their email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />

@@ -7,11 +7,13 @@ import {
   allCosts, cardIsSound, cardPrice, clientText, defaultHours, extras, fullPrice, heardFromOptions, homes, isAway, makeCard, newClient, newGig, num, usd, verdict, withDefaults,
   type Card, type Costs, type EventType, type Gig, type OwnerData, type Published, type SavedQuote, type Setup,
 } from "@/lib/quotes/pricing";
+import { DayCheck, useBusy } from "@/components/agreements/DayCheck";
 import { AgreementList } from "@/components/agreements/AgreementList";
 import { NewAgreement } from "@/components/agreements/NewAgreement";
 import { demoApi, liveApi } from "@/components/agreements/api";
 import type { TeamView } from "@/lib/agreements/core";
 import { Row } from "./Row";
+import { handOver } from "@/lib/team";
 import { SetupLeft, TeamAccess } from "./TeamAccess";
 import { messageOf, send } from "./api";
 import { Choices, Field, Note, Panel, Switch, inputClass, smallButton } from "./parts";
@@ -67,6 +69,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
   const [opened, setOpened] = useState<SavedQuote | null>(null);
   const [leads, setLeads] = useState(owner?.leads ?? []);
   const [steps, setSteps] = useState(owner?.steps ?? {});
+  const [leavers, setLeavers] = useState(owner?.leavers ?? []);
   const [peek, setPeek] = useState(false);
   const [resets, setResets] = useState(0);
   const [status, setStatus] = useState("");
@@ -75,6 +78,8 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
   const [crm, setCrm] = useState({ busy: false, note: "" });
   const costs = setup && !peek ? allCosts(setup, values) : null;
   const [gig, setGig] = useState<Gig>(() => (costs ? withDefaults(newGig(), costs) : newGig()));
+
+  const busyDay = useBusy(api, gig.dj, client.date);
 
   // Emails link straight to the list. It refreshes when someone comes back to the page.
   useEffect(() => {
@@ -188,7 +193,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
       ))}
       <Link href="/leads/hub" className="flex min-h-11 items-center rounded-sm border border-border px-3 py-2 hover:border-primary sm:px-5">Team Hub</Link>
     </nav>
-    {owner && <SetupLeft people={leads} steps={steps} />}
+    {owner && <SetupLeft people={leads} steps={steps} leavers={leavers} />}
     </>
   );
   if (view === "agreements" && !peek)
@@ -325,6 +330,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
             onChange={(type: EventType) => change({ type, hours: defaultHours[type], photo: type === "party" ? "none" : "share" }, true)} />
           <Choices legend="City" name="city" options={cities} value={g.city as "Austin"} onChange={changeCity} />
           <Choices legend="DJ" name="dj" options={djs} value={g.dj} note={djNote} onChange={(dj) => change({ dj }, true)} />
+          <DayCheck warnOnly busy={busyDay} dj={g.dj} date={client.date} />
 
           <div className="grid gap-8 sm:grid-cols-2">
             <div>
@@ -392,6 +398,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
                 </select>
               </label>
             </div>
+            <div className="mt-4"><DayCheck busy={busyDay} dj={g.dj} date={client.date} /></div>
             <div className="mt-6"><Button type="submit" disabled={crm.busy}>Save to HubSpot</Button></div>
             <Note live>{crm.note}</Note>
           </form>
@@ -409,7 +416,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
               <Panel title={`Saved quotes${quotes.length ? ` (${quotes.length})` : ""}`}>
                 {!quotes.length && <p className="text-sm text-muted">Quotes you save show here, so you can pick them up again later.{owner && " You also see your leads' quotes. They only see their own."}</p>}
                 {quotes.map((q) => (
-                  <Row key={q.id} title={q.name} detail={`Quoted ${usd(q.quote)}${q.low === null ? "" : `, lowest ${usd(q.low)}`}, saved ${shortDate(q.at)}${owner && q.by ? ` by ${q.by.name}` : ""}`}
+                  <Row key={q.id} title={q.name} detail={`Quoted ${usd(q.quote)}${q.low === null ? "" : `, lowest ${usd(q.low)}`}, saved ${shortDate(q.at)}${owner && q.by ? ` by ${q.from ?? q.by.name}${q.from ? ", yours now" : ""}` : ""}`}
                     onOpen={() => open(q)} remove="Delete"
                     onRemove={async () => {
                       if (!demo) await send({ do: "deleteQuote", id: q.id });
@@ -424,7 +431,12 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
           {costs && full && (
             <div className="border-b border-border">
               <div className="lg:hidden"><Panel title={`Where the ${usd(full.at)} goes`}><Split full={full} parts={setup!.parts} /></Panel></div>
-              <TeamAccess people={leads} onChange={setLeads} profiles={owner?.profiles ?? {}} steps={steps} onSteps={setSteps} demo={demo} />
+              <TeamAccess people={leads} onChange={setLeads} profiles={owner?.profiles ?? {}} steps={steps} onSteps={setSteps} demo={demo}
+                leavers={leavers} onLeavers={setLeavers} deals={deals} quotes={quotes}
+                onHandOver={(email, to) => {
+                  setDeals((all) => all.map((a) => (a.by.email === email ? handOver(a, to) : a)));
+                  setQuotes((all) => all.map((q) => (q.by?.email === email ? handOver(q, to) : q)));
+                }} />
               <Panel title="Cost settings">
                 <p className="mb-4 text-sm text-muted">Only you can see these. Leads get finished prices, and only when you publish.</p>
                 <CostFields key={resets} setup={setup!} values={values} onChange={changeCost}

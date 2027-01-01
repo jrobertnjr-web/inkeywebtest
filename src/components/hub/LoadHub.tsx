@@ -22,6 +22,7 @@ export function LoadHub({ open }: { open: boolean }) {
       <Panel title="Update this page" open={open}>
         <p className="mb-5 max-w-2xl text-sm text-muted">Only you can see this. Pick the Team Hub file and it replaces everything above for the whole team.</p>
         <input type="file" accept="application/json,.json" aria-label="Team Hub file" onChange={(e) => load(e.target.files?.[0])} className={`${inputClass} max-w-md`} />
+        <p className="mt-4 text-sm"><a className="underline underline-offset-4" href="/api/leads?hub" download="team-hub-content.json">Download the current guide file</a></p>
         <Note live>{note}</Note>
       </Panel>
     </div>

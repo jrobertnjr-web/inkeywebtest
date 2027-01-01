@@ -31,6 +31,8 @@ export type Agreement = Details & {
   event: Event;
   quoted: number;
   by: { email: string; name: string };
+  /** Who sent it, if they've left and it's James's now. */
+  from?: string;
   at: number;
   status: Status;
   /** The first wording opened with formal paragraphs. New agreements open with the short version instead. */
@@ -128,6 +130,19 @@ export function priceRows(a: ClientView, on = today()): { label: string; value: 
 /** Everything the client is agreeing to, as one string. Its fingerprint proves nothing changed after signing. */
 export const contractText = (a: ClientView) =>
   JSON.stringify([bookingRows(a), a.total, a.date, a.event.type, a.event.hours, a.event.upgrades, a.intro, a.terms, ...(a.short ? [a.short, a.event.dj] : [])]);
+
+/** An event the DJ may already be playing that day. Never says whose it is unless the person asking can see that agreement. */
+export type Busy = { state: "booked" | "signed" | "sent"; start: string; end: string; client?: string };
+type Dated = Pick<Agreement, "id" | "by" | "client" | "date" | "start" | "end" | "status" | "expires"> & { event: Pick<Event, "dj"> };
+export const sameDay = <T extends Dated>(all: T[], dj: string, date: string, except?: string) =>
+  all.filter((a) => a.event.dj === dj && a.date === date && a.id !== except && a.status !== "closed" && !isExpired(a));
+export const busyDays = (all: Dated[], dj: string, date: string, canSee: (a: Dated) => boolean): Busy[] =>
+  sameDay(all, dj, date).map((a) => ({
+    state: a.status === "paid" ? "booked" as const : a.status === "sent" ? "sent" as const : "signed" as const,
+    start: a.start, end: a.end, ...(canSee(a) ? { client: a.client } : {}),
+  }));
+export const busyText = (b: Busy) =>
+  `${b.state === "booked" ? "Booked" : b.state === "signed" ? "Signed, waiting to be booked" : "Agreement out, not signed yet"}: ${clock(b.start)} to ${clock(b.end)}${b.client ? `, ${b.client}` : ""}`;
 
 export class Refused extends Error {}
 

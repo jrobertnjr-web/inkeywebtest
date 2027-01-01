@@ -6,7 +6,7 @@ import { crmReady, saveQuoteLead } from "@/lib/crm";
 import { hubSchema } from "@/lib/hub";
 import { checkPrice, gig } from "@/lib/quotes/check";
 import { cardIsSound, eventNames, heardFromOptions, levels, makeCard, withNewSettings } from "@/lib/quotes/pricing";
-import { profileSchema, stepIds } from "@/lib/team";
+import { leavingIds, profileSchema, stepIds } from "@/lib/team";
 import * as store from "@/lib/quotes/store";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
@@ -59,6 +59,8 @@ const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("changeEmail"), email, to: email }),
   z.object({ do: z.literal("saveProfile"), profile: profileSchema }),
   z.object({ do: z.literal("steps"), email, done: z.array(z.enum(stepIds)).max(stepIds.length) }),
+  z.object({ do: z.literal("leaving"), email, done: z.array(z.enum(leavingIds)).max(leavingIds.length) }),
+  z.object({ do: z.literal("leavingDone"), email }),
   z.object({ do: z.literal("hub"), hub: hubSchema }),
 ]);
 
@@ -123,16 +125,18 @@ async function saveQuote(user: User, input: { id?: string; name: string; gig: z.
   const old = input.id ? await store.getQuote(input.id) : null;
   const mine = old && store.canUseQuote(user, old) ? old : null;
   const by = mine ? mine.by : { email: user.email, name: user.role === "owner" ? "James" : ((await store.leadName(user.email)) ?? user.email) };
-  const quote = { id: mine?.id ?? randomUUID(), at: Date.now(), name: input.name, gig: input.gig, client: input.client, quote: price.quote, low: price.low, by };
+  const quote = { id: mine?.id ?? randomUUID(), at: Date.now(), name: input.name, gig: input.gig, client: input.client, quote: price.quote, low: price.low, by, ...(mine?.from ? { from: mine.from } : {}) };
   await store.saveQuote(quote);
   return reply({ ok: true, quote });
 }
 
-/** The latest published prices. Finished prices only, for anyone signed in. */
-export async function GET() {
+/** The latest published prices. Finished prices only, for anyone signed in. James can also get the Team Hub file with ?hub. */
+export async function GET(request: NextRequest) {
   if (!store.storeReady) return fail("Not set up yet.", 503);
   try {
-    if (!(await store.currentUser())) return fail("Please sign in.", 401);
+    const user = await store.currentUser();
+    if (!user) return fail("Please sign in.", 401);
+    if (request.nextUrl.searchParams.has("hub")) return user.role === "owner" ? reply((await store.getHub()) ?? {}) : fail("Only James can do that.", 403);
     return reply({ published: await store.getPublished() });
   } catch (error) {
     console.error(error);
@@ -222,11 +226,24 @@ export async function POST(request: NextRequest) {
         await store.setPublished(published);
         return reply({ ok: true, published });
       }
-      case "addLead":
+      case "addLead": {
+        const before = await store.getLead(input.email);
         await store.addLead({ email: input.email, name: input.name, level: input.level });
-        return reply({ ok: true, lead: { email: input.email, name: input.name, level: input.level } });
+        // Without full access they can't reach their clients any more, so James picks them up.
+        if (before && input.level !== "lead") await store.handOverWork(input.email, { email: user.email, name: "James" });
+        await store.forgetLeaver(input.email);
+        return reply({ ok: true, lead: { email: input.email, name: input.name, level: input.level }, to: { email: user.email, name: "James" } });
+      }
       case "removeLead":
-        await store.removeLead(input.email);
+        return reply({ ok: true, leaver: await store.letGo(input.email, { email: user.email, name: "James" }), to: { email: user.email, name: "James" } });
+      case "leaving": {
+        const leaver = await store.getLeaver(input.email);
+        if (!leaver) return fail("That checklist is already finished.", 404);
+        await store.saveLeaver({ ...leaver, done: input.done });
+        return reply({ ok: true });
+      }
+      case "leavingDone":
+        await store.forgetLeaver(input.email);
         return reply({ ok: true });
       case "changeEmail": {
         const lead = await store.getLead(input.email);

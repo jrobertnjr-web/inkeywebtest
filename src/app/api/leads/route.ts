@@ -6,6 +6,7 @@ import { crmReady, saveQuoteLead } from "@/lib/crm";
 import { hubSchema } from "@/lib/hub";
 import { checkPrice, gig } from "@/lib/quotes/check";
 import { cardIsSound, eventNames, heardFromOptions, levels, makeCard, withNewSettings } from "@/lib/quotes/pricing";
+import { profileSchema, stepIds } from "@/lib/team";
 import * as store from "@/lib/quotes/store";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
@@ -55,6 +56,8 @@ const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("deleteQuote"), id: z.string().max(60) }),
   z.object({ do: z.literal("addLead"), name: z.string().trim().min(1).max(100), email, level: z.enum(levels) }),
   z.object({ do: z.literal("removeLead"), email }),
+  z.object({ do: z.literal("saveProfile"), profile: profileSchema }),
+  z.object({ do: z.literal("steps"), email, done: z.array(z.enum(stepIds)).max(stepIds.length) }),
   z.object({ do: z.literal("hub"), hub: hubSchema }),
 ]);
 
@@ -174,6 +177,14 @@ export async function POST(request: NextRequest) {
       return reply({ ok: true });
     }
 
+    // DJs can save their own details and nothing else.
+    if (input.do === "saveProfile") {
+      const member = await store.currentMember();
+      if (member?.role !== "dj" && member?.role !== "approved") return fail("Only DJs can send their details here.", 403);
+      await store.saveProfile(member.email, { ...input.profile, at: Date.now() });
+      return reply({ ok: true });
+    }
+
     const user = await store.currentUser();
     if (!user) return fail("Please sign in.", 401);
 
@@ -215,6 +226,10 @@ export async function POST(request: NextRequest) {
         return reply({ ok: true, lead: { email: input.email, name: input.name, level: input.level } });
       case "removeLead":
         await store.removeLead(input.email);
+        return reply({ ok: true });
+      case "steps":
+        if (!(await store.leadName(input.email))) return fail("They're not on the list any more.", 404);
+        await store.saveSteps(input.email, input.done);
         return reply({ ok: true });
       case "hub":
         await store.setHub(input.hub);

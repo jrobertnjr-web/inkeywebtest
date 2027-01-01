@@ -41,7 +41,7 @@ export function hubFor(hub: Hub, role: "owner" | Level): Hub {
 export const sampleHub: Hub = {
   updated: "2026-12-31",
   sections: [
-    { id: "start-here", title: "Start here", for: ["dj", "sales"], intro: "Sample text. The real page shows the team's own guide.", blocks: [{ kind: "checklist", items: ["A first thing to do", "A second thing to do"] }] },
+    { id: "start-here", title: "Start here", for: ["dj", "approved", "sales"], intro: "Sample text. The real page shows the team's own guide.", blocks: [{ kind: "checklist", items: ["A first thing to do", "A second thing to do"] }] },
     { id: "a-guide", title: "A sales guide", for: ["sales"], blocks: [{ kind: "steps", items: [{ title: "First step", who: "You", body: ["What to do, with **the button to press** in bold."] }] }, { kind: "say", items: [{ hear: "A client question", say: "A friendly answer." }] }] },
     { id: "forms", title: "Forms", blocks: [{ kind: "links", items: [{ title: "Quote tool", body: "Build and save a quote.", href: "/leads" }] }] },
   ],

@@ -1,0 +1,45 @@
+import { z } from "zod";
+import type { Level } from "./quotes/pricing";
+
+const line = (max: number) => z.string().trim().min(1).max(max);
+
+/** What a DJ tells us about themselves. Only the first five ever go on the website, and only if they said yes. Never ask for tax or bank details here. */
+export const profileSchema = z.object({
+  djName: line(60),
+  title: z.string().trim().max(60),
+  city: line(80),
+  music: line(300),
+  bio: line(1200),
+  gear: line(1000),
+  shirt: line(20),
+  website: z.boolean(),
+});
+export type Profile = z.infer<typeof profileSchema>;
+export type SavedProfile = Profile & { at: number };
+
+// James's setup reminders. `when` is the level they have to be done for.
+const dj = [
+  ["contract", "DJ contract signed by both of you", "before"],
+  ["w9", "W-9 received in QuickBooks", "before"],
+  ["pay", "Zelle details checked by phone", "before"],
+  ["details", "Their details and a photo received", "before"],
+  ["insurance", "Insurance sorted for their events", "before"],
+  ["website", "Website profile approved by you and live", "after"],
+] as const;
+const sales = [
+  ["email", "inKey email set up, because clients will hear from them", "before"],
+  ["drive", "Added to the shared drive", "before"],
+  ["paperwork", "Paperwork and pay sorted with you", "before"],
+  ["training", "Sales training finished", "before"],
+] as const;
+export const stepIds = ["contract", "w9", "pay", "details", "insurance", "website", "email", "drive", "paperwork", "training"] as const;
+export type StepId = (typeof stepIds)[number];
+export type Step = { id: StepId; label: string; when: "before" | "after" };
+
+const list = (rows: readonly (readonly [StepId, string, "before" | "after"])[]): Step[] => rows.map(([id, label, when]) => ({ id, label, when }));
+/** City leads and salespeople already have full access, so nothing is left to remind James about. */
+export const stepsFor = (level: Level): Step[] =>
+  level === "dj" ? list(dj.filter((s) => s[2] === "before")) : level === "approved" ? list(dj) : level === "sales" ? list(sales) : [];
+
+export const profileText = (p: Profile) =>
+  [`Please prepare this DJ's website profile for my OK. Add them to The DJs page, the quote tool and Find Your DJ.`, "", `DJ name: ${p.djName}`, `Title: ${p.title || "(suggest one)"}`, `City: ${p.city}`, `Music: ${p.music}`, `Bio: ${p.bio}`].join("\n");

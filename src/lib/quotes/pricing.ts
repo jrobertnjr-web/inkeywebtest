@@ -1,5 +1,6 @@
 // Quote maths for the leads' tool. This repo is public: no real prices, pay or costs belong here.
 // The owner's numbers live in the database and only reach the owner's own page.
+import type { SavedProfile, StepId } from "@/lib/team";
 import { teamMembers } from "@/content/placeholders";
 
 export type EventType = "wedding" | "corp" | "party";
@@ -31,12 +32,12 @@ export type Price = { quote: number; low: number | null };
 export type FullPrice = Price & { low: number; even: number; at: number; keep: number; parts: number[] };
 /** Quotes saved before leads could save them have no `by`: those are James's. */
 export type SavedQuote = { id: string; name: string; at: number; gig: Gig; quote: number; low: number | null; client?: Client; by?: { email: string; name: string } };
-/** "lead" is a city lead or salesperson, who can quote and see prices. "dj" and "sales" (a trainee) only get their part of the Team Hub. No level means "lead": that's everyone added before levels. */
-export const levels = ["dj", "sales", "lead"] as const;
+/** "lead" is a city lead or salesperson, who can quote and see prices. "dj" (onboarding), "approved" (a DJ who's ready for events) and "sales" (a trainee) only get their part of the Team Hub. No level means "lead": that's everyone added before levels. */
+export const levels = ["dj", "approved", "sales", "lead"] as const;
 export type Level = (typeof levels)[number];
 export type Lead = { email: string; name: string; level?: Level };
 export type Prefs = { showLow: boolean; auto: boolean };
-export type OwnerData = { setup: Setup | null; values: Costs; prefs: Prefs; leads: Lead[] };
+export type OwnerData = { setup: Setup | null; values: Costs; prefs: Prefs; leads: Lead[]; profiles?: Record<string, SavedProfile>; steps?: Record<string, StepId[]> };
 export type Published = { card: Card; at: number };
 
 export const homes: Record<string, string> = Object.fromEntries(teamMembers.map((dj) => [dj.role.split(" — ")[0], dj.city]));

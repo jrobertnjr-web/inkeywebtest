@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import type { Agreement } from "@/lib/agreements/core";
 import type { KnownBooking } from "@/lib/crm";
 import type { Hub } from "@/lib/hub";
+import type { SavedProfile, StepId } from "@/lib/team";
 import { withNewSettings, type Costs, type Lead, type Level, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
 
 // Upstash Redis over REST. Vercel's Upstash integration adds the KV_ names by itself.
@@ -134,7 +135,17 @@ export async function listQuotes(user: { email: string; role: Role }) {
 export const saveQuote = (q: SavedQuote) => redis("HSET", `${K}saved`, q.id, JSON.stringify(q));
 export const deleteQuote = (id: string) => redis("HDEL", `${K}saved`, id);
 export const addLead = (l: Lead) => redis("HSET", `${K}leads`, l.email, JSON.stringify(l));
-export const removeLead = (email: string) => redis("HDEL", `${K}leads`, email);
+/** Takes away access first, then deletes what we kept about them. */
+export async function removeLead(email: string) {
+  await redis("HDEL", `${K}leads`, email);
+  await Promise.all([redis("HDEL", `${K}profiles`, email), redis("HDEL", `${K}steps`, email)]);
+}
+export const getProfile = async (email: string) => {
+  const raw = await redis<string | null>("HGET", `${K}profiles`, email);
+  return raw ? (JSON.parse(raw) as SavedProfile) : null;
+};
+export const saveProfile = (email: string, p: SavedProfile) => redis("HSET", `${K}profiles`, email, JSON.stringify(p));
+export const saveSteps = (email: string, done: StepId[]) => redis("HSET", `${K}steps`, email, JSON.stringify(done));
 
 export const leadName = async (email: string) => {
   const raw = await redis<string | null>("HGET", `${K}leads`, email);
@@ -150,14 +161,16 @@ export async function rememberBooking(email: string, booking: KnownBooking) {
 }
 
 export async function getOwnerData(): Promise<OwnerData> {
-  const [setup, values, prefs, leads] = await Promise.all([
-    getSetup(), getValues(), getPrefs(), readHash<Lead>("leads"),
+  const [setup, values, prefs, leads, profiles, steps] = await Promise.all([
+    getSetup(), getValues(), getPrefs(), readHash<Lead>("leads"), readHash<SavedProfile>("profiles"), readHash<StepId[]>("steps"),
   ]);
   return {
     setup,
     values,
     prefs,
     leads: leads.map((l) => l[1]).sort((a, b) => a.name.localeCompare(b.name)),
+    profiles: Object.fromEntries(profiles),
+    steps: Object.fromEntries(steps),
   };
 }
 

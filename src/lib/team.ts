@@ -62,7 +62,7 @@ export type Leaver = { email: string; name: string; level: Level; at: number; do
 export const leavingSteps = (level: Level) => leaving.filter((s) => (s[2] as readonly Level[]).includes(level)).map(([id, label]) => ({ id, label }));
 
 /** Their work becomes James's, so client replies and updates reach him. `from` keeps who did it, for commission and the records. */
-export const handOver = <T extends { by?: { email: string; name: string }; from?: string }>(x: T, to: { email: string; name: string }): T => ({ ...x, by: to, from: x.from ?? x.by?.name });
+export const handOver = <T extends { by?: { email: string; name: string }; from?: string; left?: number }>(x: T, to: { email: string; name: string }): T => ({ ...x, by: to, from: x.from ?? x.by?.name, left: x.left ?? Date.now() });
 
 export const profileText = (p: Profile) =>
   [`Please prepare this DJ's website profile for my OK. Add them to The DJs page, the quote tool and Find Your DJ.`, "", `DJ name: ${p.djName}`, `Title: ${p.title || "(suggest one)"}`, `City: ${p.city}`, `Music: ${p.music}`, `Bio: ${p.bio}`].join("\n");

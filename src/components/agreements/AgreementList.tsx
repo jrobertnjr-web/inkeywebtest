@@ -1,33 +1,42 @@
 "use client";
 
-import { FormEvent, ReactNode, useState } from "react";
+import { FormEvent, useState } from "react";
 import { smallButton, inputClass } from "@/components/quotes/parts";
 import { messageOf } from "@/components/quotes/api";
 import { Button } from "@/components/ui/Button";
-import { clock, isExpired, longDate, money, owed, sameDay, stamp, statusNames, type TeamView } from "@/lib/agreements/core";
+import { clock, isExpired, longDate, money, owed, playing, sameDay, stamp, statusNames, type TeamView } from "@/lib/agreements/core";
 import { PdfButton } from "./ClientPage";
+import { Booked } from "./Booked";
+import { Commission } from "./Commission";
 import { SignForm } from "./SignForm";
+import { Sure } from "./Sure";
 import type { TeamApi } from "./api";
 
-type Props = { list: TeamView[]; owner: boolean; demo?: boolean; djEmails: Record<string, string>; api: TeamApi; onChange: (a: TeamView) => void; note: string };
+type Props = { list: TeamView[]; owner: boolean; demo?: boolean; djEmails: Record<string, string>; api: TeamApi; onChange: (a: TeamView) => void; note: string;
+  /** James only: the commission percent from his cost settings. */
+  rate?: number; onList: (all: TeamView[]) => void };
 
-export function AgreementList({ list, note, ...rest }: Props) {
+export function AgreementList({ list, note, rate, onList, ...rest }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
       <h2 className="font-display text-3xl">Agreements</h2>
       <p role="status" className="mt-3 min-h-6 text-accent">{note}</p>
+      {rate !== undefined && <Commission list={list} rate={rate} api={rest.api} onList={onList} />}
       {!list.length && <p className="mt-3 text-muted">None yet. Build a quote, then press “Create agreement”.</p>}
-      <ul className="mt-4 space-y-5">{list.map((a) => <Item key={a.id} a={a} clash={a.status === "closed" ? [] : sameDay(list, a.event.dj, a.date, a.id)} {...rest} />)}</ul>
+      <ul className="mt-4 space-y-5">{list.map((a) => <Item key={a.id} a={a} clash={a.status === "closed" || a.canceledAt ? [] : sameDay(list, playing(a), a.date, a.id)} {...rest} />)}</ul>
     </div>
   );
 }
 
-function Item({ a, clash, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | "note"> & { a: TeamView; clash: TeamView[] }) {
+function Item({ a, clash, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | "note" | "rate" | "onList"> & { a: TeamView; clash: TeamView[] }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [signing, setSigning] = useState(false);
   const [url, setUrl] = useState("");
-  const [to, setTo] = useState(djEmails[a.event.dj] ?? "");
+  const dj = playing(a);
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const to = typed[dj] ?? djEmails[dj] ?? "";
+  const setTo = (email: string) => setTyped({ [dj]: email });
   const expired = isExpired(a);
   const bill = owed(a);
   const mine = a.status === "signed" && owner;
@@ -66,7 +75,11 @@ function Item({ a, clash, owner, demo, djEmails, api, onChange }: Omit<Props, "l
     a.paidAt && `Payment in ${stamp(a.paidAt)}`,
     a.payLinks?.balance && `Balance link sent ${stamp(a.payLinks.balance.at)}`,
     a.balancePaidAt && `Balance in ${stamp(a.balancePaidAt)}`,
+    a.swap && `DJ changed from ${a.event.dj} to ${a.swap.dj} ${stamp(a.swap.at)}`,
     a.sheetSent && `Event sheet sent to ${a.sheetSent.to} ${stamp(a.sheetSent.at)}`,
+    a.reviewAsked && `Review request sent ${stamp(a.reviewAsked)}`,
+    a.refund && `${money(a.refund.amount)} refunded, recorded ${stamp(a.refund.at)}`,
+    a.canceledAt && `Canceled ${stamp(a.canceledAt)}`,
     a.closedAt && `Closed ${stamp(a.closedAt)}`,
   ].filter(Boolean);
 
@@ -75,14 +88,14 @@ function Item({ a, clash, owner, demo, djEmails, api, onChange }: Omit<Props, "l
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-lg break-words">{a.client}</h3>
-          <p className="text-sm text-muted">{longDate(a.date)}, {a.event.dj}</p>
+          <p className="text-sm text-muted">{longDate(a.date)}, {dj}</p>
         </div>
-        <span className={`rounded-sm px-3 py-1 text-sm ${a.status === "paid" ? "bg-primary text-primary-foreground" : mine ? "bg-[#f2cf7a] text-[#1d1500]" : "border border-border"}`}>
-          {expired ? "Expired" : mine ? "Needs your signature" : statusNames[a.status]}
+        <span className={`rounded-sm px-3 py-1 text-sm ${a.status === "paid" && !a.canceledAt ? "bg-primary text-primary-foreground" : mine ? "bg-[#f2cf7a] text-[#1d1500]" : "border border-border"}`}>
+          {a.canceledAt ? "Canceled" : expired ? "Expired" : mine ? "Needs your signature" : statusNames[a.status]}
         </span>
       </div>
       <p className="mt-3">{money(a.total)}{a.total !== a.quoted && <span className="text-muted"> (quoted {money(a.quoted)})</span>}{a.status === "approved" && <>. Due now: {money(a.due ?? 0)}</>}{bill?.by && <>. Balance: {money(bill.amount)} by {longDate(bill.by)}</>}</p>
-      {clash.length > 0 && !expired && <p className="mt-3 rounded-sm bg-[#f2cf7a] px-4 py-3 text-sm text-[#1d1500]" data-testid="clash"><strong>{a.event.dj} has another event that day.</strong> {clash.map((c) => `${c.client}, ${clock(c.start)} to ${clock(c.end)} (${statusNames[c.status].toLowerCase()})`).join("; ")}.</p>}
+      {clash.length > 0 && !expired && <p className="mt-3 rounded-sm bg-[#f2cf7a] px-4 py-3 text-sm text-[#1d1500]" data-testid="clash"><strong>{dj} has another event that day.</strong> {clash.map((c) => `${c.client}, ${clock(c.start)} to ${clock(c.end)} (${statusNames[c.status].toLowerCase()})`).join("; ")}.</p>}
       <ul className="mt-2 text-sm text-muted">{history.map((h) => <li key={String(h)}>{h}</li>)}</ul>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -117,10 +130,10 @@ function Item({ a, clash, owner, demo, djEmails, api, onChange }: Omit<Props, "l
           <div className="mt-4"><Button type="submit" disabled={busy}>{a.payLinks?.[bill.payment] ? "Send a new link" : "Send payment link"}</Button></div>
         </form>
       )}
-      {a.status === "paid" && (
+      {a.status === "paid" && !a.canceledAt && (
         <form className="mt-5 border-t border-border pt-5" onSubmit={(e: FormEvent) => { e.preventDefault(); press({ do: "sheet", id: a.id, to }, `Event sheet sent to ${to}.`); }}>
           <label>
-            <span className="mb-2 block text-sm font-medium">{a.event.dj}&apos;s email</span>
+            <span className="mb-2 block text-sm font-medium">{dj}&apos;s email</span>
             <input required type="email" value={to} onChange={(e) => setTo(e.target.value)} className={inputClass} />
           </label>
           <p className="mt-2 text-sm text-muted">The event sheet has the client&apos;s contact details and music notes. It has no price and no contract.</p>
@@ -130,17 +143,8 @@ function Item({ a, clash, owner, demo, djEmails, api, onChange }: Omit<Props, "l
           </div>
         </form>
       )}
+      {a.status === "paid" && <Booked a={a} owner={owner} api={api} busy={busy} press={press} />}
       <p role="status" className="mt-3 text-sm text-accent">{note}</p>
     </li>
-  );
-}
-
-function Sure({ label, disabled, onSure }: { label: ReactNode; disabled: boolean; onSure: () => void }) {
-  const [sure, setSure] = useState(false);
-  return (
-    <button type="button" disabled={disabled} className={`${smallButton} ${sure ? "border-primary" : ""}`} onBlur={() => setSure(false)}
-      onClick={() => { if (sure) onSure(); setSure(!sure); }}>
-      {sure ? "Tap again to confirm" : label}
-    </button>
   );
 }

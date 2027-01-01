@@ -201,7 +201,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
       <>
         {header}
         {tabs}
-        <AgreementList list={deals} owner={!!owner} demo={demo} djEmails={djEmails} api={api} note={dealNote}
+        <AgreementList list={deals} owner={!!owner} demo={demo} djEmails={djEmails} api={api} note={dealNote} rate={costs?.comm} onList={setDeals}
           onChange={(a) => { setDealNote(""); setDeals((all) => all.map((x) => (x.id === a.id ? a : x))); }} />
       </>
     );

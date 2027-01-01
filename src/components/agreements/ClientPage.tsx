@@ -29,7 +29,8 @@ export function ClientPage({ first, demo, team }: { first: ClientView; demo?: bo
     : open ? ["Your agreement", `Take your time and read it through. If it all looks right, sign at the bottom by ${longDate(a.expires)}.`]
     : a.status === "signed" ? ["Thank you. We have your signature.", `James at inKey signs next, within one business day, and then we'll email you the finished copy. ${money(due)} is due now, and we'll email you a secure payment link after James signs. Your date is held once both are done.`]
     : a.status === "approved" ? ["Signed by both of us", `Your date is held as soon as we have your payment of ${money(due)}. If you've already sent it, thank you.`]
-    : ["You're booked", `${longDate(a.date)} is yours. See you on the dance floor.`];
+    : a.canceledAt ? ["This booking is canceled", "Please contact us if that doesn't look right."]
+    : ["You're booked", `${longDate(a.date)} is yours${a.swap ? `, with ${a.swap.dj}` : ""}. See you on the dance floor.`];
 
   return (
     <div className="mx-auto max-w-3xl">

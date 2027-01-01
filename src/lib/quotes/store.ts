@@ -5,7 +5,7 @@ import type { Agreement } from "@/lib/agreements/core";
 import type { KnownBooking } from "@/lib/crm";
 import type { Hub } from "@/lib/hub";
 import { handOver, type Leaver, type SavedProfile, type StepId } from "@/lib/team";
-import { withNewSettings, type Costs, type Lead, type Level, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
+import { allCosts, withNewSettings, type Costs, type Lead, type Level, type OwnerData, type Prefs, type Published, type SavedQuote, type Setup } from "./pricing";
 
 // Upstash Redis over REST. Vercel's Upstash integration adds the KV_ names by itself.
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
@@ -117,6 +117,11 @@ export const getSetup = async () => {
 export const setSetup = (s: Setup) => write("setup", s);
 export const getValues = async () => (await read<Costs>("values")) ?? {};
 export const setValues = (v: Costs) => write("values", v);
+/** James's commission percent, from his private cost settings. */
+export const commissionRate = async () => {
+  const [setup, values] = await Promise.all([getSetup(), getValues()]);
+  return setup ? allCosts(setup, values).comm : undefined;
+};
 export const getPrefs = async (): Promise<Prefs> => (await read<Prefs>("prefs")) ?? { showLow: false, auto: false };
 export const setPrefs = (p: Prefs) => write("prefs", p);
 // The whole Team Hub guide. Training levels only get their part: see hubFor.

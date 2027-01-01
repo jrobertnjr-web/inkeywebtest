@@ -8,7 +8,8 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function ReviewPage() {
+export default async function ReviewPage({ searchParams }: { searchParams: Promise<{ dj?: string | string[] }> }) {
+  const { dj } = await searchParams;
   return (
     <Section>
       <div className="mx-auto max-w-3xl">
@@ -20,7 +21,7 @@ export default function ReviewPage() {
           the right DJ.
         </p>
         <div className="mt-10">
-          <ReviewForm />
+          <ReviewForm dj={typeof dj === "string" ? dj : undefined} />
         </div>
       </div>
     </Section>

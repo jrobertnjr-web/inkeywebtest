@@ -15,6 +15,6 @@ export default async function EventPage({ params }: { params: Promise<{ token: s
     return <Container className="py-10 md:py-16"><DemoEventSheet token={token} /></Container>;
   }
   const a = await agreementByLink("sheet", token);
-  if (!a || a.status !== "paid") notFound();
+  if (!a || a.status !== "paid" || a.canceledAt) notFound();
   return <Container className="py-10 md:py-16"><EventSheet rows={sheetRows(a)} /></Container>;
 }

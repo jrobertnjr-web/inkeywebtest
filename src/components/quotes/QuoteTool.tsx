@@ -1,27 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import {
   allCosts, cardIsSound, cardPrice, clientText, defaultHours, extras, fullPrice, heardFromOptions, homes, isAway, makeCard, newClient, newGig, num, usd, verdict, withDefaults,
-  type Card, type Costs, type EventType, type Gig, type Lead, type Level, type OwnerData, type Published, type SavedQuote, type Setup,
+  type Card, type Costs, type EventType, type Gig, type OwnerData, type Published, type SavedQuote, type Setup,
 } from "@/lib/quotes/pricing";
 import { AgreementList } from "@/components/agreements/AgreementList";
 import { NewAgreement } from "@/components/agreements/NewAgreement";
 import { demoApi, liveApi } from "@/components/agreements/api";
 import type { TeamView } from "@/lib/agreements/core";
+import { Row } from "./Row";
+import { SetupLeft, TeamAccess } from "./TeamAccess";
 import { messageOf, send } from "./api";
 import { Choices, Field, Note, Panel, Switch, inputClass, smallButton } from "./parts";
 
 const types = [["wedding", "Wedding"], ["corp", "Corporate"], ["party", "Private party"]] as const;
 const cities = [["Austin", "Austin"], ["Tampa", "Tampa"], ["Other", "Somewhere else"]] as const;
 const djs = Object.keys(homes).map((dj) => [dj, dj] as const);
-const access = [
-  ["dj", "New DJ: training only"],
-  ["sales", "New salesperson: training only"],
-  ["lead", "Leads: full access"],
-] as const satisfies readonly (readonly [Level, string])[];
 const gears = [["dj", "DJ brings it"], ["inkey", "inKey owns it"], ["rent", "Rent it"]] as const;
 const photos = [["share", "Average it in"], ["pay", "inKey pays"], ["none", "None"]] as const;
 const tones = { go: "bg-primary text-primary-foreground", careful: "bg-[#f2cf7a] text-[#1d1500]", pass: "bg-[#ffb4a8] text-[#2b0500]" };
@@ -69,6 +66,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
   const [quotes, setQuotes] = useState(firstQuotes);
   const [opened, setOpened] = useState<SavedQuote | null>(null);
   const [leads, setLeads] = useState(owner?.leads ?? []);
+  const [steps, setSteps] = useState(owner?.steps ?? {});
   const [peek, setPeek] = useState(false);
   const [resets, setResets] = useState(0);
   const [status, setStatus] = useState("");
@@ -182,6 +180,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
   );
   const waiting = deals.filter((a) => owner && a.status === "signed").length;
   const tabs = !peek && (
+    <>
     <nav aria-label="Quote tool" className="mb-8 flex flex-wrap gap-2">
       {([["quote", "Quote"], ["agreements", `Agreements${waiting ? ` (${waiting} to sign)` : deals.length ? ` (${deals.length})` : ""}`]] as const).map(([key, label]) => (
         <button key={key} type="button" aria-current={view === key ? "page" : undefined} onClick={() => show(key)}
@@ -189,6 +188,8 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
       ))}
       <Link href="/leads/hub" className="flex min-h-11 items-center rounded-sm border border-border px-3 py-2 hover:border-primary sm:px-5">Team Hub</Link>
     </nav>
+    {owner && <SetupLeft people={leads} steps={steps} />}
+    </>
   );
   if (view === "agreements" && !peek)
     return (
@@ -423,14 +424,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
           {costs && full && (
             <div className="border-b border-border">
               <div className="lg:hidden"><Panel title={`Where the ${usd(full.at)} goes`}><Split full={full} parts={setup!.parts} /></Panel></div>
-              <Panel title={`Team access (${leads.length})`}>
-                <LeadForm demo={demo} taken={leads.map((x) => x.email)} onAdd={(lead) => setLeads((all) => [...all.filter((x) => x.email !== lead.email), lead])} />
-                {leads.map((lead) => (
-                  <Row key={lead.email} title={lead.name} detail={lead.email} remove="Remove"
-                    extra={<LevelPick demo={demo} lead={lead} onChange={(level) => setLeads((all) => all.map((x) => (x.email === lead.email ? { ...x, level } : x)))} />}
-                    onRemove={async () => { if (!demo) await send({ do: "removeLead", email: lead.email }); setLeads((all) => all.filter((x) => x.email !== lead.email)); }} />
-                ))}
-              </Panel>
+              <TeamAccess people={leads} onChange={setLeads} profiles={owner?.profiles ?? {}} steps={steps} onSteps={setSteps} demo={demo} />
               <Panel title="Cost settings">
                 <p className="mb-4 text-sm text-muted">Only you can see these. Leads get finished prices, and only when you publish.</p>
                 <CostFields key={resets} setup={setup!} values={values} onChange={changeCost}
@@ -469,77 +463,6 @@ function Split({ full, parts }: { full: NonNullable<ReturnType<typeof fullPrice>
         </div>
       ))}
     </>
-  );
-}
-
-function Row({ title, detail, extra, remove, onRemove, onOpen }: { title: string; detail: string; extra?: ReactNode; remove: string; onRemove: () => Promise<void>; onOpen?: () => void }) {
-  const [state, setState] = useState<"" | "sure" | "failed">("");
-  return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-border py-3">
-      <div className="min-w-0 grow"><p className="break-words">{title}</p><p className="break-words text-sm text-muted">{detail}</p></div>
-      {extra}
-      {onOpen && <button type="button" className={smallButton} onClick={onOpen}>Open</button>}
-      <button type="button" className={smallButton} onClick={() => (state === "sure" ? onRemove().catch(() => setState("failed")) : setState("sure"))}>
-        {state === "sure" ? `Tap again to ${remove.toLowerCase()}` : state === "failed" ? "Didn't work, try again" : remove}
-      </button>
-    </div>
-  );
-}
-
-/** Changes what someone can open. It counts from their next click, with no need to sign in again. */
-function LevelPick({ demo, lead, onChange }: { demo?: boolean; lead: Lead; onChange: (level: Level) => void }) {
-  const [state, setState] = useState<"" | "saving" | "saved" | "failed">("");
-  return (
-    <div className="w-full sm:w-auto">
-      <select aria-label={`What ${lead.name} can open`} value={lead.level ?? "lead"} disabled={state === "saving"} className={inputClass}
-        onChange={async (e) => {
-          const level = e.target.value as Level;
-          setState("saving");
-          try {
-            if (!demo) await send({ do: "addLead", name: lead.name, email: lead.email, level });
-            onChange(level);
-            setState("saved");
-          } catch {
-            setState("failed");
-          }
-        }}>
-        {access.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select>
-      <span role="status" className="text-sm text-muted">{state === "failed" ? "That didn't save. Try again." : state === "saved" ? "Saved." : ""}</span>
-    </div>
-  );
-}
-
-function LeadForm({ demo, taken, onAdd }: { demo?: boolean; taken: string[]; onAdd: (lead: Lead) => void }) {
-  const [level, setLevel] = useState<Level>("dj");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [note, setNote] = useState("");
-  return (
-    <form className="mb-4" onSubmit={async (e) => {
-      e.preventDefault();
-      if (taken.includes(email.trim().toLowerCase())) return setNote("They're already on the list. Change what they can open below.");
-      try {
-        const lead = demo ? { name, email, level } : (await send<{ lead: Lead }>({ do: "addLead", name, email, level })).lead;
-        onAdd(lead);
-        setName("");
-        setEmail("");
-        setNote(`${lead.name} can sign in now. Send them inkeydjcollective.com/leads.`);
-      } catch (err) {
-        setNote(messageOf(err));
-      }
-    }}>
-      <p className="mb-4 text-sm text-muted">They sign in with a code sent to their email. Training only means the Team Hub: no prices, quotes or agreements. Full access adds all three. When a new salesperson is ready, switch them to Leads. Remove someone and they&apos;re locked out right away.</p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <input required aria-label="Their name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
-        <input required type="email" aria-label="Their email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
-        <select aria-label="What they can open" value={level} onChange={(e) => setLevel(e.target.value as Level)} className={inputClass}>
-          {access.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-        <Button type="submit">Add</Button>
-      </div>
-      <Note live>{note}</Note>
-    </form>
   );
 }
 

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { DjDetails } from "@/components/hub/DjDetails";
 import { LoadHub } from "@/components/hub/LoadHub";
 import { TeamHub } from "@/components/hub/TeamHub";
 import { SignIn } from "@/components/quotes/SignIn";
 import { Container } from "@/components/ui/Container";
 import { hubFor, sampleHub } from "@/lib/hub";
-import { currentMember, getHub, storeReady } from "@/lib/quotes/store";
+import { currentMember, getHub, getProfile, storeReady } from "@/lib/quotes/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -14,15 +15,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+const isDj = (level?: string) => level === "dj" || level === "approved";
+
 export default async function HubPage({ searchParams }: { searchParams: Promise<{ as?: string }> }) {
-  // James can look at the page the way a new DJ or salesperson gets it.
+  // James can look at the page the way a DJ or sales trainee gets it.
   const { as } = await searchParams;
-  const peek = as === "dj" || as === "sales" ? as : undefined;
+  const peek = as === "dj" || as === "approved" || as === "sales" ? as : undefined;
 
   if (!storeReady) {
     // Same as the quote tool: previews show sample text, the live site shows nothing.
     if (process.env.VERCEL_ENV === "production") notFound();
-    return <Container className="py-8 md:py-12"><TeamHub hub={hubFor(sampleHub, peek ?? "owner")} role="owner" peek={peek} /></Container>;
+    return <Container className="py-8 md:py-12"><TeamHub hub={hubFor(sampleHub, peek ?? "owner")} role="owner" peek={peek} details={isDj(peek) && <DjDetails saved={null} demo />} /></Container>;
   }
 
   const user = await currentMember();
@@ -33,7 +36,8 @@ export default async function HubPage({ searchParams }: { searchParams: Promise<
   const view = owner && peek ? peek : user.role;
   return (
     <Container className="py-8 md:py-12">
-      <TeamHub hub={hub && hubFor(hub, view)} role={user.role} peek={owner ? peek : undefined}>
+      <TeamHub hub={hub && hubFor(hub, view)} role={user.role} peek={owner ? peek : undefined}
+        details={isDj(view) && <DjDetails saved={owner ? null : await getProfile(user.email)} demo={owner} />}>
         {owner && !peek && <LoadHub open={!hub} />}
       </TeamHub>
     </Container>

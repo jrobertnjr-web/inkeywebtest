@@ -6,12 +6,14 @@ import { Checklist } from "./Checklist";
 import { SignOut } from "./SignOut";
 import { rich } from "./rich";
 
+const jump = "flex min-h-11 items-center rounded-sm border border-border px-4 text-sm hover:border-primary lg:border-0 lg:px-0 lg:text-muted lg:hover:text-foreground";
 const tab = "flex min-h-11 items-center rounded-sm border px-3 py-2 sm:px-5";
 
-const views = [[undefined, "Everything"], ["dj", "New DJ"], ["sales", "New salesperson"]] as const;
+export type Peek = Exclude<Level, "lead">;
+const views = [[undefined, "Everything"], ["dj", "New DJ"], ["approved", "Approved DJ"], ["sales", "Sales trainee"]] as const;
 
 /** The hub passed in is already cut down to what this person may read. `peek` is James looking at someone else's view. */
-export function TeamHub({ hub, role, peek, children }: { hub: Hub | null; role: "owner" | Level; peek?: "dj" | "sales"; children?: ReactNode }) {
+export function TeamHub({ hub, role, peek, details, children }: { hub: Hub | null; role: "owner" | Level; peek?: Peek; details?: ReactNode; children?: ReactNode }) {
   const full = !peek && (role === "owner" || role === "lead");
   return (
     <>
@@ -33,13 +35,13 @@ export function TeamHub({ hub, role, peek, children }: { hub: Hub | null; role: 
         <h1 className="font-display text-4xl md:text-5xl">Team Hub</h1>
         {!full && !peek && <SignOut />}
       </div>
-      {hub?.sections.length ? <Sections hub={hub} full={full} /> : <p className="mt-4 text-lg text-muted">The guide isn&apos;t loaded yet. Check with James.</p>}
+      {hub?.sections.length ? <Sections hub={hub} full={full} details={details} /> : <p className="mt-4 text-lg text-muted">The guide isn&apos;t loaded yet. Check with James.</p>}
       {children}
     </>
   );
 }
 
-function Sections({ hub, full }: { hub: Hub; full: boolean }) {
+function Sections({ hub, full, details }: { hub: Hub; full: boolean; details?: ReactNode }) {
   const updated = new Date(`${hub.updated}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   return (
     <>
@@ -50,9 +52,10 @@ function Sections({ hub, full }: { hub: Hub; full: boolean }) {
           <ul className="flex flex-wrap gap-2 lg:block">
             {hub.sections.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="flex min-h-11 items-center rounded-sm border border-border px-4 text-sm hover:border-primary lg:border-0 lg:px-0 lg:text-muted lg:hover:text-foreground">{s.title}</a>
+                <a href={`#${s.id}`} className={jump}>{s.title}</a>
               </li>
             ))}
+            {details && <li><a href="#your-details" className={jump}>Your details</a></li>}
           </ul>
         </nav>
         <div className="space-y-20">
@@ -63,6 +66,7 @@ function Sections({ hub, full }: { hub: Hub; full: boolean }) {
               <div className="mt-7 space-y-9">{s.blocks.map((b, i) => <Block key={i} block={b} id={s.id} />)}</div>
             </section>
           ))}
+          {details}
         </div>
       </div>
     </>

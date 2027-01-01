@@ -66,3 +66,51 @@ export const handOver = <T extends { by?: { email: string; name: string }; from?
 
 export const profileText = (p: Profile) =>
   [`Please prepare this DJ's website profile for my OK. Add them to The DJs page, the quote tool and Find Your DJ.`, "", `DJ name: ${p.djName}`, `Title: ${p.title || "(suggest one)"}`, `City: ${p.city}`, `Music: ${p.music}`, `Bio: ${p.bio}`].join("\n");
+
+/** When someone agreed to the privacy page, and which version of it. */
+export type Agreed = { version: string; at: number };
+
+/** The last welcome email someone got. A new level means a new one. */
+export type Welcomed = { level: Level; at: number };
+
+/** Full access covers two jobs, so James picks which one the email names. */
+export const leadRoles = ["City lead", "Salesperson"] as const;
+export type LeadRole = (typeof leadRoles)[number];
+/** What each welcome email says, with **bold**. James reads it before it goes. Nothing about pay or terms here: those are in their own agreement. */
+export function welcome(level: Level, name: string, as: LeadRole = "City lead"): { role: string; subject: string; lines: string[]; button: [label: string, path: string] } {
+  const words = name.trim().split(/\s+/);
+  const hi = `${words[0] === "DJ" ? name.trim() : words[0]},`;
+  const signIn = "Sign in with this email address. We'll send you a 6-digit code, so there's no password to remember.";
+  const end = "Welcome to the collective,\n**DJ Musiek**\nMusic Experience Architect, inKey DJ Collective";
+  const hub: [string, string] = ["Open the Team Hub", "/leads/hub"];
+  switch (level) {
+    case "dj":
+      return { role: "New DJ", subject: "You're in. Welcome to inKey 🎧", button: hub, lines: [
+        hi, "We listened. We nodded. Then we turned it up.",
+        "Congratulations, you've been accepted to inKey DJ Collective as a **New DJ**.",
+        "Think of onboarding as your soundcheck. Get the inKey feel, then take care of your contract, tax form and pay setup. Once the levels are right, you're an inKey DJ and ready for events.",
+        "**Your next track:** onboarding is cued up in your Team Hub. Play it straight through or take a break between songs. It saves your place.",
+        signIn, "One house rule: never email or text us tax or bank details. The Team Hub shows you the safe way.", end] };
+    case "approved":
+      return { role: "inKey DJ", subject: "You're officially an inKey DJ 🎧", button: hub, lines: [
+        hi, "We listened. We nodded. Somebody may have danced in the kitchen.",
+        "You're in. As of today, you're officially an **inKey DJ**.",
+        "You know that moment when the right song drops and the whole room yells \"Ooh, that's my song!\"? That's our whole job, and now it's yours too.",
+        "**Your next track:** the DJ guide is cued up in your Team Hub.", signIn,
+        "When an event fits your sound, we'll reach out and ask if you're free. Keep your headphones close.", end] };
+    case "sales":
+      return { role: "Sales trainee", subject: "You're in. Welcome to inKey 🎧", button: hub, lines: [
+        hi, "Some people hear a phone ring. You hear the start of a party. We like that.",
+        "Congratulations, you've been accepted to inKey DJ Collective as a **Sales trainee**.",
+        "Before you meet our clients, come meet us. You'll learn how inKey feels, how a great first call goes, and how a hello turns into a full dance floor.",
+        "**Your next track:** your training is cued up in the Team Hub. Play it straight through or take a break between songs. It saves your place.",
+        signIn, "When you're ready for the live set, tell me. Once I approve you to sell, you'll get your inKey email and the quote tool.", end] };
+    case "lead":
+      return { role: as, subject: "You're officially inKey. Let's fill some dance floors.", button: ["Open the quote tool", "/leads"], lines: [
+        hi, "Every great party starts before the first song. It starts with someone who picks up the phone and gets it.",
+        as === "City lead" ? "That's you. You're now a **City lead** with inKey DJ Collective." : "That's you. You're now a **Salesperson** on the inKey sales team.",
+        "You listen for what the client really wants, match them with the right DJ, and get the date locked in. We'll handle the bass.",
+        "**Your next track:** your quote tool is open and ready.", signIn,
+        "Stuck on something? Call me. I like talking about this stuff.", end] };
+  }
+}

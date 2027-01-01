@@ -431,7 +431,7 @@ function Tool({ published: firstPublished, owner, demo, quotes: firstQuotes = []
           {costs && full && (
             <div className="border-b border-border">
               <div className="lg:hidden"><Panel title={`Where the ${usd(full.at)} goes`}><Split full={full} parts={setup!.parts} /></Panel></div>
-              <TeamAccess people={leads} onChange={setLeads} profiles={owner?.profiles ?? {}} steps={steps} onSteps={setSteps} demo={demo}
+              <TeamAccess people={leads} onChange={setLeads} profiles={owner?.profiles ?? {}} about={{ progress: owner?.progress ?? {}, agreed: owner?.agreed ?? {}, welcomed: owner?.welcomed ?? {} }} steps={steps} onSteps={setSteps} demo={demo}
                 leavers={leavers} onLeavers={setLeavers} deals={deals} quotes={quotes}
                 onHandOver={(email, to) => {
                   setDeals((all) => all.map((a) => (a.by.email === email ? handOver(a, to) : a)));

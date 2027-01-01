@@ -4,20 +4,25 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Lead, Level, SavedQuote } from "@/lib/quotes/pricing";
 import { longDate, playing, today, type TeamView } from "@/lib/agreements/core";
-import { leavingSteps, profileText, stepsFor, type Leaver, type LeavingId, type SavedProfile, type StepId } from "@/lib/team";
+import type { Progress } from "@/lib/hub";
+import { leavingSteps, profileText, stepsFor, leadRoles, welcome, type Agreed, type LeadRole, type Welcomed, type Leaver, type LeavingId, type SavedProfile, type StepId } from "@/lib/team";
 import { Row } from "./Row";
 import { messageOf, send } from "./api";
 import { Note, Panel, inputClass, smallButton } from "./parts";
 
 const access = [
   ["dj", "New DJ: onboarding only"],
-  ["approved", "Approved DJ: Team Hub only"],
+  ["approved", "inKey DJ: Team Hub only"],
   ["sales", "Sales trainee: Team Hub only"],
   ["lead", "City lead or sales: full access"],
 ] as const satisfies readonly (readonly [Level, string])[];
 
 type Person = { email: string; name: string };
 const me: Person = { email: "james@example.com", name: "James" };
+type About = { progress: Record<string, Progress>; agreed: Record<string, Agreed>; welcomed: Record<string, Welcomed> };
+const day = (at: number) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
+/** Moving up a step is worth a welcome email. Moving down isn't. */
+const rank: Record<Level, number> = { dj: 0, sales: 0, approved: 1, lead: 2 };
 type Steps = Record<string, StepId[]>;
 const left = (lead: Lead, steps: Steps) => stepsFor(lead.level ?? "lead").filter((s) => !steps[lead.email]?.includes(s.id)).length;
 
@@ -36,11 +41,13 @@ export function SetupLeft({ people, steps, leavers }: { people: Lead[]; steps: S
   );
 }
 
-export function TeamAccess({ people, onChange, profiles: firstProfiles, steps, onSteps, demo, leavers, onLeavers, deals, quotes, onHandOver }: {
-  people: Lead[]; onChange: (update: (all: Lead[]) => Lead[]) => void; profiles: Record<string, SavedProfile>; steps: Steps; onSteps: (update: (all: Steps) => Steps) => void; demo?: boolean;
+export function TeamAccess({ people, onChange, profiles: firstProfiles, about: firstAbout, steps, onSteps, demo, leavers, onLeavers, deals, quotes, onHandOver }: {
+  people: Lead[]; onChange: (update: (all: Lead[]) => Lead[]) => void; profiles: Record<string, SavedProfile>; about: About; steps: Steps; onSteps: (update: (all: Steps) => Steps) => void; demo?: boolean;
   leavers: Leaver[]; onLeavers: (update: (all: Leaver[]) => Leaver[]) => void; deals: TeamView[]; quotes: SavedQuote[]; onHandOver: (email: string, to: Person) => void;
 }) {
   const [profiles, onProfiles] = useState(firstProfiles);
+  const [about, setAbout] = useState(firstAbout);
+  const [greet, setGreet] = useState("");
   /** What James takes on if this person goes. */
   const work = (email: string) => {
     const q = quotes.filter((x) => x.by?.email === email).length;
@@ -49,11 +56,14 @@ export function TeamAccess({ people, onChange, profiles: firstProfiles, steps, o
   };
   return (
     <Panel title={`Team access (${people.length})`}>
-      <LeadForm demo={demo} taken={people.map((x) => x.email)} onAdd={(lead) => onChange((all) => [...all.filter((x) => x.email !== lead.email), lead])} />
+      <LeadForm demo={demo} taken={people.map((x) => x.email)} onAdd={(lead) => { onChange((all) => [...all.filter((x) => x.email !== lead.email), lead]); setGreet(lead.email); }} />
       {people.map((lead) => (
         <div key={lead.email}>
           <Row title={lead.name} detail={lead.email} remove="Remove"
-            extra={<LevelPick demo={demo} lead={lead} work={work(lead.email)} onChange={(level, to) => { onChange((all) => all.map((x) => (x.email === lead.email ? { ...x, level } : x))); if (level !== "lead") onHandOver(lead.email, to); }} />}
+            extra={<LevelPick demo={demo} lead={lead} work={work(lead.email)} onChange={(level, to) => {
+              if (rank[level] > rank[lead.level ?? "lead"]) setGreet(lead.email);
+              setAbout((all) => ({ ...all, progress: Object.fromEntries(Object.entries(all.progress).filter(([email]) => email !== lead.email)) }));
+              onChange((all) => all.map((x) => (x.email === lead.email ? { ...x, level } : x))); if (level !== "lead") onHandOver(lead.email, to); }} />}
             sure={`They're locked out right away and their details are deleted.${work(lead.email) ? ` Their ${work(lead.email)} and all client emails come to you.` : ""} You'll get a short leaving checklist here.`}
             onRemove={async () => {
               const { leaver, to } = demo
@@ -66,8 +76,18 @@ export function TeamAccess({ people, onChange, profiles: firstProfiles, steps, o
           <ChangeEmail demo={demo} lead={lead} taken={people.map((x) => x.email)} onChange={(to) => {
             onSteps((all) => ({ ...all, [to]: all[lead.email] ?? [] }));
             onProfiles((all) => (all[lead.email] ? { ...all, [to]: all[lead.email] } : all));
+            setAbout(({ progress, agreed, welcomed }) => {
+              const move = <T,>(m: Record<string, T>) => (m[lead.email] ? { ...m, [to]: m[lead.email] } : m);
+              return { progress: move(progress), agreed: move(agreed), welcomed: move(welcomed) };
+            });
             onChange((all) => all.map((x) => (x.email === lead.email ? { ...x, email: to } : x)));
           }} />
+          <Welcome key={`${lead.email}${lead.level}${greet === lead.email}`} lead={lead} open={greet === lead.email} sent={about.welcomed[lead.email]} demo={demo}
+            onSent={(w) => setAbout((all) => ({ ...all, welcomed: { ...all.welcomed, [lead.email]: w } }))} />
+          <p className="border-b border-border py-3 pl-4 text-sm text-muted">{[
+            about.progress[lead.email]?.total && `Training: ${about.progress[lead.email].done} of ${about.progress[lead.email].total} done${about.progress[lead.email].last ? `, last tick ${day(about.progress[lead.email].last)}` : ""}.`,
+            about.agreed[lead.email] ? `Agreed to the privacy page ${day(about.agreed[lead.email].at)}.` : "Hasn't agreed to the privacy page yet.",
+          ].filter(Boolean).join(" ")}</p>
           <Setup lead={lead} profile={profiles[lead.email]} done={steps[lead.email] ?? []} demo={demo} onDone={(done) => onSteps((all) => ({ ...all, [lead.email]: done }))} />
         </div>
       ))}
@@ -151,7 +171,7 @@ function Setup({ lead, profile, done, demo, onDone }: { lead: Lead; profile?: Sa
           </div>
         ))}
         <p className="mt-2 text-sm text-muted">
-          {level === "dj" ? "All done? Switch them to Approved DJ." : level === "sales" ? "All done? Switch them to full access." : ""}
+          {level === "dj" ? "All done? Switch them to inKey DJ." : level === "sales" ? "All done? Switch them to full access." : ""}
           {isDj && " They only need an inKey email if they'll deal with clients."}
         </p>
         {profile && (
@@ -163,6 +183,46 @@ function Setup({ lead, profile, done, demo, onDone }: { lead: Lead; profile?: Sa
             ) : <p>They haven&apos;t said yes to being on the website.</p>}
           </div>
         )}
+        <Note live>{note}</Note>
+      </div>
+    </details>
+  );
+}
+
+/** The congratulations email for their level. It never goes by itself: James reads it, then sends it. */
+function Welcome({ lead, sent, open, demo, onSent }: { lead: Lead; sent?: Welcomed; open: boolean; demo?: boolean; onSent: (w: Welcomed) => void }) {
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const level = lead.level ?? "lead";
+  const [as, setAs] = useState<LeadRole>("City lead");
+  const mail = welcome(level, lead.name, as);
+  const done = sent?.level === level;
+  return (
+    <details open={open} className="border-b border-border pl-4" data-testid="welcome">
+      <summary className="cursor-pointer py-3 text-sm">{done ? `Welcome email sent ${day(sent.at)}` : "Welcome email: not sent"}</summary>
+      <div className="pb-5">
+        <p className="text-sm text-muted">From info@inkeydjcollective.com to {lead.email}. Their role: {mail.role}.</p>
+        {level === "lead" && (
+          <select aria-label="Which role the email names" value={as} onChange={(e) => setAs(e.target.value as LeadRole)} className={`${inputClass} mt-3 max-w-xs`}>
+            {leadRoles.map((r) => <option key={r}>{r}</option>)}
+          </select>
+        )}
+        <div className="mt-3 max-w-xl space-y-3 rounded-sm bg-[#f5f5f2] p-5 text-sm text-[#232c65]">
+          <p className="font-medium">{mail.subject}</p>
+          {mail.lines.map((l) => <p key={l} className="whitespace-pre-line">{l.split("**").map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</p>)}
+          <p><span className="inline-block rounded-full bg-[#0a68b3] px-4 py-2 font-medium text-white">{mail.button[0]}</span></p>
+        </div>
+        <button type="button" disabled={busy} className={`${smallButton} mt-4`} onClick={async () => {
+          setBusy(true);
+          setNote("");
+          try {
+            onSent(demo ? { level, at: Date.now() } : (await send<{ welcomed: Welcomed }>({ do: "welcome", email: lead.email, level, as })).welcomed);
+            setNote(demo ? "This is a preview, so nothing was sent." : "Sent.");
+          } catch (e) {
+            setNote(messageOf(e));
+          }
+          setBusy(false);
+        }}>{busy ? "Sending…" : done ? "Send it again" : "Send it"}</button>
         <Note live>{note}</Note>
       </div>
     </details>
@@ -256,7 +316,7 @@ function LeadForm({ demo, taken, onAdd }: { demo?: boolean; taken: string[]; onA
         onAdd(lead);
         setName("");
         setEmail("");
-        setNote(`${lead.name} can sign in now. Send them inkeydjcollective.com/leads.`);
+        setNote(`${lead.name} can sign in now. Their welcome email is ready below. Read it, then press Send it.`);
       } catch (err) {
         setNote(messageOf(err));
       }

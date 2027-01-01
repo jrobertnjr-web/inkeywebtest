@@ -18,9 +18,9 @@ const types = [["wedding", "Wedding"], ["corp", "Corporate"], ["party", "Private
 const cities = [["Austin", "Austin"], ["Tampa", "Tampa"], ["Other", "Somewhere else"]] as const;
 const djs = Object.keys(homes).map((dj) => [dj, dj] as const);
 const access = [
-  ["dj", "New DJ: training only"],
-  ["sales", "New salesperson: training only"],
-  ["lead", "Leads: full access"],
+  ["dj", "DJ: Team Hub only"],
+  ["sales", "Sales trainee: Team Hub only"],
+  ["lead", "City lead or sales: full access"],
 ] as const satisfies readonly (readonly [Level, string])[];
 const gears = [["dj", "DJ brings it"], ["inkey", "inKey owns it"], ["rent", "Rent it"]] as const;
 const photos = [["share", "Average it in"], ["pay", "inKey pays"], ["none", "None"]] as const;
@@ -529,7 +529,7 @@ function LeadForm({ demo, taken, onAdd }: { demo?: boolean; taken: string[]; onA
         setNote(messageOf(err));
       }
     }}>
-      <p className="mb-4 text-sm text-muted">They sign in with a code sent to their email. Training only means the Team Hub: no prices, quotes or agreements. Full access adds all three. When a new salesperson is ready, switch them to Leads. Remove someone and they&apos;re locked out right away.</p>
+      <p className="mb-4 text-sm text-muted">They sign in with a code sent to their email. City leads and salespeople do the quotes, so they get full access. DJs and sales trainees only see the Team Hub: no prices, quotes or agreements. When a trainee is ready, switch them to full access. Remove someone and they&apos;re locked out right away.</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <input required aria-label="Their name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
         <input required type="email" aria-label="Their email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />

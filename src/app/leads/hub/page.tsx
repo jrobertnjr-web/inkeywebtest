@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HubPage({ searchParams }: { searchParams: Promise<{ as?: string }> }) {
-  // James can look at the page the way a new DJ or salesperson gets it.
+  // James can look at the page the way a DJ or sales trainee gets it.
   const { as } = await searchParams;
   const peek = as === "dj" || as === "sales" ? as : undefined;
 

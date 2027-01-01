@@ -8,7 +8,7 @@ import { rich } from "./rich";
 
 const tab = "flex min-h-11 items-center rounded-sm border px-3 py-2 sm:px-5";
 
-const views = [[undefined, "Everything"], ["dj", "New DJ"], ["sales", "New salesperson"]] as const;
+const views = [[undefined, "Everything"], ["dj", "DJ"], ["sales", "Sales trainee"]] as const;
 
 /** The hub passed in is already cut down to what this person may read. `peek` is James looking at someone else's view. */
 export function TeamHub({ hub, role, peek, children }: { hub: Hub | null; role: "owner" | Level; peek?: "dj" | "sales"; children?: ReactNode }) {

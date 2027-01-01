@@ -126,7 +126,7 @@ export async function agreementPdf(a: Agreement): Promise<Uint8Array> {
     const log: [string, string | undefined][] = [
       ["Agreement number", a.id],
       ["Fingerprint of the text (SHA-256)", a.print],
-      ["Sent", `${stamp(a.at)} to ${a.email}, by ${a.by.name}`],
+      ["Sent", `${stamp(a.at)} to ${a.email}, by ${a.from ?? a.by.name}`],
       ["Link first opened", a.opened ? stamp(a.opened) : undefined],
       ["Client signed", `${a.clientSign.name}, ${stamp(a.clientSign.at)}`],
       ["Client's network address", a.clientSign.ip],

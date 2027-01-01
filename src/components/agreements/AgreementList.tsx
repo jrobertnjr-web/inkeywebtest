@@ -4,7 +4,7 @@ import { FormEvent, ReactNode, useState } from "react";
 import { smallButton, inputClass } from "@/components/quotes/parts";
 import { messageOf } from "@/components/quotes/api";
 import { Button } from "@/components/ui/Button";
-import { isExpired, longDate, money, owed, stamp, statusNames, type TeamView } from "@/lib/agreements/core";
+import { clock, isExpired, longDate, money, owed, sameDay, stamp, statusNames, type TeamView } from "@/lib/agreements/core";
 import { PdfButton } from "./ClientPage";
 import { SignForm } from "./SignForm";
 import type { TeamApi } from "./api";
@@ -17,12 +17,12 @@ export function AgreementList({ list, note, ...rest }: Props) {
       <h2 className="font-display text-3xl">Agreements</h2>
       <p role="status" className="mt-3 min-h-6 text-accent">{note}</p>
       {!list.length && <p className="mt-3 text-muted">None yet. Build a quote, then press “Create agreement”.</p>}
-      <ul className="mt-4 space-y-5">{list.map((a) => <Item key={a.id} a={a} {...rest} />)}</ul>
+      <ul className="mt-4 space-y-5">{list.map((a) => <Item key={a.id} a={a} clash={a.status === "closed" ? [] : sameDay(list, a.event.dj, a.date, a.id)} {...rest} />)}</ul>
     </div>
   );
 }
 
-function Item({ a, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | "note"> & { a: TeamView }) {
+function Item({ a, clash, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | "note"> & { a: TeamView; clash: TeamView[] }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [signing, setSigning] = useState(false);
@@ -58,7 +58,7 @@ function Item({ a, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | 
   }
 
   const history = [
-    `Sent ${stamp(a.at)} by ${a.by.name}`,
+    `Sent ${stamp(a.at)} by ${a.from ?? a.by.name}${a.from ? ". It's James's now" : ""}`,
     a.opened && !a.clientSign && `Link first opened ${stamp(a.opened)}`,
     a.clientSign && `Client signed ${stamp(a.clientSign.at)}`,
     a.inkeySign && `James signed ${stamp(a.inkeySign.at)}`,
@@ -82,6 +82,7 @@ function Item({ a, owner, demo, djEmails, api, onChange }: Omit<Props, "list" | 
         </span>
       </div>
       <p className="mt-3">{money(a.total)}{a.total !== a.quoted && <span className="text-muted"> (quoted {money(a.quoted)})</span>}{a.status === "approved" && <>. Due now: {money(a.due ?? 0)}</>}{bill?.by && <>. Balance: {money(bill.amount)} by {longDate(bill.by)}</>}</p>
+      {clash.length > 0 && !expired && <p className="mt-3 rounded-sm bg-[#f2cf7a] px-4 py-3 text-sm text-[#1d1500]" data-testid="clash"><strong>{a.event.dj} has another event that day.</strong> {clash.map((c) => `${c.client}, ${clock(c.start)} to ${clock(c.end)} (${statusNames[c.status].toLowerCase()})`).join("; ")}.</p>}
       <ul className="mt-2 text-sm text-muted">{history.map((h) => <li key={String(h)}>{h}</li>)}</ul>
 
       <div className="mt-4 flex flex-wrap gap-2">

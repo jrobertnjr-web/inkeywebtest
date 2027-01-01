@@ -2,17 +2,18 @@ import * as core from "@/lib/agreements/core";
 import type { Gig } from "@/lib/quotes/pricing";
 
 type Answer = { agreement: core.TeamView; warning?: string };
-export type Draft = { details: core.Details; gig: Gig; shown: number; upgrades: string[] };
+export type Draft = { details: core.Details; gig: Gig; shown: number; upgrades: string[]; both?: boolean };
 export type TeamApi = {
   list: () => Promise<core.TeamView[]>;
+  busy: (dj: string, date: string) => Promise<core.Busy[]>;
   create: (draft: Draft) => Promise<Answer>;
   act: (body: { do: "resend" | "close" | "paid" | "balance"; id: string } | { do: "paylink"; id: string; payment: core.Payment; url: string } | { do: "approve"; id: string; name: string; agree: true } | { do: "sheet"; id: string; to: string }) => Promise<Answer>;
 };
 
-async function call<T>(body?: object): Promise<T> {
+async function call<T>(body?: object, query = ""): Promise<T> {
   let res: Response;
   try {
-    res = await fetch("/api/agreements", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+    res = await fetch(`/api/agreements${query}`, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
   } catch {
     throw new Error("No connection. Please try again.");
   }
@@ -23,7 +24,8 @@ async function call<T>(body?: object): Promise<T> {
 
 export const liveApi: TeamApi = {
   list: async () => (await call<{ agreements: core.TeamView[] }>()).agreements,
-  create: ({ details, gig, shown }) => call({ do: "create", details, gig, shown }),
+  busy: async (dj, date) => (await call<{ busy: core.Busy[] }>(undefined, `?${new URLSearchParams({ dj, date })}`)).busy,
+  create: ({ details, gig, shown, both }) => call({ do: "create", details, gig, shown, both }),
   act: (body) => call(body),
 };
 export const signLive = (token: string, print: string, name: string) => call<{ agreement: core.ClientView }>({ do: "sign", token, print, name, agree: true });
@@ -49,6 +51,7 @@ export function demoChange(id: string, step: (a: core.Agreement) => core.Agreeme
 const demoEmail = (what: string) => `Preview: nothing was emailed. The live tool ${what}.`;
 export const demoApi: TeamApi = {
   list: async () => demoAll().sort((a, b) => b.at - a.at).map(core.teamView),
+  busy: async (dj, date) => core.busyDays(demoAll(), dj, date, () => true),
   create: async ({ details, gig, shown, upgrades }) => {
     const id = crypto.randomUUID();
     const a = core.create({

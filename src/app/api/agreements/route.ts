@@ -29,7 +29,7 @@ const link = z.string().min(20).max(60);
 const name = z.string().trim().min(2).max(200);
 
 const action = z.discriminatedUnion("do", [
-  z.object({ do: z.literal("create"), details, gig, shown: z.number().min(0).max(1_000_000) }),
+  z.object({ do: z.literal("create"), details, gig, shown: z.number().min(0).max(1_000_000), both: z.boolean().optional() }),
   z.object({ do: z.literal("resend"), id }),
   z.object({ do: z.literal("close"), id }),
   z.object({ do: z.literal("approve"), id, name, agree: z.literal(true) }),
@@ -60,7 +60,7 @@ async function track(step: AgreementStep, a: core.Agreement) {
   try {
     await saveAgreementStep(
       step,
-      { name: a.client, email: a.email, phone: a.phone, eventType: eventNames[a.event.type], dj: a.event.dj, date: a.date, amount: a.total, paid: a.due, sentBy: a.by.name },
+      { name: a.client, email: a.email, phone: a.phone, eventType: eventNames[a.event.type], dj: a.event.dj, date: a.date, amount: a.total, paid: a.due, sentBy: a.from ?? a.by.name },
       await store.knownBookings(a.email),
       (booking) => store.rememberBooking(a.email, booking),
     );
@@ -73,11 +73,15 @@ async function track(step: AgreementStep, a: core.Agreement) {
 /** Emails and HubSpot run side by side, and any warnings come back together. */
 const both = async (...work: Promise<string | undefined>[]) => (await Promise.all(work)).filter(Boolean).join(" ") || undefined;
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   if (!store.storeReady) return fail("Not set up yet.", 503);
   try {
     const user = await store.currentUser();
     if (!user) return fail("Please sign in.", 401);
+    // Is this DJ already taken that day? Looks at everyone's agreements, but only names clients the person can already see.
+    const dj = request.nextUrl.searchParams.get("dj");
+    const date = request.nextUrl.searchParams.get("date");
+    if (dj && date) return reply({ busy: core.busyDays(await store.everyAgreement(), dj, date, (a) => user.role === "owner" || a.by.email === user.email) });
     return reply({ agreements: (await store.listAgreements(user)).map(core.teamView) });
   } catch (error) {
     console.error(error);
@@ -123,6 +127,8 @@ export async function POST(request: NextRequest) {
       const { total } = input.details;
       if (!owner && total > price.quote) return fail("The total can't be more than the quote.", 400);
       if (!owner && total < (price.low ?? price.quote)) return fail(price.low === null ? "Check with James before going below the quote." : "That's below the lowest price. Check with James.", 400);
+      if (!input.both && core.sameDay(await store.everyAgreement(), input.gig.dj, input.details.date).length)
+        return fail(`${input.gig.dj} already has an event that day. Go back, check with them, then tick the box to send it anyway.`, 409);
       const a = core.create({
         mailingAddress,
         ids: { id: randomUUID(), token: store.newToken(), sheet: store.newToken() },

@@ -44,5 +44,25 @@ const list = (rows: readonly (readonly [StepId, string, "before" | "after"])[]):
 export const stepsFor = (level: Level): Step[] =>
   level === "dj" ? list(dj.filter((s) => s[2] === "before")) : level === "approved" ? list(dj) : level === "sales" ? list(sales) : [];
 
+// The leaving checklist. James keeps it after someone's access is gone, until he's done with it.
+const leaving = [
+  ["clients", "Their open clients told who to contact now", ["lead"]],
+  ["gigs", "Another DJ found for any events they were playing", ["approved", "lead"]],
+  ["pay", "Last pay or commission settled", ["approved", "lead"]],
+  ["requests", "Their city's website requests sent to someone else (ask Claude)", ["lead"]],
+  ["email", "If they had an inKey email: mail and files saved, new mail sent to you", ["sales", "lead"]],
+  ["drive", "Taken off the shared drive", ["approved", "sales", "lead"]],
+  ["site", "Taken off the website, if they're on it (ask Claude)", ["approved", "lead"]],
+  ["other", "Taken out of group chats and anything else they could open", ["dj", "approved", "sales", "lead"]],
+] as const satisfies readonly (readonly [string, string, readonly Level[]])[];
+export const leavingIds = ["clients", "gigs", "pay", "requests", "email", "drive", "site", "other"] as const;
+export type LeavingId = (typeof leavingIds)[number];
+/** What we keep about someone who left. `djs` is who they play as, to find events they were booked for. */
+export type Leaver = { email: string; name: string; level: Level; at: number; done: LeavingId[]; djs: string[] };
+export const leavingSteps = (level: Level) => leaving.filter((s) => (s[2] as readonly Level[]).includes(level)).map(([id, label]) => ({ id, label }));
+
+/** Their work becomes James's, so client replies and updates reach him. `from` keeps who did it, for commission and the records. */
+export const handOver = <T extends { by?: { email: string; name: string }; from?: string }>(x: T, to: { email: string; name: string }): T => ({ ...x, by: to, from: x.from ?? x.by?.name });
+
 export const profileText = (p: Profile) =>
   [`Please prepare this DJ's website profile for my OK. Add them to The DJs page, the quote tool and Find Your DJ.`, "", `DJ name: ${p.djName}`, `Title: ${p.title || "(suggest one)"}`, `City: ${p.city}`, `Music: ${p.music}`, `Bio: ${p.bio}`].join("\n");

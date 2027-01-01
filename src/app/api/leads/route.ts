@@ -3,7 +3,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { crmReady, saveQuoteLead } from "@/lib/crm";
-import { mailWelcome } from "@/lib/agreements/email";
+import { mailMoved, mailWelcome } from "@/lib/agreements/email";
 import { hubFor, hubSchema, tickable } from "@/lib/hub";
 import { privacy } from "@/lib/privacy";
 import { checkPrice, gig } from "@/lib/quotes/check";
@@ -270,7 +270,12 @@ export async function POST(request: NextRequest) {
         if (!lead) return fail("They're not on the list any more.", 404);
         if (await store.memberRole(input.to)) return fail("That email is already in use here.", 409);
         await store.changeEmail(lead, input.to);
-        return reply({ ok: true, email: input.to });
+        // They've already moved, so a failed email is only something for James to know about.
+        const told = await mailMoved(lead, input.to).then(() => true, (error) => {
+          console.error("Email change notice failed", error instanceof Error ? error.message : error);
+          return false;
+        });
+        return reply({ ok: true, email: input.to, told });
       }
       case "welcome": {
         const lead = await store.getLead(input.email);

@@ -4,8 +4,8 @@ import { siteConfig } from "@/content/placeholders";
 import { escapeHtml } from "@/lib/confirmationEmail";
 import { clock, longDate, money, owed, playing, split, type Agreement } from "./core";
 import { agreementPdf, pdfName } from "./pdf";
-import type { Level } from "@/lib/quotes/pricing";
-import { welcome, type LeadRole } from "@/lib/team";
+import type { Lead, Level } from "@/lib/quotes/pricing";
+import { moved, welcome, type LeadRole } from "@/lib/team";
 
 const OFFICE = siteConfig.email;
 /**
@@ -36,8 +36,14 @@ ${button ? `<p style="margin:24px 0;"><a href="${escapeHtml(button[1])}" style="
 
 /** Only ever sent when James presses Send. Replies go to the office inbox. */
 export const mailWelcome = (to: string, name: string, level: Level, as?: LeadRole) => {
-  const { subject, lines, button } = welcome(level, name, as);
+  const { subject, lines, button } = welcome(level, name, to, as);
   return send({ to, subject, lines, button: [button[0], siteConfig.url + button[1]] });
+};
+
+/** Goes to both addresses, so whichever inbox they check tells them which one to sign in with. */
+export const mailMoved = (lead: Lead, to: string) => {
+  const { subject, lines, button } = moved(lead.level ?? "lead", lead.name, lead.email, to);
+  return send({ to: [to, lead.email], subject, lines, button: [button[0], siteConfig.url + button[1]] });
 };
 
 const first = (name: string) => name.trim().split(/\s+/)[0];

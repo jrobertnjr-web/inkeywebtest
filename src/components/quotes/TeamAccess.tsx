@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Lead, Level, SavedQuote } from "@/lib/quotes/pricing";
-import { longDate, today, type TeamView } from "@/lib/agreements/core";
+import { longDate, playing, today, type TeamView } from "@/lib/agreements/core";
 import { leavingSteps, profileText, stepsFor, type Leaver, type LeavingId, type SavedProfile, type StepId } from "@/lib/team";
 import { Row } from "./Row";
 import { messageOf, send } from "./api";
@@ -82,8 +82,8 @@ function Leaving({ leaver, deals, demo, onChange }: { leaver: Leaver; deals: Tea
   const [busy, setBusy] = useState(false);
   const steps = leavingSteps(leaver.level);
   const open = steps.filter((s) => !leaver.done.includes(s.id)).length;
-  const gigs = deals.filter((a) => leaver.djs.includes(a.event.dj) && a.date >= today() && a.status !== "closed").sort((a, b) => a.date.localeCompare(b.date));
-  const clients = deals.filter((a) => a.from === leaver.name && a.date >= today() && a.status !== "closed");
+  const gigs = deals.filter((a) => leaver.djs.includes(playing(a)) && a.date >= today() && a.status !== "closed" && !a.canceledAt).sort((a, b) => a.date.localeCompare(b.date));
+  const clients = deals.filter((a) => a.from === leaver.name && a.date >= today() && a.status !== "closed" && !a.canceledAt);
   async function run(body: Parameters<typeof send>[0], next: Leaver | null) {
     setBusy(true);
     setNote("");

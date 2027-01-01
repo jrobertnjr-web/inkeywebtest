@@ -9,7 +9,8 @@ type Status = "idle" | "submitting" | "success" | "error";
 const inputClass =
   "rounded-xl border border-border bg-surface px-4 py-3 text-foreground outline-none focus:border-primary";
 
-export function ReviewForm() {
+/** The email after an event links here with the DJ already picked. */
+export function ReviewForm({ dj = "" }: { dj?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [rating, setRating] = useState(0);
@@ -126,7 +127,7 @@ export function ReviewForm() {
           Your DJ
           <select
             name="dj"
-            defaultValue=""
+            defaultValue={djOptions.includes(dj) ? dj : ""}
             className={`${inputClass} bg-background`}
           >
             <option value="">Not sure</option>

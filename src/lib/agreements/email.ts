@@ -2,7 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { siteConfig } from "@/content/placeholders";
 import { escapeHtml } from "@/lib/confirmationEmail";
-import { clock, longDate, money, owed, split, type Agreement } from "./core";
+import { clock, longDate, money, owed, playing, split, type Agreement } from "./core";
 import { agreementPdf, pdfName } from "./pdf";
 
 const OFFICE = siteConfig.email;
@@ -136,12 +136,12 @@ export function mailPaid(a: Agreement) {
       subject: `You're booked for ${longDate(a.date)}`,
       lines: [
         `Hi ${first(a.client)},`,
-        `Your payment of ${money(a.due ?? 0)} is in, and ${longDate(a.date)} is yours. You and ${a.event.dj} can start planning the music.`,
+        `Your payment of ${money(a.due ?? 0)} is in, and ${longDate(a.date)} is yours. You and ${playing(a)} can start planning the music.`,
         ...(all ? [] : [`The balance of ${money(balance)} is due by ${longDate(balanceDue)}. We'll email you a link to pay it.`]),
       ],
       button: ["View your agreement", clientLink(a)],
     }),
-    send({ to: a.by.email, subject: `Booked: ${a.client}, ${longDate(a.date)}`, lines: [`The payment from ${a.client} is in, so the date is held.`, `Send ${a.event.dj} the event sheet next.`], button: ["Send the event sheet", teamLink] }),
+    send({ to: a.by.email, subject: `Booked: ${a.client}, ${longDate(a.date)}`, lines: [`The payment from ${a.client} is in, so the date is held.`, `Send ${playing(a)} the event sheet next.`], button: ["Send the event sheet", teamLink] }),
   ]);
 }
 
@@ -150,6 +150,22 @@ export const mailSheet = (a: Agreement, to: string) =>
     to,
     replyTo: a.by.email,
     subject: `Your event sheet: ${longDate(a.date)}`,
-    lines: [`Hi ${a.event.dj},`, `You're booked for ${longDate(a.date)}, ${clock(a.start)} to ${clock(a.end)}, at ${a.location}.`, "The event sheet has the client's details and music notes. Reach out to them to plan the music."],
+    lines: [`Hi ${playing(a)},`, `You're booked for ${longDate(a.date)}, ${clock(a.start)} to ${clock(a.end)}, at ${a.location}.`, "The event sheet has the client's details and music notes. Reach out to them to plan the music."],
     button: ["Open the event sheet", `${siteConfig.url}/event/${a.sheet}`],
+  });
+
+/** Goes out once, a couple of days after the event. The form sends it to the inKey inbox, and nothing is published without the client's OK. */
+export const mailReview = (a: Agreement) =>
+  send({
+    to: a.email,
+    from: senderFor(a.by),
+    replyTo: a.by.email,
+    subject: "How was the night?",
+    lines: [
+      `Hi ${first(a.client)},`,
+      `Thank you for having ${playing(a)} and inKey at your event. We hope you're still humming something from the dance floor.`,
+      "Would you tell us how it went? It takes about two minutes, and it helps the next person find the right DJ.",
+      "If anything wasn't right, just reply to this email. We'd like to hear that too.",
+    ],
+    button: ["Tell us about it", `${siteConfig.url}/review?dj=${encodeURIComponent(playing(a))}`],
   });

@@ -5,7 +5,7 @@ import * as core from "@/lib/agreements/core";
 import * as mail from "@/lib/agreements/email";
 import { crmReady, saveAgreementStep, type AgreementStep } from "@/lib/crm";
 import { checkPrice, gig } from "@/lib/quotes/check";
-import { eventNames } from "@/lib/quotes/pricing";
+import { eventNames, homes } from "@/lib/quotes/pricing";
 import * as store from "@/lib/quotes/store";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
@@ -37,6 +37,10 @@ const action = z.discriminatedUnion("do", [
   z.object({ do: z.literal("balance"), id }),
   z.object({ do: z.literal("paylink"), id, payment: z.enum(["first", "balance"]), url: z.string().trim().max(2000) }),
   z.object({ do: z.literal("sheet"), id, to: email }),
+  z.object({ do: z.literal("swap"), id, dj: z.string().max(40), agreed: z.literal(true), both: z.boolean().optional() }),
+  z.object({ do: z.literal("refund"), id, amount: z.number().min(0).max(1_000_000).multipleOf(0.01), canceled: z.boolean() }),
+  z.object({ do: z.literal("review"), id, skip: z.boolean() }),
+  z.object({ do: z.literal("settle"), name: words(200), amount: z.number().positive().max(1_000_000) }),
   z.object({ do: z.literal("sign"), token: link, name, print: z.string().max(80), agree: z.literal(true) }),
 ]);
 
@@ -60,7 +64,7 @@ async function track(step: AgreementStep, a: core.Agreement) {
   try {
     await saveAgreementStep(
       step,
-      { name: a.client, email: a.email, phone: a.phone, eventType: eventNames[a.event.type], dj: a.event.dj, date: a.date, amount: a.total, paid: a.due, sentBy: a.from ?? a.by.name },
+      { name: a.client, email: a.email, phone: a.phone, eventType: eventNames[a.event.type], dj: core.playing(a), date: a.date, amount: a.total, paid: a.due, sentBy: a.from ?? a.by.name },
       await store.knownBookings(a.email),
       (booking) => store.rememberBooking(a.email, booking),
     );
@@ -142,10 +146,22 @@ export async function POST(request: NextRequest) {
       return reply({ agreement: core.teamView(a), warning: await both(mailed(mail.mailClient(a), "Saved, but the email didn't go out. Copy the client's link and send it yourself."), track("sent", a)) });
     }
 
+    // Commission paid to one person, for everything they're owed right now.
+    if (input.do === "settle") {
+      if (!owner) return fail("Only James can do that.", 403);
+      const rate = await store.commissionRate();
+      const all = await store.everyAgreement();
+      const person = rate === undefined ? undefined : core.commissions(all, rate).find((p) => p.name === input.name);
+      if (rate === undefined || !person || person.owed !== input.amount) return fail("That amount just changed. Reload the page and check it.", 409);
+      for (const line of person.lines)
+        if (line.earned !== line.paid) await store.changeAgreement(line.id, (a) => ({ ...a, rate: a.rate ?? rate, commission: { paid: line.earned, at: Date.now() } }));
+      return reply({ agreements: (await store.listAgreements(user)).map(core.teamView) });
+    }
+
     // Salespeople can only touch the agreements they sent.
     const found = await store.getAgreement(input.id);
     if (!found || (!owner && found.by.email !== user.email)) return fail("We can't find that agreement.", 404);
-    if (["approve", "paid", "balance", "paylink"].includes(input.do) && !owner) return fail("Only James can do that.", 403);
+    if (["approve", "paid", "balance", "paylink", "refund"].includes(input.do) && !owner) return fail("Only James can do that.", 403);
     const change = (step: (a: core.Agreement) => core.Agreement) => store.changeAgreement(found.id, step).then((a) => a!);
 
     let a = found;
@@ -161,21 +177,30 @@ export async function POST(request: NextRequest) {
       a = await change((x) => core.inkeySigns(x, { name: input.name, at: Date.now(), ip, device }));
       warning = await both(mailed(mail.mailApproved(a), "Signed and saved, but the email with the PDF didn't go out. Download the PDF and send it yourself."), track("approved", a));
     } else if (input.do === "paid") {
-      a = await change((x) => core.markPaid(x));
+      const rate = await store.commissionRate();
+      a = await change((x) => core.markPaid(x, rate));
       warning = await both(mailed(mail.mailPaid(a), "Saved, but the confirmation email didn't go out. Let the client know yourself."), track("paid", a));
     } else if (input.do === "balance") {
       a = await change((x) => core.markBalancePaid(x));
       warning = await mailed(mail.mailBalancePaid(a), "Saved, but the confirmation email didn't go out. Let the client know yourself.");
+    } else if (input.do === "swap") {
+      if (!(input.dj in homes)) return fail("Please pick a DJ.", 400);
+      if (!input.both && core.sameDay(await store.everyAgreement(), input.dj, found.date, found.id).length) return fail(`${input.dj} already has an event that day. Check with them, then tick the box to change it anyway.`, 409);
+      a = await change((x) => core.swapDj(x, input.dj));
+    } else if (input.do === "refund") {
+      a = await change((x) => core.setRefund(x, input.amount, input.canceled));
+    } else if (input.do === "review") {
+      a = await change((x) => ({ ...x, noReview: input.skip }));
     } else if (input.do === "paylink") {
       if (await store.overLimit(`paylink:${found.id}`, 10, 86_400)) return fail("That's been sent several times today. Try calling the client.", 429);
       a = await change((x) => core.addPayLink(x, input.payment, input.url));
       warning = await mailed(mail.mailPayLink(a), "The Pay button is on the client's page, but the email didn't go out. Press send to try again.");
     } else {
-      if (found.status !== "paid") return fail("The event sheet goes out once the retainer is in.", 409);
+      if (found.status !== "paid" || found.canceledAt) return fail("The event sheet goes out once the retainer is in.", 409);
       if (await store.overLimit(`sheet:${found.id}`, 10, 86_400)) return fail("That's been sent several times today.", 429);
       if (await mailed(mail.mailSheet(found, input.to), "failed")) return fail("The email didn't go out. Please try again.", 502);
       a = await change((x) => core.sendSheet(x, input.to));
-      await store.rememberDj(a.event.dj, input.to);
+      await store.rememberDj(core.playing(a), input.to);
     }
     return reply({ agreement: core.teamView(a), warning });
   } catch (error) {

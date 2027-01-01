@@ -33,6 +33,8 @@ export type Agreement = Details & {
   by: { email: string; name: string };
   /** Who sent it, if they've left and it's James's now. */
   from?: string;
+  /** When James took it over. Only bookings signed before that earn `from` a commission. */
+  left?: number;
   at: number;
   status: Status;
   /** The first wording opened with formal paragraphs. New agreements open with the short version instead. */
@@ -52,6 +54,17 @@ export type Agreement = Details & {
   balancePaidAt?: number;
   sheetSent?: { to: string; at: number };
   closedAt?: number;
+  /** Who's really playing, if the booked DJ couldn't make it and the client agreed. The signed agreement keeps the first name. */
+  swap?: { dj: string; at: number };
+  /** Everything given back to the client so far. Only a record: James sends the money himself. */
+  refund?: { amount: number; at: number };
+  canceledAt?: number;
+  /** The commission percent when the first payment came in, so changing it later doesn't change old bookings. */
+  rate?: number;
+  /** What the person who closed it has been paid. */
+  commission?: { paid: number; at: number };
+  reviewAsked?: number;
+  noReview?: boolean;
 };
 
 export const LATE_DAYS = 14;
@@ -133,9 +146,11 @@ export const contractText = (a: ClientView) =>
 
 /** An event the DJ may already be playing that day. Never says whose it is unless the person asking can see that agreement. */
 export type Busy = { state: "booked" | "signed" | "sent"; start: string; end: string; client?: string };
-type Dated = Pick<Agreement, "id" | "by" | "client" | "date" | "start" | "end" | "status" | "expires"> & { event: Pick<Event, "dj"> };
+type Dated = Pick<Agreement, "id" | "by" | "client" | "date" | "start" | "end" | "status" | "expires" | "swap" | "canceledAt"> & { event: Pick<Event, "dj"> };
+/** The DJ who'll be there on the day. */
+export const playing = (a: { event: Pick<Event, "dj">; swap?: Agreement["swap"] }) => a.swap?.dj ?? a.event.dj;
 export const sameDay = <T extends Dated>(all: T[], dj: string, date: string, except?: string) =>
-  all.filter((a) => a.event.dj === dj && a.date === date && a.id !== except && a.status !== "closed" && !isExpired(a));
+  all.filter((a) => playing(a) === dj && a.date === date && a.id !== except && a.status !== "closed" && !a.canceledAt && !isExpired(a));
 export const busyDays = (all: Dated[], dj: string, date: string, canSee: (a: Dated) => boolean): Busy[] =>
   sameDay(all, dj, date).map((a) => ({
     state: a.status === "paid" ? "booked" as const : a.status === "sent" ? "sent" as const : "signed" as const,
@@ -170,12 +185,13 @@ export function inkeySigns(a: Agreement, sign: Signature): Agreement {
   if (a.status !== "signed") throw new Refused("Only an agreement the client has signed can be approved.");
   return { ...a, status: "approved", inkeySign: sign };
 }
-export function markPaid(a: Agreement, now = Date.now()): Agreement {
+export function markPaid(a: Agreement, rate?: number, now = Date.now()): Agreement {
   if (a.status !== "approved") throw new Refused("Approve and sign the agreement first.");
-  return { ...a, status: "paid", paidAt: now };
+  return { ...a, status: "paid", paidAt: now, rate };
 }
 /** What the client owes right now. Nothing until James has signed. */
-export function owed(a: Pick<Agreement, "status" | "due" | "total" | "date" | "balancePaidAt">): { payment: Payment; name: string; amount: number; by?: string } | null {
+export function owed(a: Pick<Agreement, "status" | "due" | "total" | "date" | "balancePaidAt" | "canceledAt">): { payment: Payment; name: string; amount: number; by?: string } | null {
+  if (a.canceledAt) return null;
   const all = a.due === a.total;
   if (a.status === "approved") return { payment: "first", name: all ? "total" : "retainer", amount: a.due ?? split(a.total, a.date).retainer };
   if (a.status !== "paid" || all || a.balancePaidAt) return null;
@@ -210,9 +226,58 @@ export function sendSheet(a: Agreement, to: string, now = Date.now()): Agreement
   return { ...a, sheetSent: { to, at: now } };
 }
 
+/** The booked DJ can't make it, and the client said yes to someone else. */
+export function swapDj(a: Agreement, dj: string, now = Date.now()): Agreement {
+  if (a.status !== "paid" || a.canceledAt) throw new Refused("You can change the DJ once it's booked. Before that, close it and send a new agreement.");
+  if (a.date < today(now)) throw new Refused("That event has already happened.");
+  if (dj === playing(a)) throw new Refused(`${dj} is already the DJ for this event.`);
+  // The new DJ needs their own event sheet.
+  return { ...a, swap: { dj, at: now }, sheetSent: undefined };
+}
+const cents = (n: number) => Math.round(n * 100) / 100;
+/** What the client has paid so far. */
+export const received = (a: Pick<Agreement, "paidAt" | "due" | "total" | "date" | "balancePaidAt">) =>
+  a.paidAt ? cents((a.due ?? split(a.total, a.date).retainer) + (a.balancePaidAt ? split(a.total, a.date).balance : 0)) : 0;
+/** Sets the whole record each time, so a mistake can be corrected. */
+export function setRefund(a: Agreement, amount: number, canceled: boolean, now = Date.now()): Agreement {
+  if (a.status !== "paid") throw new Refused("There's nothing to refund until the client has paid.");
+  if (amount > received(a)) throw new Refused(`That's more than the ${money(received(a))} they've paid.`);
+  return { ...a, refund: amount ? { amount, at: now } : undefined, canceledAt: canceled ? (a.canceledAt ?? now) : undefined };
+}
+
+// ---- Commission: for whoever closed the booking, once the first payment is in. James's own bookings earn none. ----
+type Earning = Pick<Agreement, "id" | "client" | "by" | "from" | "left" | "status" | "clientSign" | "date" | "total" | "due" | "paidAt" | "balancePaidAt" | "refund" | "canceledAt" | "rate" | "commission">;
+/** Someone who left only earns on bookings the client signed while they were here. */
+export const closer = (a: Earning) =>
+  a.from ? (a.clientSign && (!a.left || a.clientSign.at <= a.left) ? a.from : null) : a.by.name === "James" ? null : a.by.name;
+/** A refund lowers the price it's worked out on. If the event is canceled, it's worked out on what inKey kept. */
+export const earned = (a: Earning, rate: number) =>
+  cents((Math.max(0, (a.canceledAt ? received(a) : a.total) - (a.refund?.amount ?? 0)) * (a.rate ?? rate)) / 100);
+export type Owing = { name: string; owed: number; lines: { id: string; client: string; date: string; earned: number; paid: number }[] };
+export function commissions(all: Earning[], rate: number): Owing[] {
+  const people = new Map<string, Owing>();
+  for (const a of all) {
+    const name = a.status === "paid" ? closer(a) : null;
+    if (!name) continue;
+    const person = people.get(name) ?? { name, owed: 0, lines: [] };
+    const line = { id: a.id, client: a.client, date: a.date, earned: earned(a, rate), paid: a.commission?.paid ?? 0 };
+    person.lines.push(line);
+    person.owed = cents(person.owed + line.earned - line.paid);
+    people.set(name, person);
+  }
+  return [...people.values()].sort((x, y) => x.name.localeCompare(y.name));
+}
+
+// ---- One friendly review request, two days after the event. ----
+export const REVIEW_DAYS = 2;
+export const reviewDay = (a: Pick<Agreement, "date">) => addDays(a.date, REVIEW_DAYS);
+/** The window closes after two weeks, so an old event never gets a surprise email. */
+export const reviewDue = (a: Agreement, on = today()) =>
+  a.status === "paid" && !a.canceledAt && !a.noReview && !a.reviewAsked && on >= reviewDay(a) && on <= addDays(a.date, 14);
+
 /** What the DJ sees: no price, no contract. */
 export const sheetRows = (a: Agreement): [string, string][] => [
-  ["DJ", a.event.dj],
+  ["DJ", playing(a)],
   ["Event", eventNames[a.event.type]],
   ["Date", longDate(a.date)],
   ["Time", `${clock(a.start)} to ${clock(a.end)}`],
@@ -225,10 +290,10 @@ export const sheetRows = (a: Agreement): [string, string][] => [
 ];
 
 /** The client's copy leaves out the team's notes, the original quote and who else has links. */
-export type ClientView = Omit<Agreement, "notes" | "quoted" | "sheet" | "sheetSent">;
+export type ClientView = Omit<Agreement, "notes" | "quoted" | "sheet" | "sheetSent" | "rate" | "commission" | "left" | "noReview">;
 export function clientView(a: Agreement): ClientView {
-  const { notes, quoted, sheet, sheetSent, ...rest } = a;
-  void notes; void quoted; void sheet; void sheetSent;
+  const { notes, quoted, sheet, sheetSent, rate, commission, left, noReview, ...rest } = a;
+  void rate; void commission; void left; void noReview; void notes; void quoted; void sheet; void sheetSent;
   const plain = (s?: Signature) => s && { name: s.name, at: s.at };
   return { ...rest, by: { name: a.by.name, email: "" }, clientSign: plain(a.clientSign), inkeySign: plain(a.inkeySign) };
 }
